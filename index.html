@@ -287,7 +287,7 @@
     #colorPreviewCanvas {
       width: min(82vw, 310px); height: 220px;
       border-radius: 12px; border: 2.5px solid var(--ink);
-      background: #1476c7; display: block;
+      background: #1d74b0; display: block;
     }
     .diff-row {
       display: flex; gap: 6px; width: 100%; max-width: 310px;
@@ -391,7 +391,7 @@
       margin-bottom: 9px; font-size: 11.5px; color: #161013;
     }
     .dossier-grid div {
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      white-space: normal; line-height: 1.28; overflow-wrap: anywhere;
     }
     .rebel-banner {
       background: #a81c22; color: #fff;
@@ -1584,7 +1584,7 @@
       function initNewGame(playerName, colorIdx, difficulty) {
         const pc = countryByName[playerName] || countries[0];
         const diffMult = difficulty === 'hard' ? 1.28 : difficulty === 'sandbox' ? 0.65 : 0.92;
-        const startGold = difficulty === 'sandbox' ? 250000 : difficulty === 'hard' ? 85 : 150;
+        const startGold = difficulty === 'sandbox' ? 250000 : difficulty === 'hard' ? 120 : 300;
 
         const owners = {};
         const defs = {};
@@ -1611,10 +1611,10 @@
           units.navy.sailors = 120; units.navy.nammo = 100; units.navy.patrol = 60;
           units.air.pilots = 120; units.air.fuel = 100; units.air.fighters = 55;
         } else {
-          // Small starter garrison so the player sees live troops on their HQ right away!
-          units.army.soldiers = 20; units.army.ammo = 14;
-          units.navy.sailors = 14; units.navy.nammo = 8;
-          units.air.pilots = 14; units.air.fuel = 8;
+          // Balanced starter garrison so players see live troops and can engage neighbors promptly
+          units.army.soldiers = 30; units.army.ammo = 22;
+          units.navy.sailors = 22; units.navy.nammo = 16;
+          units.air.pilots = 22; units.air.fuel = 16;
         }
 
         // Seed 3 subtle rebel nations (shown once explored or in Messages inbox)
@@ -1700,19 +1700,37 @@
       const MAX_ZOOM = 9.0;
       const cam = { x: WORLD_W * 0.5, y: WORLD_H * 0.48, zoom: 1.0 };
 
-      // Build subtle classic dark-blue repeating ocean wave pattern (matches video!)
+      // Build clean, serene cartographic ocean gradient + subtle atlas overlay (no chunky dark arches!)
+      let oceanGrad = null;
       let oceanPattern = null;
       (function buildOceanTile() {
         const oc = document.createElement('canvas');
-        oc.width = 64; oc.height = 42;
+        oc.width = 240; oc.height = 160;
         const c = oc.getContext('2d');
-        c.fillStyle = '#094c93';
-        c.fillRect(0, 0, 64, 42);
-        c.strokeStyle = 'rgba(3, 35, 72, 0.55)';
-        c.lineWidth = 3;
+        // Transparent overlay — subtle graticule & delicate sunlit water ripples
+        c.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.moveTo(0, 0.5); c.lineTo(240, 0.5);
+        c.moveTo(0, 80.5); c.lineTo(240, 80.5);
+        c.moveTo(0.5, 0); c.lineTo(0.5, 160);
+        c.moveTo(120.5, 0); c.lineTo(120.5, 160);
+        c.stroke();
+
+        // Hair-thin silky horizontal wave shimmer streaks
+        c.strokeStyle = 'rgba(210, 242, 255, 0.11)';
+        c.lineWidth = 1.25;
         c.lineCap = 'round';
-        c.beginPath(); c.arc(16, 18, 9, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
-        c.beginPath(); c.arc(48, 34, 9, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+        const ripples = [
+          [18, 32, 30], [148, 22, 24], [74, 58, 36],
+          [182, 108, 28], [34, 128, 34], [112, 146, 22]
+        ];
+        for (const [rx, ry, rw] of ripples) {
+          c.beginPath();
+          c.moveTo(rx, ry);
+          c.quadraticCurveTo(rx + rw * 0.5, ry - 3, rx + rw, ry);
+          c.stroke();
+        }
         oceanPattern = ctx.createPattern(oc, 'repeat');
       })();
 
@@ -1759,6 +1777,10 @@
         canvas.width = Math.floor(viewW * dpr);
         canvas.height = Math.floor(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        oceanGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+        oceanGrad.addColorStop(0, '#369cd1');
+        oceanGrad.addColorStop(0.45, '#1e7cb8');
+        oceanGrad.addColorStop(1, '#125a90');
         topBarH = document.getElementById('topHud').offsetHeight || 74;
         minZoom = Math.max((viewH - topBarH) / WORLD_H, (viewW / WORLD_W) * 0.85, 0.45);
         cam.zoom = clamp(cam.zoom, minZoom, MAX_ZOOM);
@@ -1942,19 +1964,34 @@
         });
       }
 
+      function getColonizeInfo(cid) {
+        const td = G.defs[cid];
+        const totalDef = td.army + td.navy + td.air;
+        const hasRebel = (G.worldRebels || []).includes(cid);
+        const mySum = getBranchPower('army') + getBranchPower('navy') + getBranchPower('air');
+        const cost = Math.max(40, Math.round(totalDef * (hasRebel ? 1.35 : 1.95)));
+        const allowed = totalDef <= 130 || hasRebel || mySum >= totalDef * 0.7;
+        const canAfford = G.gold >= cost;
+        return { cost, allowed, canAfford, totalDef, hasRebel, mySum };
+      }
+
       function resolveExpedition(targetId) {
         const tc = countryById[targetId];
         if (!tc || G.explored[targetId]) return;
         G.explored[targetId] = true;
-        const bonus = Math.max(10, Math.round(tc.baseIncome * 18));
+        const bonus = Math.max(15, Math.round(tc.baseIncome * 22));
         G.gold += bonus;
         G.totalGoldEarned += bonus;
         addPopup(tc.cx, tc.cy, `+${fmtInt(bonus)}`, '#ffdf36', true);
-        effects.push({ kind: 'ring', x: tc.cx, y: tc.cy, color: '#2b8cff', t: 0, dur: 0.7 });
+        effects.push({ kind: 'ring', x: tc.cx, y: tc.cy, color: '#38b6ff', t: 0, dur: 0.75 });
         sfx.coin();
         addMessage('info', `Explored ${tc.name}!`, `Capital: ${tc.capital} (${fmtPop(tc.population)} pop). Found +${fmtInt(bonus)}g and scouted all defenses!`, targetId);
         showToast(`${tc.name} explored! (+${fmtInt(bonus)} gold)`);
         updateHud(true);
+        // Auto-open full country card so player can immediately inspect, attack, or colonize!
+        if (modalBackdrop.classList.contains('hidden')) {
+          openCountryModal(targetId);
+        }
       }
 
       function resolveAttack(fromId, targetId) {
@@ -2019,17 +2056,14 @@
       function colonizeCountry(fromId, targetId) {
         const tc = countryById[targetId];
         if (!tc || G.owners[targetId] === G.playerId) return;
-        const td = G.defs[targetId];
-        const totalDef = td.army + td.navy + td.air;
-        const mySum = getBranchPower('army') + getBranchPower('navy') + getBranchPower('air');
-        const cost = Math.max(40, Math.round(totalDef * 3.5));
-        if (totalDef > 45 && mySum < totalDef * 1.45) {
-          sfx.error(); showToast('Weaken defenses or build more troops first!', true); return;
+        const ci = getColonizeInfo(targetId);
+        if (!ci.allowed) {
+          sfx.error(); showToast(`Weaken ${tc.name} (Fund Rebels / Propaganda) or grow troops first!`, true); return;
         }
-        if (G.gold < cost) {
-          sfx.error(); showToast(`Need ${fmtInt(cost)} gold to colonize ${tc.name}!`, true); return;
+        if (!ci.canAfford) {
+          sfx.error(); showToast(`Need ${fmtInt(ci.cost)} gold to colonize ${tc.name}!`, true); return;
         }
-        G.gold -= cost;
+        G.gold -= ci.cost;
         G.owners[targetId] = G.playerId;
         G.explored[targetId] = true;
         G.stability[targetId] = 88;
@@ -2038,10 +2072,11 @@
         launchMission('explore', fromId || getNearestOwnedId(targetId), targetId);
         effects.push({ kind: 'ring', x: tc.cx, y: tc.cy, color: getMyColor().fill, t: 0, dur: 0.9 });
         sfx.winBattle();
-        showToast(`${tc.name} colonized peacefully!`);
+        showToast(`🏴 ${tc.name} colonized! You now rule ${tc.name}.`);
         addMessage('win', `Colonized ${tc.name}!`, `Peacefully annexed ${tc.name} (${tc.capital}) with 88% stability.`, targetId);
         closeModal();
         updateHud(true);
+        saveGame(true);
         if (getOwnedIds().length >= countries.length && !G.victoryShown) {
           G.victoryShown = true;
           openVictoryModal();
@@ -2173,39 +2208,82 @@
         }
       }
 
-      // 1. Unexplored Country Prompt (exact match to sheet_2 frame 2!)
+      // 1. Unexplored Country Card — full info IMMEDIATELY on first click + Explore / Colonize!
       function openExploreAskModal(cid) {
         const c = countryById[cid];
         const owned = getOwnedIds();
         const defFrom = getNearestOwnedId(cid);
+        const td = G.defs[cid];
+        const ci = getColonizeInfo(cid);
+        const estLo = v => Math.max(4, Math.floor(v * 0.8 / 5) * 5);
+        const estHi = v => Math.ceil(v * 1.2 / 5) * 5;
+        const colLabel = !ci.allowed
+          ? `🏴 Colonize (Weaken / Rebels first)`
+          : !ci.canAfford
+            ? `🏴 Colonize (${fmtInt(ci.cost)}g · need more)`
+            : `🏴 Colonize Now (${fmtInt(ci.cost)}g)`;
+
         const html = `
-          <div class="explore-ask">
-            <h2>Country not explored</h2>
-            <p>Send expedition to this place ?</p>
-            ${owned.length > 1 ? `
-              <div class="from-row" style="justify-content:center;max-width:260px;margin:0 auto 14px;">
-                <span style="color:#fff;">From:</span>
-                <select id="expFromSel" class="form-select">
-                  ${owned.map(id => `<option value="${id}" ${id === defFrom ? 'selected' : ''}>${countryById[id].name}</option>`).join('')}
-                </select>
-              </div>
-            ` : ''}
-            <button id="expYesBtn" class="btn-yes" type="button">Yes</button>
-            <div style="font-size:11.5px;opacity:0.86;margin-top:12px;">Launches a blue dot expedition from ${countryById[defFrom].name}</div>
+          <div class="modal-title">${c.name}</div>
+          <div class="modal-sub">${c.region} · ${c.subregion} · Unscouted</div>
+          <div style="text-align:center;margin:4px 0 9px;">
+            <img src="${getBallDataUrl(c.name, ci.hasRebel ? 'rebel' : 'none', 76)}" style="width:62px;height:62px;" alt="${c.name}">
+          </div>
+
+          ${ci.hasRebel ? `<div class="rebel-banner">✊ Rebels active here! Colonize discount &amp; weaker defenses!</div>` : ''}
+
+          <div class="dossier-grid">
+            <div>🏛️ <strong>Capital:</strong> ${c.capital}</div>
+            <div>👥 <strong>Pop:</strong> ${fmtPop(c.population)}</div>
+            <div>📐 <strong>Area:</strong> ${fmtInt(c.areaKm2)} km²</div>
+            <div>${c.landlocked ? '🏔️ <strong>Landlocked</strong>' : '🌊 <strong>Coastal Port</strong>'}</div>
+            <div>💱 <strong>Currency:</strong> ${c.currency}</div>
+            <div>🗣️ <strong>Languages:</strong> ${c.languages}</div>
+            <div>📦 <strong>Exports:</strong> ${c.exportGood}</div>
+            <div>🎯 <strong>Wants:</strong> ${c.importGood}</div>
+          </div>
+
+          <div class="force-box">
+            <div style="font-size:11px;font-weight:900;color:#4a3f28;margin-bottom:3px;text-align:center;">ESTIMATED DEFENSES — Send Expedition for Exact Intel + Bonus Gold</div>
+            <div class="force-line"><span>🪖 Army</span><span>~${estLo(td.army)}–${estHi(td.army)}</span></div>
+            <div class="force-line"><span>⚓ Navy</span><span>~${estLo(td.navy)}–${estHi(td.navy)}</span></div>
+            <div class="force-line"><span>✈️ Air Force</span><span>~${estLo(td.air)}–${estHi(td.air)}</span></div>
+          </div>
+
+          ${owned.length > 1 ? `
+            <div class="from-row">
+              <span>Launch From:</span>
+              <select id="expFromSel" class="form-select">
+                ${owned.map(id => `<option value="${id}" ${id === defFrom ? 'selected' : ''}>${countryById[id].name}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+
+          <div class="act-grid">
+            <button id="expYesBtn" class="act-btn blue full" type="button">🔭 Send Expedition (Explore &amp; Scout)</button>
+            <button id="expColBtn" class="act-btn green full" type="button" ${ci.allowed && ci.canAfford ? '' : 'disabled'}>${colLabel}</button>
+            <button id="expRebBtn" class="act-btn purple" type="button" ${G.gold >= 120 ? '' : 'disabled'}>✊ Fund Rebels (120g)</button>
+            <button id="expTradeBtn" class="act-btn amber" type="button">🚢 Trade Here</button>
           </div>
         `;
-        showModal('coral-ask', html, { type: 'explore', cid });
-        document.getElementById('expYesBtn').addEventListener('click', () => {
+        showModal('coral', html, { type: 'explore', cid });
+        const getFrom = () => {
           const sel = document.getElementById('expFromSel');
-          const fromId = sel ? sel.value : defFrom;
+          return sel ? sel.value : defFrom;
+        };
+        document.getElementById('expYesBtn').addEventListener('click', () => {
+          const fromId = getFrom();
           sfx.buy();
           launchMission('explore', fromId, cid);
           closeModal();
-          showToast(`Expedition dispatched from ${countryById[fromId].name}!`);
+          showToast(`Expedition dispatched from ${countryById[fromId].name} to ${c.name}!`);
         });
+        document.getElementById('expColBtn').addEventListener('click', () => colonizeCountry(getFrom(), cid));
+        document.getElementById('expRebBtn').addEventListener('click', () => { fundRebels(cid); });
+        document.getElementById('expTradeBtn').addEventListener('click', () => openTradeModal(cid));
       }
 
-      // 2. Explored Enemy Country Card (iconic coral card + Ruling Country + Dossier + Attack/Colonize!)
+      // 2. Explored Enemy Country Card (iconic coral card + Ruling Country + Full Dossier + Attack/Colonize!)
       function openCountryModal(cid, chosenFrom = null) {
         const c = countryById[cid];
         const ownerId = G.owners[cid];
@@ -2216,15 +2294,18 @@
         const myA = getBranchPower('army');
         const myN = getBranchPower('navy');
         const myF = getBranchPower('air');
-        const hasRebel = G.worldRebels.includes(cid);
+        const ci = getColonizeInfo(cid);
+        const hasRebel = ci.hasRebel;
         const rebelBonus = hasRebel ? 10 : 0;
-        const totalDef = td.army + td.navy + td.air;
-        const mySum = myA + myN + myF;
-        const canColonize = totalDef <= 45 || mySum >= totalDef * 1.45;
-        const colCost = Math.max(40, Math.round(totalDef * 3.5));
+        const colLabel = !ci.allowed
+          ? `🏴 Colonize (Weaken)`
+          : !ci.canAfford
+            ? `🏴 Colonize (${fmtInt(ci.cost)}g)`
+            : `🏴 Colonize (${fmtInt(ci.cost)}g)`;
 
         const html = `
           <div class="modal-title">Country : ${c.name}</div>
+          <div class="modal-sub">${c.region} · ${c.subregion}</div>
           <div class="ruler-row">
             <div class="ruler-box">
               <img src="${getBallDataUrl(c.name, hasRebel ? 'rebel' : 'army', 88)}" alt="${c.name}">
@@ -2237,16 +2318,16 @@
             </div>
           </div>
 
-          ${hasRebel ? `<div class="rebel-banner">✊ Rebels active here! (+10 attack bonus & lower defense)</div>` : ''}
+          ${hasRebel ? `<div class="rebel-banner">✊ Rebels active here! (+10 attack bonus &amp; cheaper colonize!)</div>` : ''}
 
           <div class="dossier-grid">
-            <div title="${c.capital}">🏛️ <strong>Capital:</strong> ${c.capital}</div>
+            <div>🏛️ <strong>Capital:</strong> ${c.capital}</div>
             <div>👥 <strong>Pop:</strong> ${fmtPop(c.population)}</div>
             <div>📐 <strong>Area:</strong> ${fmtInt(c.areaKm2)} km²</div>
             <div>${c.landlocked ? '🏔️ <strong>Landlocked</strong>' : '🌊 <strong>Coastal Port</strong>'}</div>
-            <div title="${c.currency}">💱 <strong>Cur:</strong> ${c.currency}</div>
-            <div title="${c.languages}">🗣️ <strong>Lang:</strong> ${c.languages}</div>
-            <div>📦 <strong>Export:</strong> ${c.exportGood}</div>
+            <div>💱 <strong>Currency:</strong> ${c.currency}</div>
+            <div>🗣️ <strong>Languages:</strong> ${c.languages}</div>
+            <div>📦 <strong>Exports:</strong> ${c.exportGood}</div>
             <div>🎯 <strong>Wants:</strong> ${c.importGood}</div>
           </div>
 
@@ -2265,7 +2346,7 @@
 
           <div class="act-grid">
             <button id="cAtkBtn" class="act-btn red full" type="button">⚔️ Attack / Invade ${c.name}</button>
-            <button id="cColBtn" class="act-btn green" type="button" ${canColonize && G.gold >= colCost ? '' : 'disabled'}>🏴 Colonize (${fmtInt(colCost)}g)</button>
+            <button id="cColBtn" class="act-btn green" type="button" ${ci.allowed && ci.canAfford ? '' : 'disabled'}>${colLabel}</button>
             <button id="cTradeBtn" class="act-btn blue" type="button">🚢 Trade Here</button>
             <button id="cPropBtn" class="act-btn amber" type="button" ${G.gold >= 45 ? '' : 'disabled'}>📣 Propaganda (45g)</button>
             <button id="cRebBtn" class="act-btn purple" type="button" ${G.gold >= 120 ? '' : 'disabled'}>✊ Fund Rebels (120g)</button>
@@ -3052,8 +3133,12 @@
       function render() {
         const mapMidY = topBarH + (viewH - topBarH) * 0.5;
         ctx.save();
-        ctx.fillStyle = oceanPattern || '#094c93';
+        ctx.fillStyle = oceanGrad || '#1e7cb8';
         ctx.fillRect(0, 0, viewW, viewH);
+        if (oceanPattern) {
+          ctx.fillStyle = oceanPattern;
+          ctx.fillRect(0, 0, viewW, viewH);
+        }
 
         const shX = mapShake > 0.2 ? (Math.random() - 0.5) * mapShake : 0;
         const shY = mapShake > 0.2 ? (Math.random() - 0.5) * mapShake : 0;
@@ -3064,12 +3149,22 @@
         const [visL, visT] = screenToWorld(-25, topBarH - 25);
         const [visR, visB] = screenToWorld(viewW + 25, viewH + 25);
 
-        const lineW = clamp(1.5 / cam.zoom, 0.32, 1.55);
+        const lineW = clamp(1.25 / cam.zoom, 0.3, 1.35);
         const pal = getMyColor();
         const alertSet = new Set(G ? G.alerts.map(a => a.countryId) : []);
         const pulse = 0.5 + 0.5 * Math.sin(animTime * 6);
 
         ctx.lineJoin = 'round';
+        // Pass 1: Soft turquoise coastal shelf halo (only visible along true ocean coastlines!)
+        ctx.strokeStyle = 'rgba(155, 228, 250, 0.38)';
+        ctx.lineWidth = clamp(7.5 / cam.zoom, 2.0, 8.5);
+        for (let i = 0; i < countries.length; i++) {
+          const c = countries[i];
+          if (c.maxX < visL || c.minX > visR || c.maxY < visT || c.minY > visB) continue;
+          ctx.stroke(c.path);
+        }
+
+        // Pass 2: Clean warm-paper land fills & crisp charcoal ink borders
         for (let i = 0; i < countries.length; i++) {
           const c = countries[i];
           if (c.maxX < visL || c.minX > visR || c.maxY < visT || c.minY > visB) continue;
@@ -3077,11 +3172,11 @@
           if (G && alertSet.has(c.id)) ctx.fillStyle = pulse > 0.5 ? '#ff9ea3' : '#f07178';
           else if (G && G.owners[c.id] === G.playerId) ctx.fillStyle = c.id === G.baseId ? pal.base : pal.fill;
           else if (G && G.explored[c.id]) ctx.fillStyle = '#ffffff';
-          else ctx.fillStyle = '#ecfcff';
+          else ctx.fillStyle = '#f5f6ee';
 
           ctx.fill(c.path);
-          ctx.strokeStyle = (c.id === selectedCountryId && started) ? '#094c93' : '#060c12';
-          ctx.lineWidth = (c.id === selectedCountryId && started) ? lineW * 1.65 : lineW;
+          ctx.strokeStyle = (c.id === selectedCountryId && started) ? '#0e4c80' : '#1b2b38';
+          ctx.lineWidth = (c.id === selectedCountryId && started) ? lineW * 1.55 : lineW;
           ctx.stroke(c.path);
         }
 
