@@ -857,14 +857,14 @@
           const sh = size / cols.length;
           for (let i = 0; i < cols.length; i++) {
             c.fillStyle = cols[i];
-            c.fillRect(x, y + i * sh, size, sh + 0.8);
+            c.fillRect(x, y + i * sh, size, sh * 1.04);
           }
         } else if (type === 'v') {
           const cols = s.slice(1);
           const sw = size / cols.length;
           for (let i = 0; i < cols.length; i++) {
             c.fillStyle = cols[i];
-            c.fillRect(x + i * sw, y, sw + 0.8, size);
+            c.fillRect(x + i * sw, y, sw * 1.04, size);
           }
         } else if (type === 'bgc') {
           c.fillStyle = s[1]; c.fillRect(x, y, size, size);
@@ -912,15 +912,15 @@
           c.fillStyle = s[3];
           c.beginPath(); c.arc(x + size * 0.24, y + size * 0.26, size * 0.1, 0, Math.PI * 2); c.fill();
         } else if (type === 'in') {
-          c.fillStyle = '#ff9933'; c.fillRect(x, y, size, size / 3 + 1);
-          c.fillStyle = '#ffffff'; c.fillRect(x, y + size / 3, size, size / 3 + 1);
-          c.fillStyle = '#138808'; c.fillRect(x, y + (size * 2) / 3, size, size / 3 + 1);
-          c.strokeStyle = '#000080'; c.lineWidth = Math.max(1.2, size * 0.03);
+          c.fillStyle = '#ff9933'; c.fillRect(x, y, size, size / 3 * 1.03);
+          c.fillStyle = '#ffffff'; c.fillRect(x, y + size / 3, size, size / 3 * 1.03);
+          c.fillStyle = '#138808'; c.fillRect(x, y + (size * 2) / 3, size, size / 3 * 1.03);
+          c.strokeStyle = '#000080'; c.lineWidth = size * 0.045;
           c.beginPath(); c.arc(x + size * 0.5, y + size * 0.5, size * 0.11, 0, Math.PI * 2); c.stroke();
         } else if (type === 'us') {
           for (let i = 0; i < 7; i++) {
             c.fillStyle = i % 2 === 0 ? '#b22234' : '#ffffff';
-            c.fillRect(x, y + (i * size) / 7, size, size / 7 + 0.8);
+            c.fillRect(x, y + (i * size) / 7, size, size / 7 * 1.04);
           }
           c.fillStyle = '#3c3b6e'; c.fillRect(x, y, size * 0.48, size * 0.55);
           c.fillStyle = '#fff';
@@ -987,7 +987,7 @@
         } else if (type === 'gr') {
           for (let i = 0; i < 5; i++) {
             c.fillStyle = i % 2 === 0 ? '#0d5eaf' : '#ffffff';
-            c.fillRect(x, y + (i * size) / 5, size, size / 5 + 0.8);
+            c.fillRect(x, y + (i * size) / 5, size, size / 5 * 1.04);
           }
           c.fillStyle = '#0d5eaf'; c.fillRect(x, y, size * 0.45, size * 0.45);
           c.fillStyle = '#fff';
@@ -1016,14 +1016,14 @@
         drawFlagPattern(c, name, cx - r, cy - r, r * 2);
         const sg = c.createRadialGradient(cx - r * 0.3, cy - r * 0.32, r * 0.15, cx, cy, r * 1.05);
         sg.addColorStop(0, 'rgba(255,255,255,0.22)');
-        sg.addColorStop(0.68, 'rgba(0,0,0,0)');
-        sg.addColorStop(1, 'rgba(0,0,0,0.26)');
+        sg.addColorStop(0.72, 'rgba(0,0,0,0)');
+        sg.addColorStop(1, 'rgba(0,0,0,0.12)');
         c.fillStyle = sg;
         c.fillRect(cx - r, cy - r, r * 2, r * 2);
         c.restore();
 
         c.strokeStyle = '#0c1015';
-        c.lineWidth = Math.max(1.2, r * 0.12);
+        c.lineWidth = r * 0.12;
         c.beginPath();
         c.arc(cx, cy, r, 0, Math.PI * 2);
         c.stroke();
@@ -1037,13 +1037,13 @@
         if (gear === 'air') {
           c.fillStyle = '#6c757d';
           c.strokeStyle = '#0c1015';
-          c.lineWidth = Math.max(0.8, r * 0.08);
+          c.lineWidth = r * 0.08;
           c.beginPath(); c.arc(cx - eyeOff, eyeY, r * 0.25, 0, Math.PI * 2); c.fill(); c.stroke();
           c.beginPath(); c.arc(cx + eyeOff, eyeY, r * 0.25, 0, Math.PI * 2); c.fill(); c.stroke();
         } else {
           c.fillStyle = '#ffffff';
           c.strokeStyle = '#0c1015';
-          c.lineWidth = Math.max(0.8, r * 0.09);
+          c.lineWidth = r * 0.09;
           for (const dir of [-1, 1]) {
             const ex = cx + dir * eyeOff;
             c.beginPath();
@@ -1060,13 +1060,13 @@
         if (gear === 'army') {
           c.fillStyle = '#537d35';
           c.strokeStyle = '#0c1015';
-          c.lineWidth = Math.max(1, r * 0.1);
+          c.lineWidth = r * 0.1;
           c.beginPath();
           c.arc(cx, cy - r * 0.28, r * 1.02, Math.PI, 0);
           c.closePath();
           c.fill(); c.stroke();
           c.strokeStyle = 'rgba(0,0,0,0.28)';
-          c.lineWidth = Math.max(0.6, r * 0.05);
+          c.lineWidth = r * 0.05;
           c.beginPath();
           c.moveTo(cx - r * 0.5, cy - r * 0.9); c.lineTo(cx + r * 0.2, cy - r * 0.35);
           c.moveTo(cx + r * 0.5, cy - r * 0.9); c.lineTo(cx - r * 0.2, cy - r * 0.35);
@@ -1079,7 +1079,7 @@
         } else if (gear === 'navy') {
           c.fillStyle = '#f2f7fc';
           c.strokeStyle = '#0c1015';
-          c.lineWidth = Math.max(1, r * 0.09);
+          c.lineWidth = r * 0.09;
           c.beginPath();
           c.ellipse(cx, cy - r * 0.85, r * 1.05, r * 0.42, 0, 0, Math.PI * 2);
           c.fill(); c.stroke();
@@ -1088,7 +1088,7 @@
           if (opts.withWeapon) {
             c.fillStyle = '#5c6670';
             c.strokeStyle = '#0c1015';
-            c.lineWidth = Math.max(0.9, r * 0.08);
+            c.lineWidth = r * 0.08;
             c.fillRect(cx - r * 0.9, cy + r * 0.48, r * 1.8, r * 0.48);
             c.strokeRect(cx - r * 0.9, cy + r * 0.48, r * 1.8, r * 0.48);
             c.fillStyle = '#d93025';
@@ -1097,7 +1097,7 @@
         } else if (gear === 'air') {
           c.fillStyle = '#3b4e38';
           c.strokeStyle = '#0c1015';
-          c.lineWidth = Math.max(1, r * 0.09);
+          c.lineWidth = r * 0.09;
           c.beginPath();
           c.arc(cx, cy - r * 0.18, r * 1.03, Math.PI * 0.82, Math.PI * 0.18, false);
           c.lineTo(cx + r * 0.65, cy - r * 0.15);
@@ -1107,7 +1107,7 @@
           if (opts.withWeapon) {
             c.fillStyle = '#cfd8dc';
             c.strokeStyle = '#0c1015';
-            c.lineWidth = Math.max(0.9, r * 0.07);
+            c.lineWidth = r * 0.07;
             c.beginPath();
             c.moveTo(cx + r * 1.3, cy + r * 0.25);
             c.lineTo(cx + r * 0.35, cy + r * 0.55);
@@ -1118,7 +1118,7 @@
         } else if (gear === 'crown') {
           c.fillStyle = '#ffd43b';
           c.strokeStyle = '#0c1015';
-          c.lineWidth = Math.max(1, r * 0.09);
+          c.lineWidth = r * 0.09;
           c.beginPath();
           c.moveTo(cx - r * 0.56, cy - r * 0.72);
           c.lineTo(cx - r * 0.68, cy - r * 1.35);
@@ -1917,6 +1917,9 @@
         sfx.coin();
       }
 
+      // Screen-space hit boxes of every country's drawn flag, troop balls, grey ball, & name label
+      const drawnHits = [];
+
       function handleMapTap(sx, sy) {
         // 1. Tight accurate hitbox ONLY right on the single plane sprite so country taps are never hijacked!
         const hitR = viewW < 640 ? 22 : 19;
@@ -1928,7 +1931,27 @@
           }
         }
 
-        // 2. Hit-test countries (smallest area wins for enclaves / tiny states)
+        // 2. Check drawn country flags, troop balls, grey balls & name labels (topmost drawn wins!)
+        for (let i = drawnHits.length - 1; i >= 0; i--) {
+          const h = drawnHits[i];
+          if (h.kind === 'rect') {
+            if (sx >= h.x1 && sx <= h.x2 && sy >= h.y1 && sy <= h.y2) {
+              selectedCountryId = h.id;
+              sfx.buy();
+              onCountryTap(h.id);
+              return;
+            }
+          } else {
+            if (Math.hypot(sx - h.x, sy - h.y) <= h.r) {
+              selectedCountryId = h.id;
+              sfx.buy();
+              onCountryTap(h.id);
+              return;
+            }
+          }
+        }
+
+        // 3. Fall back to hit-testing country map polygons (smallest area wins for enclaves / tiny states)
         const [wx, wy] = screenToWorld(sx, sy);
         let hit = null;
         let hitArea = Infinity;
@@ -3058,7 +3081,7 @@
       function drawGreyBall(c, x, y, r) {
         c.fillStyle = '#5c646c';
         c.strokeStyle = '#09121a';
-        c.lineWidth = Math.max(0.8 / cam.zoom, r * 0.14);
+        c.lineWidth = r * 0.16;
         c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.stroke();
         c.fillStyle = '#ffffff';
         c.beginPath(); c.arc(x - r * 0.3, y - r * 0.15, r * 0.2, 0, Math.PI * 2); c.fill();
@@ -3223,8 +3246,20 @@
         }
 
         // Country icons (clean cute grey smiling balls on unexplored, crisp flag + troop balls on explored/owned!)
+        drawnHits.length = 0;
         if (G) {
           const home = countryById[G.playerId];
+          const addCircleHit = (id, wx, wy, worldR, padPx = 5, minPx = 13) => {
+            const [sx, sy] = worldToScreen(wx, wy);
+            drawnHits.push({ kind: 'circle', id, x: sx, y: sy, r: Math.max(minPx, worldR * cam.zoom + padPx) });
+          };
+          const addLabelHit = (id, wx, wy, text, fontPx) => {
+            const [sx, sy] = worldToScreen(wx, wy);
+            const halfW = ctx.measureText(text).width * cam.zoom * 0.5 + 5;
+            const halfH = fontPx * 0.7 + 3;
+            drawnHits.push({ kind: 'rect', id, x1: sx - halfW, y1: sy - halfH, x2: sx + halfW, y2: sy + halfH });
+          };
+
           for (let i = 0; i < countries.length; i++) {
             const c = countries[i];
             if (c.cx < visL - 30 || c.cx > visR + 30 || c.cy < visT - 30 || c.cy > visB + 30) continue;
@@ -3237,7 +3272,9 @@
             if (!isExplored && !isOwned) {
               // Show grey smiling ball neatly at medium+ zoom or on larger nations
               if (cam.zoom >= 2.2 || c.area > 700) {
-                drawGreyBall(ctx, c.cx, c.cy, (c.area > 1200 ? 4.8 : 3.6) / cam.zoom);
+                const gr = (c.area > 1200 ? 4.8 : 3.6) / cam.zoom;
+                drawGreyBall(ctx, c.cx, c.cy, gr);
+                addCircleHit(c.id, c.cx, c.cy, gr, 6, 12);
               }
               continue;
             }
@@ -3246,35 +3283,59 @@
             const r = isBase ? 11.2 / cam.zoom : 8.4 / cam.zoom;
             if (isAlert) {
               drawCountryball(ctx, c.name, c.cx, c.cy, r * 1.1, { gear: 'rebel' });
+              addCircleHit(c.id, c.cx, c.cy, r * 1.1, 6, 15);
             } else if (isBase) {
               drawCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'crown' });
+              addCircleHit(c.id, c.cx, c.cy, r, 6, 16);
               if (cam.zoom >= 1.8) {
-                drawCountryball(ctx, home.name, c.cx - 17 / cam.zoom, c.cy + 15 / cam.zoom, 6.8 / cam.zoom, { gear: 'army', withWeapon: true });
-                drawCountryball(ctx, home.name, c.cx + 17 / cam.zoom, c.cy + 15 / cam.zoom, 6.8 / cam.zoom, { gear: 'air' });
+                const mr = 6.8 / cam.zoom;
+                const ax = c.cx - 17 / cam.zoom, ay = c.cy + 15 / cam.zoom;
+                const fx = c.cx + 17 / cam.zoom, fy = c.cy + 15 / cam.zoom;
+                drawCountryball(ctx, home.name, ax, ay, mr, { gear: 'army', withWeapon: true });
+                drawCountryball(ctx, home.name, fx, fy, mr, { gear: 'air' });
+                addCircleHit(c.id, ax, ay, mr, 4, 12);
+                addCircleHit(c.id, fx, fy, mr, 4, 12);
               }
             } else if (isOwned) {
               drawCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'army' });
+              addCircleHit(c.id, c.cx, c.cy, r, 5, 14);
             } else {
               // Explored neutral/enemy: flag ball centered, mini troop balls arranged neatly ABOVE/SIDES (zero label overlap!)
               drawCountryball(ctx, c.name, c.cx, c.cy, r, { gear: 'none' });
+              addCircleHit(c.id, c.cx, c.cy, r, 6, 15);
               if (cam.zoom >= 1.65) {
-                drawCountryball(ctx, c.name, c.cx - 17 / cam.zoom, c.cy - 10 / cam.zoom, 6.6 / cam.zoom, { gear: 'army', withWeapon: true });
-                drawCountryball(ctx, c.name, c.cx + 17 / cam.zoom, c.cy - 10 / cam.zoom, 6.6 / cam.zoom, { gear: 'air' });
-                if (hasRebel) drawCountryball(ctx, c.name, c.cx - 25 / cam.zoom, c.cy + 4 / cam.zoom, 6.4 / cam.zoom, { gear: 'rebel' });
-                if (!c.landlocked) drawCountryball(ctx, c.name, c.cx + 25 / cam.zoom, c.cy + 4 / cam.zoom, 6.2 / cam.zoom, { gear: 'navy' });
+                const mr = 6.6 / cam.zoom;
+                const ax = c.cx - 17 / cam.zoom, ay = c.cy - 10 / cam.zoom;
+                const fx = c.cx + 17 / cam.zoom, fy = c.cy - 10 / cam.zoom;
+                drawCountryball(ctx, c.name, ax, ay, mr, { gear: 'army', withWeapon: true });
+                drawCountryball(ctx, c.name, fx, fy, mr, { gear: 'air' });
+                addCircleHit(c.id, ax, ay, mr, 4, 12);
+                addCircleHit(c.id, fx, fy, mr, 4, 12);
+                if (hasRebel) {
+                  const rx = c.cx - 25 / cam.zoom, ry = c.cy + 4 / cam.zoom, rr = 6.4 / cam.zoom;
+                  drawCountryball(ctx, c.name, rx, ry, rr, { gear: 'rebel' });
+                  addCircleHit(c.id, rx, ry, rr, 4, 12);
+                }
+                if (!c.landlocked) {
+                  const nx = c.cx + 25 / cam.zoom, ny = c.cy + 4 / cam.zoom, nr = 6.2 / cam.zoom;
+                  drawCountryball(ctx, c.name, nx, ny, nr, { gear: 'navy' });
+                  addCircleHit(c.id, nx, ny, nr, 4, 12);
+                }
               }
             }
 
             // Clean bold navy-blue country name (above crown on HQ, cleanly below center flag on explored nations!)
             if (isBase || isAlert || isExplored || cam.zoom >= 1.9) {
+              const fontPx = clamp(11.5, 9, 13);
               const labelY = isBase ? (c.cy - r - 17 / cam.zoom) : (c.cy + r + 13 / cam.zoom);
-              ctx.font = `800 ${clamp(11.5, 9, 13) / cam.zoom}px ui-rounded, "Trebuchet MS", system-ui, sans-serif`;
+              ctx.font = `800 ${fontPx / cam.zoom}px ui-rounded, "Trebuchet MS", system-ui, sans-serif`;
               ctx.textAlign = 'center';
               ctx.lineWidth = 2.8 / cam.zoom;
               ctx.strokeStyle = 'rgba(255,255,255,0.92)';
               ctx.strokeText(c.name, c.cx, labelY);
               ctx.fillStyle = isAlert ? '#8e0000' : '#0f3082';
               ctx.fillText(c.name, c.cx, labelY);
+              addLabelHit(c.id, c.cx, labelY, c.name, fontPx);
             }
           }
         }
