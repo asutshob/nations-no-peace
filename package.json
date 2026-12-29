@@ -1,0 +1,13 @@
+{
+  "name": "nations-no-peace",
+  "version": "1.0.0",
+  "description": "Countryball world conquest strategy game deployed on Google Cloud Run",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
