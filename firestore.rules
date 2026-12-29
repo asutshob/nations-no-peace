@@ -1,0 +1,121 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection users/{userId}:
+//     - uid: string (required, immutable, == userId == request.auth.uid, size 1..128)
+//     - displayName: string (required, size 1..100)
+//     - email: string (optional, empty or must match verified request.auth.token.email, size <= 320)
+//     - photoURL: string (optional, empty or valid https:// host URL, size <= 2048)
+//     - avatarPreset: string (optional, in ['google', 'flag', 'army', 'navy', 'air', 'crown', 'custom'])
+//     - updatedAt: timestamp (required, == request.time via serverTimestamp())
+//   Collection saves/{userId}:
+//     - uid: string (required, immutable, == userId == request.auth.uid, size 1..128)
+//     - playerName: string (required, size 1..100)
+//     - colorIdx: int (required, 0..9)
+//     - difficulty: string (required, in ['normal', 'hard', 'sandbox'])
+//     - territoriesOwned: int (required, 0..200)
+//     - gold: number (required, 0..1000000000000)
+//     - planesSmashed: int (required, 0..1000000000)
+//     - saveJson: string (required, size 2..150000)
+//     - updatedAt: timestamp (required, == request.time via serverTimestamp())
+//
+// Access Matrix:
+//   users/{userId}:
+//     - get, delete: owner only (request.auth.uid == userId)
+//     - list: denied (no cross-user enumeration or PII exposure)
+//     - create: owner only, uid == userId == request.auth.uid, isValidUser()
+//     - update: owner only, uid == userId, isValidUser(), uid immutable
+//   saves/{userId}:
+//     - get, delete: owner only (request.auth.uid == userId)
+//     - list: denied (private player saves)
+//     - create: owner only, uid == userId == request.auth.uid, isValidSave()
+//     - update: owner only, uid == userId, isValidSave(), uid immutable
+//   All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidVerifiedEmail(email) {
+      return email is string
+        && email.size() <= 320
+        && request.auth.token.email_verified == true
+        && email == request.auth.token.email;
+    }
+
+    function isValidOptionalPhotoUrl(url) {
+      return url is string
+        && url.size() <= 2048
+        && (url == '' || url.matches("^https://[a-zA-Z0-9.-]+(:[0-9]+)?(/[^\\s]*)?$"));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'avatarPreset', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && (!('email' in data) || data.email == '' || isValidVerifiedEmail(data.email))
+        && (!('photoURL' in data) || isValidOptionalPhotoUrl(data.photoURL))
+        && (!('avatarPreset' in data) || (data.avatarPreset is string && data.avatarPreset in ['google', 'flag', 'army', 'navy', 'air', 'crown', 'custom']))
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidSave(data) {
+      return data.keys().hasAll([
+          'uid', 'playerName', 'colorIdx', 'difficulty',
+          'territoriesOwned', 'gold', 'planesSmashed', 'saveJson', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'playerName', 'colorIdx', 'difficulty',
+          'territoriesOwned', 'gold', 'planesSmashed', 'saveJson', 'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 100
+        && data.colorIdx is int && data.colorIdx >= 0 && data.colorIdx <= 9
+        && data.difficulty is string && data.difficulty in ['normal', 'hard', 'sandbox']
+        && data.territoriesOwned is int && data.territoriesOwned >= 0 && data.territoriesOwned <= 200
+        && data.gold is number && data.gold >= 0 && data.gold <= 1000000000000
+        && data.planesSmashed is int && data.planesSmashed >= 0 && data.planesSmashed <= 1000000000
+        && data.saveJson is string && data.saveJson.size() >= 2 && data.saveJson.size() <= 150000
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidUser(request.resource.data);
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidUser(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid']);
+    }
+
+    match /saves/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidSave(request.resource.data);
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidSave(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid']);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

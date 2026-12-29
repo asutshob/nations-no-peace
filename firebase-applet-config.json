@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyAe18CQ9fG6-VG02DIHVbsVVHCD139KU94",
+  "appId": "1:185212042672:web:5ce9fda33116ad19536a75",
+  "authDomain": "level-dynamo-ztpdm.firebaseapp.com",
+  "messagingSenderId": "185212042672",
+  "projectId": "level-dynamo-ztpdm",
+  "projectNumber": "185212042672",
+  "storageBucket": "level-dynamo-ztpdm.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "paper-nation-db"
+}

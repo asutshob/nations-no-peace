@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "Player Profile",
+      "description": "Private authenticated player profile storing display name, verified email, Google photo URL, and selected preset avatar key.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (immutable).",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name shown in the HUD and Menu.",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Firebase Auth email address (optional, matched against auth token).",
+          "maxLength": 320
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "HTTPS Google profile photo URL or empty string.",
+          "maxLength": 2048
+        },
+        "avatarPreset": {
+          "type": "string",
+          "description": "Selected avatar preset key (google, flag, army, navy, air, crown, or custom).",
+          "maxLength": 32
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Firestore server timestamp of last profile update (must equal request.time)."
+        }
+      },
+      "required": ["uid", "displayName", "updatedAt"]
+    },
+    "GameSave": {
+      "title": "Paper Nation Cloud Save",
+      "description": "Private per-user game state snapshot synchronized on quit, pause, manual save, and periodic auto-save.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (immutable).",
+          "maxLength": 128
+        },
+        "playerName": {
+          "type": "string",
+          "description": "Chosen home country name.",
+          "maxLength": 100
+        },
+        "colorIdx": {
+          "type": "number",
+          "description": "Integer territory color palette index (0..9)."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "Game mode: normal, hard, or sandbox.",
+          "maxLength": 20
+        },
+        "territoriesOwned": {
+          "type": "number",
+          "description": "Integer count of ruled territories (0..200)."
+        },
+        "gold": {
+          "type": "number",
+          "description": "Current empire treasury (may include fractional income)."
+        },
+        "planesSmashed": {
+          "type": "number",
+          "description": "Integer count of planes intercepted and crashed."
+        },
+        "saveJson": {
+          "type": "string",
+          "description": "JSON-serialized game state snapshot (max 150000 chars).",
+          "maxLength": 150000
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Firestore server timestamp of last cloud save (must equal request.time)."
+        }
+      },
+      "required": [
+        "uid",
+        "playerName",
+        "colorIdx",
+        "difficulty",
+        "territoriesOwned",
+        "gold",
+        "planesSmashed",
+        "saveJson",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private player profile document, accessible only to its authenticated owner."
+    },
+    "/saves/{userId}": {
+      "schema": "GameSave",
+      "description": "Private cloud save snapshot for PAPER NATION, accessible only to its authenticated owner."
+    }
+  }
+}

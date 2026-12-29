@@ -5,8 +5,23 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT) || 8080;
-const indexPath = path.join(__dirname, 'index.html');
-const indexHtml = fs.readFileSync(indexPath);
+
+const STATIC_FILES = new Map([
+  ['/', { file: 'index.html', type: 'text/html; charset=utf-8', cache: 'no-cache' }],
+  ['/index.html', { file: 'index.html', type: 'text/html; charset=utf-8', cache: 'no-cache' }],
+  ['/manifest.json', { file: 'manifest.json', type: 'application/manifest+json; charset=utf-8', cache: 'public, max-age=3600' }],
+  ['/sw.js', { file: 'sw.js', type: 'application/javascript; charset=utf-8', cache: 'no-cache', extra: { 'Service-Worker-Allowed': '/' } }],
+  ['/icon.svg', { file: 'icon.svg', type: 'image/svg+xml; charset=utf-8', cache: 'public, max-age=86400' }],
+  ['/firebase-applet-config.json', { file: 'firebase-applet-config.json', type: 'application/json; charset=utf-8', cache: 'no-cache' }]
+]);
+
+const cacheBuffers = new Map();
+for (const [route, meta] of STATIC_FILES.entries()) {
+  const full = path.join(__dirname, meta.file);
+  if (fs.existsSync(full)) {
+    cacheBuffers.set(route, { buf: fs.readFileSync(full), meta });
+  }
+}
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
@@ -15,12 +30,15 @@ const server = http.createServer((req, res) => {
     res.end('ok');
     return;
   }
-  if (urlPath === '/' || urlPath === '/index.html') {
+  const hit = cacheBuffers.get(urlPath);
+  if (hit) {
     res.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=300'
+      'Content-Type': hit.meta.type,
+      'Cache-Control': hit.meta.cache,
+      'X-Content-Type-Options': 'nosniff',
+      ...(hit.meta.extra || {})
     });
-    res.end(indexHtml);
+    res.end(hit.buf);
     return;
   }
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -28,5 +46,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, '0.0.0.0', () => {
-  console.log(`Nations: No Peace listening on http://0.0.0.0:${port}`);
+  console.log(`PAPER NATION listening on http://0.0.0.0:${port}`);
 });
