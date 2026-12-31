@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paper-nation-v15';
+const CACHE_NAME = 'paper-nation-v16';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon.png'];
 
 self.addEventListener('install', (event) => {

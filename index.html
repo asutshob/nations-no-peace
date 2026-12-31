@@ -929,6 +929,97 @@
     .plb-role { font-size: 12.5px; font-weight: 800; color: #fde047; }
     .plb-body p { margin: 2px 0 8px; font-size: 12px; color: #e2e8f0; line-height: 1.45; }
 
+    /* ---------- Clean Reorganized 3-Tab Country Card ---------- */
+    .cm-hero {
+      display: flex; align-items: center; gap: 11px;
+      padding: 8px 10px; border-radius: 13px;
+      background: rgba(255,255,255,0.68); border: 2px solid #09121a;
+      margin-bottom: 8px;
+    }
+    .cm-ball { width: 52px; height: 52px; flex-shrink: 0; }
+    .cm-ball-sm { width: 34px; height: 34px; flex-shrink: 0; }
+    .cm-head-meta { flex: 1; min-width: 0; }
+    .cm-name { font-size: 19px; font-weight: 900; color: #09121a; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cm-loc { font-size: 11.5px; font-weight: 800; color: #472830; margin-top: 2px; }
+    .cm-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .cm-chip {
+      font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 99px;
+      border: 1.5px solid #09121a; background: #fff; color: #0f172a;
+      cursor: pointer; line-height: 1.25; font-family: var(--font);
+    }
+    .cm-chip.nuke { background: #450a0a; color: #fef08a; border-color: #facc15; cursor: default; }
+    .cm-chip.rebel { background: #581c87; color: #f5d0fe; border-color: #e879f9; cursor: default; }
+    .cm-view-btn {
+      width: 100%; border: 2px solid #082f49; border-radius: 11px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff; font-family: var(--font); font-size: 13px; font-weight: 900;
+      padding: 8px 12px; cursor: pointer; margin-bottom: 9px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 2px 0 #082f49;
+    }
+    .cm-view-btn:active { transform: translateY(1px); }
+    .cm-tabs {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px; margin-bottom: 9px;
+    }
+    .cm-tab {
+      border: 2px solid #09121a; border-radius: 10px;
+      background: rgba(255,255,255,0.52); color: #2b151c;
+      font-family: var(--font); font-size: 12px; font-weight: 900;
+      padding: 7px 4px; cursor: pointer; text-align: center;
+    }
+    .cm-tab.active {
+      background: #0f172a; color: #fde047; border-color: #09121a;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.35);
+    }
+    .cm-pane { display: flex; flex-direction: column; gap: 8px; }
+    .cm-pane.hidden { display: none; }
+    .cm-warn-line {
+      background: #7f1d1d; color: #fef2f2; border: 1.5px solid #fca5a5;
+      border-radius: 9px; padding: 6px 8px; font-size: 11px; font-weight: 800;
+      line-height: 1.28; text-align: center;
+    }
+    .cm-warn-line.nuke { background: #450a0a; color: #fef08a; border-color: #facc15; }
+    .cm-exile-note {
+      background: #4c1d95; color: #f5d0fe; border: 2px solid #e879f9;
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .cm-power-list {
+      background: rgba(255,255,255,0.78); border: 2px solid #09121a;
+      border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .cm-prow { display: flex; flex-direction: column; gap: 3px; }
+    .cm-prow-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; color: #0f172a; }
+    .cm-prow-top .win { color: #15803d; }
+    .cm-prow-top .lose { color: #b91c1c; }
+    .cm-pbar { height: 7px; border-radius: 99px; background: #fca5a5; overflow: hidden; border: 1px solid #09121a; }
+    .cm-pbar > span { display: block; height: 100%; background: #22c55e; }
+    .cm-tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .cm-tile {
+      border: 2px solid #09121a; border-radius: 12px;
+      padding: 10px 8px; font-family: var(--font); font-weight: 900;
+      color: #fff; cursor: pointer; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+    }
+    .cm-tile .t-ico { font-size: 20px; line-height: 1.1; }
+    .cm-tile .t-lbl { font-size: 12.5px; }
+    .cm-tile .t-sub { font-size: 10px; font-weight: 800; opacity: 0.92; }
+    .cm-tile.green { background: linear-gradient(180deg, #22c55e, #15803d); }
+    .cm-tile.blue { background: linear-gradient(180deg, #3b82f6, #1d4ed8); }
+    .cm-tile.amber { background: linear-gradient(180deg, #f59e0b, #b45309); }
+    .cm-tile.purple { background: linear-gradient(180deg, #a855f7, #6b21a8); }
+    .cm-tile:disabled { opacity: 0.45; cursor: not-allowed; }
+    .cm-fact-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+      background: rgba(255,255,255,0.78); border: 2px solid #09121a;
+      border-radius: 12px; padding: 9px;
+    }
+    .cm-fact { background: rgba(15,23,42,0.06); border-radius: 8px; padding: 5px 7px; }
+    .cm-fact span { display: block; font-size: 9.5px; font-weight: 800; color: #475569; }
+    .cm-fact strong { display: block; font-size: 12px; font-weight: 900; color: #0f172a; margin-top: 1px; line-height: 1.2; }
+
     /* ---------- Main Country Intel Threat, Escape to Exile & Rebel HQ ---------- */
     .threat-pill {
       position: fixed; top: 82px; left: 50%; transform: translateX(-50%); z-index: 41;
@@ -1878,7 +1969,8 @@
         Salt: 14, Dye: 26, Rubber: 36, Grain: 16, Coal: 30, Jute: 20, Textiles: 38,
         Gems: 130, Uranium: 155, Copper: 52, Sugar: 19, Vehicles: 105
       };
-            // ---------- National Flag-Matched Cartographic Colors (All 176 Countries) ----------
+      // === pn_colors.js ===
+      // ---------- National Flag-Matched Cartographic Colors (All 176 Countries) ----------
       const COUNTRY_COLORS = {
         // South Asia
         'Bangladesh': '#2a9c6e',   // Emerald flag green
@@ -2130,6 +2222,7 @@
       }
 
 
+// === pn_alliances.js ===
       // ---------- Global Alliances & Collective Defense (NATO Article 5, BRICS+, EU, CSTO, GCC, ASEAN, AU) ----------
       const ALLIANCES = [
         {
@@ -2411,6 +2504,7 @@
       }
 
 
+// === pn_ocean.js ===
       // ---------- Ocean-Only A* Cargo Ship Pathfinding & Detailed Industrial Container Ship ----------
       const NAV_W = 180;
       const NAV_H = 92;
@@ -2738,6 +2832,7 @@
       }
 
 
+// === pn_perf.js ===
       // ---------- Laptop & Mobile 60 FPS Performance Engine (Raster LandMask + Map Cache + Ball Sprite Cache) ----------
       const LM_W = 360;
       const LM_H = 185;
@@ -2911,6 +3006,7 @@
       }
 
 
+// === pn_audio.js ===
       // ---------- Procedural Combat Audio Engine (100% Offline Web Audio Synthesis) ----------
       let _noiseBufCache = null;
       let _lastAudioTs = {};
@@ -3116,6 +3212,7 @@
       }
 
 
+// === pn_nuke.js ===
       // ---------- Terrifying Nuclear Weapons, Global Radiation Fallout & MAD Retaliation ----------
       const NUCLEAR_INIT = {
         'United States of America': 5,
@@ -3194,8 +3291,8 @@
         if (!c) return 0;
         const base = c.population || 5000000;
         const gr = typeof c.growthRate === 'number' ? c.growthRate : 0.6;
-        const simYears = G ? (G.timePlayed || 0) / 180 : 0; // gentle real-time clock progression
-        const growthMult = clamp(1 + (gr / 100) * simYears, 0.85, 1.35);
+        const simYears = G ? (G.timePlayed || 0) / 3600 : 0; // realistic gentle clock (1 hr ≈ 1 yr)
+        const growthMult = clamp(1 + (gr / 100) * simYears, 0.9, 1.2);
         const lost = (G && G.popLoss && G.popLoss[cid]) ? G.popLoss[cid] : 0;
         return Math.max(0, Math.round(base * growthMult - lost));
       }
@@ -3902,6 +3999,7 @@
       }
 
 
+// === pn_exile.js ===
       // ---------- Main Country Threat, Intelligence Warning, Escape to Exile & Rebel Uprising ----------
       let threatPillEl = null;
       let exileHudEl = null;
@@ -4400,6 +4498,7 @@
       }
 
 
+// === pn_apocalypse.js ===
       // ---------- Full Nuclear War & Earth Destroyed End-of-World Cinematic ----------
       let _apocActive = false;
       let _apocRaf = 0;
@@ -4769,6 +4868,7 @@
       }
 
 
+// === pn_game.js ===
       // ---------- PAPER NATION Economy, Units & Territory Colors ----------
       const TERRITORY_COLORS = [
         { name: 'Flag Color',  isFlag: true, fill: '#2a9c6e', base: '#1e7a55', edge: '#0a3324' },
@@ -5891,13 +5991,16 @@
         document.getElementById('expTradeBtn').addEventListener('click', () => openTradeModal(cid));
       }
 
-      // 2. Explored Enemy Country Card (iconic coral card + Ruling Country + Full Dossier + Attack/Colonize!)
-      function openCountryModal(cid, chosenFrom = null) {
+      // 2. Clean Reorganized 3-Tab Country Card (War | Diplomacy | Info — fits cleanly without messy scrolling!)
+      let _lastCountryTab = 'war';
+      function openCountryModal(cid, chosenFrom = null, tabOverride = null) {
         const c = countryById[cid];
         const ownerId = G.owners[cid];
         const owner = countryById[ownerId] || c;
         const owned = getOwnedIds();
-        const fromId = (chosenFrom && G.owners[chosenFrom] === G.playerId) ? chosenFrom : getNearestOwnedId(cid);
+        const exiledNow = typeof isExiled === 'function' && isExiled();
+        const hasBase = owned.length > 0 && !exiledNow;
+        const fromId = (chosenFrom && G.owners[chosenFrom] === G.playerId) ? chosenFrom : (hasBase ? getNearestOwnedId(cid) : null);
         const td = G.defs[cid];
         const myA = getBranchPower('army');
         const myN = getBranchPower('navy');
@@ -5905,114 +6008,155 @@
         const ci = getColonizeInfo(cid);
         const hasRebel = ci.hasRebel;
         const rebelBonus = hasRebel ? 10 : 0;
-        const colLabel = !ci.allowed
-          ? `🏴 Colonize (Req. ${ci.needPow} power)`
-          : !ci.canAfford
-            ? `🏴 Colonize (${fmtInt(ci.cost)}g)`
-            : `🏴 Colonize (${fmtInt(ci.cost)}g)`;
+        const bl = getCountryAlliances(c.name);
+        const aiNk = getAiNukes(cid);
+        const co = computeDefenseCoalition(cid);
+        const eA = td.army + co.bonusA, eN = td.navy + co.bonusN, eF = td.air + co.bonusF;
+        const isOccupied = owner.id !== c.id;
+        const tab = tabOverride || _lastCountryTab || 'war';
+        _lastCountryTab = tab;
 
+        const barRow = (icon, label, mine, enemy) => {
+          const ok = mine >= enemy;
+          const pct = Math.round(clamp((mine / Math.max(1, mine + enemy)) * 100, 8, 92));
+          return `
+            <div class="cm-prow">
+              <div class="cm-prow-top">
+                <span>${icon} ${label}</span>
+                <span class="${ok ? 'win' : 'lose'}">${mine} vs ${enemy} ${ok ? '✓' : '✗'}</span>
+              </div>
+              <div class="cm-pbar"><span style="width:${pct}%;"></span></div>
+            </div>
+          `;
+        };
+
+        const loss = getPopLoss(cid);
+        const disp = getDisplaced(cid);
+        const dev = getDevastation(cid);
         const html = `
-          <div class="modal-title">Country : ${c.name}</div>
-          <div class="modal-sub">${c.region} · ${c.subregion}</div>
-          ${(() => {
-            const bl = getCountryAlliances(c.name);
-            if (!bl.length) return '';
-            return `<div class="bloc-badges">${bl.map(a => `<button class="bloc-badge" data-bloc="${a.id}" type="button" style="background:${a.bg};color:${a.border};border-color:${a.border};">${a.icon} ${a.name}</button>`).join('')}</div>`;
-          })()}
-          <div class="ruler-row">
-            <div class="ruler-box">
-              <img src="${getBallDataUrl(c.name, hasRebel ? 'rebel' : 'army', 88)}" alt="${c.name}">
-              <span>${c.name}</span>
-            </div>
-            <div style="font-size:20px;font-weight:900;">→</div>
-            <div class="ruler-box">
-              <img src="${getBallDataUrl(owner.name, 'army', 88)}" alt="${owner.name}">
-              <span>Ruler: ${owner.name}</span>
+          <div class="cm-hero">
+            <img class="cm-ball" src="${getBallDataUrl(c.name, hasRebel ? 'rebel' : 'army', 88)}" alt="${c.name}">
+            ${isOccupied ? `<span style="font-weight:900;font-size:15px;">→</span><img class="cm-ball-sm" src="${getBallDataUrl(owner.name, 'army', 64)}" title="Ruler: ${owner.name}" alt="${owner.name}">` : ''}
+            <div class="cm-head-meta">
+              <div class="cm-name">${c.name}</div>
+              <div class="cm-loc">${c.capital} · ${c.subregion}${isOccupied ? ` · Ruled by ${owner.name}` : ''}</div>
+              <div class="cm-chips">
+                ${bl.map(a => `<button class="cm-chip" data-bloc="${a.id}" type="button" style="background:${a.bg};color:${a.border};border-color:${a.border};">${a.icon} ${a.name}</button>`).join('')}
+                ${aiNk > 0 ? `<span class="cm-chip nuke">☢️ ${aiNk} ICBM${aiNk > 1 ? 's' : ''}</span>` : ''}
+                ${hasRebel ? `<span class="cm-chip rebel">✊ Rebels</span>` : ''}
+              </div>
             </div>
           </div>
 
-          ${hasRebel ? `<div class="rebel-banner">✊ Rebels active here! (+10 attack bonus &amp; cheaper colonize!)</div>` : ''}
-          ${(() => {
-            const cond = getCountryCondition(cid);
-            const loss = getPopLoss(cid);
-            const disp = getDisplaced(cid);
-            const dev = getDevastation(cid);
-            return `<div class="cond-pill" style="background:${cond.bg};color:${cond.color};border-color:${cond.color};">${cond.icon} ${cond.label}${dev > 0 ? ` · ${dev}% Damaged` : ''}${loss > 0 ? ` · ${fmtPop(loss)} Killed` : ''}${disp > 0 ? ` · ${fmtPop(disp)} Displaced` : ''}</div>`;
-          })()}
-          ${(() => {
-            const aiNk = getAiNukes(cid);
-            if (aiNk <= 0) return '';
-            return `<div class="nuke-warn">☢️ NUCLEAR-ARMED STATE (${aiNk} ICBM${aiNk > 1 ? 's' : ''})! Attacking or nuking ${c.name} risks terrifying nuclear retaliation &amp; global radiation fallout!</div>`;
-          })()}
-          ${(() => {
-            const co = computeDefenseCoalition(cid);
-            if (!co.blocs.length) return '';
-            const mainNames = co.blocs.map(x => `${x.al.icon} ${x.al.name}`).join(' + ');
-            const isNato = co.blocs.some(x => x.al.id === 'nato');
-            const counterNames = co.counterAllies.map(x => x.country.name).join(', ');
-            const expTxt = co.expelledFrom.length ? ` · <strong>Expels you from ${co.expelledFrom.map(e => e.name).join(', ')}!</strong>` : '';
-            const sancTxt = co.sanctionGold > 0 ? ` · EU sanctions (-${fmtInt(co.sanctionGold)}g)` : '';
-            return `<div class="coalition-warn">⚠️ ${isNato ? 'NATO Article 5!' : 'Alliance Pact:'} ${mainNames} (+${Math.round(co.totalPct * 100)}% def)${counterNames ? ` · Counter-attack by ${counterNames}` : ''}${sancTxt}${expTxt}</div>`;
-          })()}
+          <button id="cView3dBtn" class="cm-view-btn" type="button">🌟 View Leaders &amp; Famous People</button>
 
-          <div class="dossier-grid">
-            <div>🏛️ <strong>Capital:</strong> ${c.capital}</div>
-            <div>👥 <strong>Pop (2026):</strong> ${fmtPop(getLivingPop(cid))} <small style="color:${c.growthRate >= 0 ? '#15803d' : '#b91c1c'};">(${c.growthRate >= 0 ? '+' : ''}${c.growthRate}%/yr)</small></div>
-            <div>📐 <strong>Area:</strong> ${fmtInt(c.areaKm2)} km²</div>
-            <div>${c.landlocked ? '🏔️ <strong>Landlocked</strong>' : '🌊 <strong>Coastal Port</strong>'}</div>
-            <div>💱 <strong>Currency:</strong> ${c.currency}</div>
-            <div>🗣️ <strong>Languages:</strong> ${c.languages}</div>
-            <div>📦 <strong>Exports:</strong> ${c.exportGood}</div>
-            <div>🎯 <strong>Wants:</strong> ${c.importGood}</div>
-          </div>
-          <div class="ind-chips">${getCountrySectors(c).slice(0, 4).map(s => `<span class="ind-chip">${s.icon} ${s.name}</span>`).join('')}</div>
-
-          <div class="from-row">
-            <span>Attack / Connect From:</span>
-            <select id="atkFromSel" class="form-select">
-              ${owned.map(id => `<option value="${id}" ${id === fromId ? 'selected' : ''}>${countryById[id].name}</option>`).join('')}
-            </select>
+          <div class="cm-tabs">
+            <button class="cm-tab ${tab === 'war' ? 'active' : ''}" data-ctab="war" type="button">⚔️ War</button>
+            <button class="cm-tab ${tab === 'diplo' ? 'active' : ''}" data-ctab="diplo" type="button">🤝 Diplomacy</button>
+            <button class="cm-tab ${tab === 'info' ? 'active' : ''}" data-ctab="info" type="button">ℹ️ Info</button>
           </div>
 
-          <div class="force-box">
-            ${(() => {
-              const co = computeDefenseCoalition(cid);
-              const eA = td.army + co.bonusA, eN = td.navy + co.bonusN, eF = td.air + co.bonusF;
-              return `
-                <div class="force-line"><span>🪖 Army</span><span>Enemy ${td.army}${co.bonusA ? `<small>+${co.bonusA}</small>` : ''} vs Yours ${myA}${rebelBonus ? '+10' : ''} <span class="${(myA + rebelBonus) >= eA ? 'ok-tag' : 'no-tag'}">${(myA + rebelBonus) >= eA ? '✓' : '✗'}</span></span></div>
-                <div class="force-line"><span>⚓ Navy</span><span>Enemy ${td.navy}${co.bonusN ? `<small>+${co.bonusN}</small>` : ''} vs Yours ${myN} <span class="${myN >= eN ? 'ok-tag' : 'no-tag'}">${myN >= eN ? '✓' : '✗'}</span></span></div>
-                <div class="force-line"><span>✈️ Air Force</span><span>Enemy ${td.air}${co.bonusF ? `<small>+${co.bonusF}</small>` : ''} vs Yours ${myF} <span class="${myF >= eF ? 'ok-tag' : 'no-tag'}">${myF >= eF ? '✓' : '✗'}</span></span></div>
-              `;
-            })()}
+          <div class="cm-pane ${tab === 'war' ? '' : 'hidden'}" data-cpane="war">
+            ${!hasBase ? `
+              <div class="cm-exile-note">
+                <span>🕵️ In Exile — build rebels first!</span>
+                <button id="cGoExileBtn" class="btn-sm green" type="button">Rebel HQ</button>
+              </div>
+            ` : `
+              <div class="from-row" style="margin-bottom:0;">
+                <span>From:</span>
+                <select id="atkFromSel" class="form-select">
+                  ${owned.map(id => `<option value="${id}" ${id === fromId ? 'selected' : ''}>${countryById[id].name}</option>`).join('')}
+                </select>
+              </div>
+            `}
+
+            ${aiNk > 0 ? `<div class="cm-warn-line nuke">☢️ Nuclear power — attacking risks ICBM retaliation!</div>` : ''}
+            ${co.blocs.length ? `<div class="cm-warn-line">⚠️ ${co.blocs.some(x => x.al.id === 'nato') ? 'NATO Art. 5' : co.blocs.map(x => x.al.name).join(' + ')} (+${Math.round(co.totalPct * 100)}% def)${co.counterAllies.length ? ` · Counter: ${co.counterAllies.map(x => x.country.name).join(', ')}` : ''}</div>` : ''}
+
+            <div class="cm-power-list">
+              ${barRow('🪖', `Army${rebelBonus ? ' (+10 rebel)' : ''}`, myA + rebelBonus, eA)}
+              ${barRow('⚓', 'Navy', myN, eN)}
+              ${barRow('✈️', 'Air Force', myF, eF)}
+            </div>
+
+            <div class="act-grid">
+              <button id="cAtkBtn" class="act-btn red full" type="button" ${hasBase ? '' : 'disabled'}>⚔️ Attack / Invade ${c.name}</button>
+              ${G.nukes > 0 && hasBase ? `<button id="cNukeBtn" class="act-btn dark full" type="button">☢️ Launch ICBM Nuke (${G.nukes} left)</button>` : ''}
+            </div>
           </div>
 
-          <div style="font-size:10.5px;font-weight:800;color:#2c1419;text-align:center;margin-bottom:6px;opacity:0.9;">
-            Diplomatic Colonize: <strong>${fmtInt(ci.cost)}g</strong> · Req. <strong>${ci.needPow}</strong> power (you: ${ci.mySum})${ci.hasRebel ? ' · -32% rebel discount' : ''}${ci.blocMult > 1 ? ' · Alliance ×1.5' : ''}${ci.superMult > 1 ? ' · Superpower ×1.8' : ''}
+          <div class="cm-pane ${tab === 'diplo' ? '' : 'hidden'}" data-cpane="diplo">
+            <div class="cm-tile-grid">
+              <button id="cColBtn" class="cm-tile green" type="button" ${hasBase && ci.allowed && ci.canAfford ? '' : 'disabled'}>
+                <span class="t-ico">🏴</span>
+                <span class="t-lbl">Colonize</span>
+                <span class="t-sub">${fmtInt(ci.cost)}g · ${ci.allowed ? 'Ready' : `Req ${ci.needPow} pow`}</span>
+              </button>
+              <button id="cTradeBtn" class="cm-tile blue" type="button" ${hasBase ? '' : 'disabled'}>
+                <span class="t-ico">🚢</span>
+                <span class="t-lbl">Trade Ship</span>
+                <span class="t-sub">${c.exportGood} → ${c.importGood}</span>
+              </button>
+              <button id="cPropBtn" class="cm-tile amber" type="button" ${hasBase && G.gold >= 45 ? '' : 'disabled'}>
+                <span class="t-ico">📣</span>
+                <span class="t-lbl">Propaganda</span>
+                <span class="t-sub">45g · Weaken army</span>
+              </button>
+              <button id="cRebBtn" class="cm-tile purple" type="button" ${G.gold >= 120 ? '' : 'disabled'}>
+                <span class="t-ico">✊</span>
+                <span class="t-lbl">Fund Rebels</span>
+                <span class="t-sub">120g · +10 bonus</span>
+              </button>
+            </div>
+            ${ci.hasRebel || ci.blocMult > 1 || ci.superMult > 1 ? `
+              <div style="font-size:11px;font-weight:800;color:#3d1f26;text-align:center;">
+                Colonize modifiers:${ci.hasRebel ? ' Rebel −32%' : ''}${ci.blocMult > 1 ? ' · Alliance ×1.5' : ''}${ci.superMult > 1 ? ' · Superpower ×1.8' : ''}
+              </div>
+            ` : ''}
           </div>
-          <div class="act-grid">
-            <button id="cView3dBtn" class="act-btn sky full" type="button">🌟 View Country (Leaders &amp; Famous People)</button>
-            <button id="cAtkBtn" class="act-btn red full" type="button">⚔️ Attack / Invade ${c.name}</button>
-            <button id="cColBtn" class="act-btn green" type="button" ${ci.allowed && ci.canAfford ? '' : 'disabled'}>${colLabel}</button>
-            <button id="cTradeBtn" class="act-btn blue" type="button">🚢 Trade Here</button>
-            <button id="cPropBtn" class="act-btn amber" type="button" ${G.gold >= 45 ? '' : 'disabled'}>📣 Propaganda (45g)</button>
-            <button id="cRebBtn" class="act-btn purple" type="button" ${G.gold >= 120 ? '' : 'disabled'}>✊ Fund Rebels (120g)</button>
-            ${G.nukes > 0 ? `<button id="cNukeBtn" class="act-btn dark full" type="button">☢️ Launch ICBM Nuke (${G.nukes} left)</button>` : ''}
+
+          <div class="cm-pane ${tab === 'info' ? '' : 'hidden'}" data-cpane="info">
+            <div class="cm-fact-grid">
+              <div class="cm-fact"><span>🏛️ Capital</span><strong>${c.capital}</strong></div>
+              <div class="cm-fact"><span>👥 Population (2026)</span><strong>${fmtPop(getLivingPop(cid))} <small style="color:${c.growthRate >= 0 ? '#15803d' : '#b91c1c'};">${c.growthRate >= 0 ? '+' : ''}${c.growthRate}%</small></strong></div>
+              <div class="cm-fact"><span>📐 Area</span><strong>${fmtInt(c.areaKm2)} km²</strong></div>
+              <div class="cm-fact"><span>🌍 Terrain</span><strong>${c.landlocked ? '🏔️ Landlocked' : '🌊 Coastal Port'}</strong></div>
+              <div class="cm-fact"><span>💱 Currency</span><strong>${c.currency}</strong></div>
+              <div class="cm-fact"><span>🗣️ Languages</span><strong>${c.languages}</strong></div>
+              <div class="cm-fact"><span>📦 Exports</span><strong>${c.exportGood}</strong></div>
+              <div class="cm-fact"><span>🎯 Wants</span><strong>${c.importGood}</strong></div>
+            </div>
+            <div class="ind-chips">${getCountrySectors(c).slice(0, 4).map(s => `<span class="ind-chip">${s.icon} ${s.name}</span>`).join('')}</div>
+            ${(loss > 0 || dev > 0) ? `<div class="cm-warn-line">🕊️ Casualties: ${fmtPop(loss)} · Displaced: ${fmtPop(disp)} · Damage: ${dev}%</div>` : ''}
           </div>
         `;
         showModal('coral', html, { type: 'country', cid });
+
+        modalContent.querySelectorAll('[data-ctab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            _lastCountryTab = btn.dataset.ctab;
+            modalContent.querySelectorAll('[data-ctab]').forEach(b => b.classList.toggle('active', b.dataset.ctab === _lastCountryTab));
+            modalContent.querySelectorAll('[data-cpane]').forEach(p => p.classList.toggle('hidden', p.dataset.cpane !== _lastCountryTab));
+          });
+        });
         modalContent.querySelectorAll('[data-bloc]').forEach(btn => {
           btn.addEventListener('click', () => { sfx.buy(); openAllianceModal(btn.dataset.bloc); });
         });
-        document.getElementById('cView3dBtn').addEventListener('click', () => { if (typeof openCountry3DView === 'function') openCountry3DView(cid, 'live'); });
+        document.getElementById('cView3dBtn').addEventListener('click', () => { if (typeof openCountry3DView === 'function') openCountry3DView(cid); });
+        const exb = document.getElementById('cGoExileBtn');
+        if (exb) exb.addEventListener('click', () => { if (typeof openExileHQModal === 'function') openExileHQModal(); });
         const fromSel = document.getElementById('atkFromSel');
-        document.getElementById('cAtkBtn').addEventListener('click', () => {
+        const atkBtn = document.getElementById('cAtkBtn');
+        if (atkBtn) atkBtn.addEventListener('click', () => {
+          if (!hasBase || !fromSel || !fromSel.value) return;
           const fId = fromSel.value;
           sfx.horn();
           launchMission('attack', fId, cid);
           closeModal();
           showToast(`Forces launched from ${countryById[fId].name} to ${c.name}!`);
         });
-        document.getElementById('cColBtn').addEventListener('click', () => colonizeCountry(fromSel.value, cid));
+        document.getElementById('cColBtn').addEventListener('click', () => { if (hasBase && fromSel) colonizeCountry(fromSel.value, cid); });
         document.getElementById('cTradeBtn').addEventListener('click', () => openTradeModal(cid));
         document.getElementById('cPropBtn').addEventListener('click', () => runPropaganda(cid));
         document.getElementById('cRebBtn').addEventListener('click', () => fundRebels(cid));
@@ -6070,14 +6214,14 @@
           </div>
 
           <div class="act-grid" style="margin-top:6px;">
-            <button id="war3dBtn" class="act-btn sky full" type="button">🌟 View ${tc.name} (Leaders &amp; Aftermath)</button>
+            <button id="war3dBtn" class="act-btn sky full" type="button">🌟 View ${tc.name} (Leaders &amp; People)</button>
             <button id="warReplayBtn" class="act-btn blue" type="button">🔁 Replay</button>
             <button id="warOkBtn" class="act-btn green" type="button">${triggerVictory ? 'Victory!' : 'OK'}</button>
           </div>
         `;
         showModal('indigo', html, { type: 'war' });
         document.getElementById('war3dBtn').addEventListener('click', () => {
-          if (typeof openCountry3DView === 'function') openCountry3DView(tc.id, 'live');
+          if (typeof openCountry3DView === 'function') openCountry3DView(tc.id);
         });
         document.getElementById('warReplayBtn').addEventListener('click', () => {
           startBattleAnimation({ ...r, _resolved: true }, false);
@@ -6140,13 +6284,12 @@
         const planOne = planProdUpgradeAll([cid]);
         const planAll = owned.length > 1 ? planProdUpgradeAll(owned) : null;
 
-        const cond = getCountryCondition(cid);
         const loss = getPopLoss(cid);
         const dev = getDevastation(cid);
         let html = `
           <div class="modal-title">Industries : ${c.name}</div>
           <div class="modal-sub">Gold/Second : ${inc.toFixed(1)} · ${c.capital} (${fmtPop(getLivingPop(cid))})</div>
-          <div class="cond-pill" style="background:${cond.bg};color:${cond.color};border-color:${cond.color};">${cond.icon} ${cond.label}${dev > 0 ? ` · ${dev}% Damaged` : ''}${loss > 0 ? ` · ${fmtPop(loss)} Killed` : ''}</div>
+          ${(dev > 0 || loss > 0) ? `<div class="cm-warn-line" style="margin-bottom:7px;">${loss > 0 ? `🕊️ ${fmtPop(loss)} killed` : ''}${loss > 0 && dev > 0 ? ' · ' : ''}${dev > 0 ? `🏚️ ${dev}% damaged` : ''}</div>` : ''}
           <div class="stab-wrap">
             <div class="stab-label"><span>Colony Stability</span><span>${stab}%</span></div>
             <div class="stab-bar"><span style="width:${stab}%;background:${stab < 45 ? '#ef4444' : stab < 75 ? '#f59e0b' : '#4ade80'};"></span></div>
@@ -6186,7 +6329,7 @@
 
         showModal('steel', html, { type: 'prod', cid });
         const v3 = document.getElementById('prView3dBtn');
-        if (v3) v3.addEventListener('click', () => { if (typeof openCountry3DView === 'function') openCountry3DView(cid, 'live'); });
+        if (v3) v3.addEventListener('click', () => { if (typeof openCountry3DView === 'function') openCountry3DView(cid); });
         modalContent.querySelectorAll('[data-prod]').forEach(btn => {
           btn.addEventListener('click', () => {
             const s = sectors.find(x => x.key === btn.dataset.prod);
@@ -7665,6 +7808,7 @@
       requestAnimationFrame(loop);
 
 
+// === pn_battle.js ===
       // ---------- Epic Live Battle Animation Engine (Shrinking Borders + Army/Navy/Air Clashes) ----------
       const activeBattles = [];
       let camGoal = null;
@@ -8469,6 +8613,7 @@
       }
 
 
+// === pn_culture.js ===
       // ---------- 205-Country Culture, Geography, Environment, Politics & Landmark Database ----------
       const COUNTRY_CULTURE = {
         'Bangladesh': {
@@ -8991,6 +9136,7 @@
       }
 
 
+// === pn_people.js ===
       // ---------- Full-Screen Country View: Leaders & Top Famous People (Real Clear Photos) ----------
       // Replaces the broken 3D renderer with a crisp magazine-style profile & Wikipedia portrait gallery
       // covering ALL 205 nations (60 curated 2026 rosters + dynamic live Wikipedia discovery for the rest).
@@ -9487,34 +9633,6 @@
         return found;
       }
 
-      function computeCountryImpact(cid, mode) {
-        const livePop = getLivingPop(cid);
-        const liveDeaths = getPopLoss(cid);
-        const liveDisp = getDisplaced(cid);
-        const liveDev = getDevastation(cid);
-        const liveNuked = isCountryNuked(cid);
-        const c = countryById[cid];
-        const basePop = c ? (c.population || livePop) : livePop;
-
-        if (mode === 'before') {
-          return { tag: 'PEACEFUL', tagColor: '#16a34a', pop: basePop, deaths: 0, displaced: 0, dev: 0, nuked: false, rad: 0, cond: { label: 'Peaceful & Thriving', icon: '🕊️', color: '#15803d', bg: '#dcfce7' }, isSim: true };
-        }
-        if (mode === 'war') {
-          const d = Math.max(liveDeaths, Math.round(basePop * 0.0018));
-          return { tag: 'WAR SIM', tagColor: '#d97706', pop: Math.max(0, basePop - d), deaths: d, displaced: Math.max(liveDisp, Math.round(d * 3.4)), dev: 68, nuked: false, rad: 0, cond: { label: 'War-Ravaged', icon: '🔥', color: '#b91c1c', bg: '#fee2e2' }, isSim: true };
-        }
-        if (mode === 'nuke') {
-          const d = Math.max(liveDeaths, Math.round(basePop * 0.085));
-          return { tag: 'NUKE SIM', tagColor: '#dc2626', pop: Math.max(0, basePop - d), deaths: d, displaced: Math.max(liveDisp, Math.round(d * 2.3)), dev: 96, nuked: true, rad: 82, cond: { label: 'Irradiated Ruin', icon: '☢️', color: '#991b1b', bg: '#fef2f2' }, isSim: true };
-        }
-        return {
-          tag: 'LIVE STATE', tagColor: '#0284c7',
-          pop: livePop, deaths: liveDeaths, displaced: liveDisp, dev: liveDev, nuked: liveNuked,
-          rad: liveNuked ? Math.max(15, Math.round(G.radiation || 0)) : Math.round((G.radiation || 0) * 0.35),
-          cond: getCountryCondition(cid), isSim: false
-        };
-      }
-
       function initialsOf(name) {
         return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
       }
@@ -9593,7 +9711,7 @@
       }
 
       // Main entry point (keeps openCountry3DView alias so zero callers break!)
-      function openCountryView(cid, initialMode = 'live') {
+      function openCountryView(cid) {
         const c = countryById[cid];
         if (!c) return;
         stopCountry3DView();
@@ -9604,7 +9722,9 @@
         const blocs = typeof getCountryAlliances === 'function' ? getCountryAlliances(c.name) : [];
         const sectors = getCountrySectors(c).slice(0, 4);
         const accent = getCountryColor(c.name);
-        let curMode = initialMode || 'live';
+        const livePop = getLivingPop(cid);
+        const liveDeaths = getPopLoss(cid);
+        const liveDev = getDevastation(cid);
 
         const root = document.createElement('div');
         root.id = 'countryViewOverlay';
@@ -9624,29 +9744,25 @@
           <div class="pv-scroll">
             <div class="pv-hero" style="background:linear-gradient(135deg,${shadeHex(accent, -52)} 0%,#0f172a 78%);">
               <div class="pv-hero-top">
-                <span id="pvCondPill" class="pv-status-pill">🕊️ Peaceful</span>
+                <span class="pv-gov-pill">👥 ${fmtPop(livePop)}</span>
                 <span class="pv-gov-pill">🏛️ ${escapeHtml(cult.gov)}</span>
                 ${blocs.map(b => `<span class="pv-gov-pill">${b.icon} ${escapeHtml(b.name)}</span>`).join('')}
               </div>
               <div class="pv-section-head" style="margin-top:10px;">
-                <span>🌟 Most Powerful &amp; Popular People of ${escapeHtml(c.name)}</span>
+                <span>🌟 Leaders &amp; Famous People of ${escapeHtml(c.name)}</span>
                 <span id="pvLoadStatus" class="pv-load-tag">Loading photos…</span>
               </div>
               <div id="pvPeopleGrid" class="pv-grid"></div>
             </div>
 
-            <div class="pv-panel">
-              <div class="pv-panel-title">📊 War Impact &amp; Population Status</div>
-              <div class="pv-tabs">
-                <button class="pv-tab ${curMode === 'before' ? 'active' : ''}" data-pm="before" type="button">🕊️ Peaceful</button>
-                <button class="pv-tab ${curMode === 'live' ? 'active' : ''}" data-pm="live" type="button">📍 Live</button>
-                <button class="pv-tab ${curMode === 'war' ? 'active' : ''}" data-pm="war" type="button">⚔️ After War</button>
-                <button class="pv-tab ${curMode === 'nuke' ? 'active' : ''}" data-pm="nuke" type="button">☢️ After Nuke</button>
+            ${(liveDeaths > 0 || (isMine && liveDev > 0)) ? `
+              <div class="pv-panel" style="padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:800;">
+                  <span>${liveDeaths > 0 ? `🕊️ War Casualties: <strong style="color:#fca5a5;">${fmtExactPop(liveDeaths)}</strong>` : ''}${liveDev > 0 ? ` · 🏚️ Damage: <strong>${liveDev}%</strong>` : ''}</span>
+                  ${isMine && liveDev > 0 ? `<button id="pvRebuildBtn" class="btn-sm green" type="button">🛠️ Rebuild (${fmtInt(Math.max(80, liveDev * 12))}g)</button>` : ''}
+                </div>
               </div>
-              <div id="pvStatsBox" class="pv-stats-grid"></div>
-              <div id="pvRadLine" class="pv-rad-line"></div>
-              ${isMine && getDevastation(cid) > 0 ? `<button id="pvRebuildBtn" class="act-btn green full" type="button" style="margin-top:8px;">🛠️ Rebuild ${escapeHtml(c.name)} (-35% Damage · ${fmtInt(Math.max(80, getDevastation(cid) * 12))}g)</button>` : ''}
-            </div>
+            ` : ''}
 
             <div class="pv-panel">
               <div class="pv-panel-title">🌍 Culture, Geography &amp; Politics</div>
@@ -9663,30 +9779,6 @@
         `;
         document.body.appendChild(root);
 
-        const refreshImpact = () => {
-          const s = computeCountryImpact(cid, curMode);
-          const cp = root.querySelector('#pvCondPill');
-          if (cp) { cp.textContent = `${s.cond.icon} ${s.cond.label}${s.isSim ? ' (Simulated)' : ''}`; cp.style.background = s.tagColor; }
-          root.querySelector('#pvStatsBox').innerHTML = `
-            <div><span>👥 Living Pop (2026)</span><strong>${fmtExactPop(s.pop)}</strong></div>
-            <div><span>🕊️ Civ. Casualties</span><strong style="color:${s.deaths > 0 ? '#fca5a5' : '#86efac'};">${fmtExactPop(s.deaths)}</strong></div>
-            <div><span>🏕️ Displaced</span><strong style="color:${s.displaced > 0 ? '#fde047' : '#e2e8f0'};">${fmtExactPop(s.displaced)}</strong></div>
-            <div><span>🏚️ Destroyed</span><strong style="color:${s.dev >= 40 ? '#fca5a5' : '#e2e8f0'};">${s.dev}%</strong></div>
-          `;
-          root.querySelector('#pvRadLine').textContent = s.rad > 0
-            ? `☢️ Radiation Exposure: ${s.rad}%${(!s.isSim && (G.radTimerSec || 0) > 0) ? ` · Recovery Timer: ${fmtTimerMMSS(G.radTimerSec)}` : ' (~30+ real yrs)'}`
-            : '🌿 Radiation Exposure: 0% (Clean Air)';
-        };
-        refreshImpact();
-
-        root.querySelectorAll('[data-pm]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            sfx.buy(); curMode = btn.dataset.pm;
-            root.querySelectorAll('[data-pm]').forEach(b => b.classList.toggle('active', b.dataset.pm === curMode));
-            refreshImpact();
-          });
-        });
-
         const rb = root.querySelector('#pvRebuildBtn');
         if (rb) rb.addEventListener('click', () => {
           const cost = Math.max(80, getDevastation(cid) * 12);
@@ -9697,7 +9789,7 @@
           G.stability[cid] = Math.min(100, (G.stability[cid] ?? 75) + 15);
           sfx.winBattle(); saveGame(true); updateHud(true);
           showToast(`🛠️ Rebuilt ${c.name}! Damage reduced.`);
-          openCountryView(cid, 'live');
+          openCountryView(cid);
         });
 
         root.querySelector('#pvCloseBtn').addEventListener('click', () => {
@@ -9744,12 +9836,13 @@
         }
       }
 
-      // Backward-compatible alias so all existing buttons work seamlessly!
-      function openCountry3DView(cid, initialMode = 'live') {
-        openCountryView(cid, initialMode);
+      // Backward-compatible alias so all existing callers work seamlessly!
+      function openCountry3DView(cid) {
+        openCountryView(cid);
       }
 
 
+// === pn_account.js ===
       // ---------- Account (Google + Email via Firebase Auth), Profile Photo, Cloud Save, Offline PWA & Menu ----------
       const PREFS_KEY = 'paper_nation_prefs_v1';
       let prefs = { avatarPreset: 'flag', customPhoto: '', customName: '' };
