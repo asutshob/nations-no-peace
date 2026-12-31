@@ -13,7 +13,7 @@ rules_version = '2';
 //     - playerName: string (required, size 1..100)
 //     - colorIdx: int (required, 0..9)
 //     - difficulty: string (required, in ['normal', 'hard', 'sandbox'])
-//     - territoriesOwned: int (required, 0..200)
+//     - territoriesOwned: int (required, 0..250)
 //     - gold: number (required, 0..1000000000000)
 //     - planesSmashed: int (required, 0..1000000000)
 //     - saveJson: string (required, size 2..150000)
@@ -83,7 +83,7 @@ service cloud.firestore {
         && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 100
         && data.colorIdx is int && data.colorIdx >= 0 && data.colorIdx <= 9
         && data.difficulty is string && data.difficulty in ['normal', 'hard', 'sandbox']
-        && data.territoriesOwned is int && data.territoriesOwned >= 0 && data.territoriesOwned <= 200
+        && data.territoriesOwned is int && data.territoriesOwned >= 0 && data.territoriesOwned <= 250
         && data.gold is number && data.gold >= 0 && data.gold <= 1000000000000
         && data.planesSmashed is int && data.planesSmashed >= 0 && data.planesSmashed <= 1000000000
         && data.saveJson is string && data.saveJson.size() >= 2 && data.saveJson.size() <= 150000

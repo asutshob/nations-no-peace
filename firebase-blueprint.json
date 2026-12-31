@@ -63,7 +63,7 @@
         },
         "territoriesOwned": {
           "type": "number",
-          "description": "Integer count of ruled territories (0..200)."
+          "description": "Integer count of ruled territories (0..250)."
         },
         "gold": {
           "type": "number",
