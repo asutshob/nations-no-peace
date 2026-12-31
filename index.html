@@ -1096,6 +1096,37 @@
     }
     .apoc-stats span { display: block; font-size: 10px; color: #fca5a5; font-weight: 800; }
     .apoc-stats strong { display: block; font-size: 13px; color: #fff; font-weight: 900; margin-top: 2px; }
+    .ff-box {
+      background: rgba(15, 23, 42, 0.72); border: 2px solid #a855f7;
+      border-radius: 12px; padding: 9px 10px; margin-bottom: 8px;
+    }
+    .ff-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+    .ff-row label { font-size: 11px; font-weight: 900; color: #e9d5ff; }
+    .ff-crew-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .ff-crew {
+      border: 2px solid #09121a; border-radius: 11px; padding: 7px 5px;
+      background: #1e293b; color: #f8fafc; font-family: var(--font);
+      cursor: pointer; text-align: center;
+      display: flex; flex-direction: column; gap: 2px; align-items: center;
+      box-shadow: 0 2px 0 rgba(9, 18, 26, 0.55);
+    }
+    .ff-crew.active { border-color: #c084fc; background: linear-gradient(180deg, #6b21a8, #3b0764); }
+    .ff-crew .fc-ico { font-size: 16px; line-height: 1.1; }
+    .ff-crew .fc-name { font-size: 10.5px; font-weight: 900; line-height: 1.15; }
+    .ff-crew .fc-meta { font-size: 9.5px; font-weight: 800; color: #fde047; }
+    .ff-crew .fc-risk { font-size: 9.5px; font-weight: 900; color: #fca5a5; }
+    .ff-risk-bar { height: 10px; border-radius: 999px; background: #0f172a; border: 1.5px solid #e2e8f0; overflow: hidden; margin: 4px 0 6px; }
+    .ff-risk-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444); transition: width 0.2s; }
+    .ff-outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .ff-out { border-radius: 10px; padding: 6px 7px; font-size: 10px; font-weight: 800; line-height: 1.3; border: 1.5px solid #09121a; }
+    .ff-out.ok { background: #14532d; color: #dcfce7; }
+    .ff-out.bad { background: #7f1d1d; color: #fee2e2; }
+    .vip-nuke-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: linear-gradient(90deg, #facc15, #f97316); color: #09121a;
+      border: 2px solid #09121a; border-radius: 999px; padding: 2px 9px;
+      font-size: 10.5px; font-weight: 900;
+    }
   </style>
 </head>
 <body>
@@ -3238,6 +3269,16 @@
       let incomingWarnTimer = 0;
       let _radWarnClearedSent = false;
 
+      const HACKER_CREWS = [
+        { id: 'street', icon: '🟢', name: 'Street Hacker', cost: 400, baseRisk: 55, desc: 'Cheap · high catch risk' },
+        { id: 'shadow', icon: '🟡', name: 'Shadow Unit', cost: 1200, baseRisk: 32, desc: 'Balanced stealth' },
+        { id: 'ghost', icon: '🔴', name: 'Ghost Syndicate', cost: 2800, baseRisk: 16, desc: 'Elite cover-up' }
+      ];
+
+      function isUnlimitedNukes() {
+        return !!window.__PN_VIP_NUKES__;
+      }
+
       function ensureNukeFields() {
         if (!G) return;
         if (typeof G.radiation !== 'number') G.radiation = 0;
@@ -3250,6 +3291,9 @@
         if (!G.nukeHits || typeof G.nukeHits !== 'object') G.nukeHits = {};
         if (typeof G.civCasualties !== 'number') G.civCasualties = 0;
         if (typeof G.totalDisplaced !== 'number') G.totalDisplaced = 0;
+        if (typeof G.hackHeat !== 'number') G.hackHeat = 0;
+        if (typeof G.hackSuccesses !== 'number') G.hackSuccesses = 0;
+        if (typeof G.hackCaughtCount !== 'number') G.hackCaughtCount = 0;
         if (!G.aiNukes || typeof G.aiNukes !== 'object') {
           G.aiNukes = {};
           for (const [nm, cnt] of Object.entries(NUCLEAR_INIT)) {
@@ -3429,10 +3473,12 @@
         } catch (_) {}
       }
 
-      function launchNuclearWarhead(fromId, targetId, isRetaliation = false) {
+      function launchNuclearWarhead(fromId, targetId, isRetaliation = false, opts = null) {
         const fc = countryById[fromId];
         const tc = countryById[targetId];
         if (!fc || !tc) return;
+        const isFalseFlag = !!(opts && opts.isFalseFlag);
+        const isCounterFrame = !!(opts && opts.isCounterFrame);
         const dist = Math.hypot(tc.cx - fc.cx, tc.cy - fc.cy);
         const dur = clamp(1.7 + dist / 340, 1.8, 3.2);
         nukeMissiles.push({
@@ -3442,6 +3488,10 @@
           arcH: clamp(dist * 0.42, 65, 195),
           t: 0, dur,
           isRetaliation,
+          isFalseFlag,
+          isCounterFrame,
+          catchPct: isFalseFlag ? opts.catchPct : 0,
+          crewName: isFalseFlag ? opts.crewName : '',
           atkName: fc.name,
           trail: []
         });
@@ -3455,6 +3505,14 @@
           incomingWarnTimer = dur + 2.2;
           showToast(incomingWarnText, true);
           addMessage('alert', `☢️ Nuclear Retaliation from ${fc.name}!`, `${fc.name} launched an ICBM directly at ${tc.name}! Expect devastation & global fallout!`, targetId);
+        } else if (isFalseFlag) {
+          incomingWarnText = `🕵️ SPOOFED ICBM: ${fc.name} → ${tc.name}! (${opts.catchPct}% trace risk)`;
+          incomingWarnTimer = dur + 1.8;
+          showToast(`🕵️ Hacked ${fc.name} silo! ICBM flying to ${tc.name}...`, true);
+        } else if (isCounterFrame) {
+          incomingWarnText = `☢️ ${fc.name} retaliates against ${tc.name}!`;
+          incomingWarnTimer = dur + 1.8;
+          showToast(`☢️ ${tc.name} struck back at ${fc.name}!`, true);
         } else {
           incomingWarnText = `☢️ ICBM INBOUND → ${tc.name}!`;
           incomingWarnTimer = dur + 1.0;
@@ -3585,6 +3643,52 @@
           addPopup(tc.cx, tc.cy, `-${fmtPop(directImpact.deaths)} 🕊️`, '#ff4d4d', false);
           showToast(`☢️ ${tc.name} NUKED! ${fmtPop(directImpact.deaths)} civilians killed · -${fmtInt(goldLoss)}g · Recovery ${timerTxt}`, true);
           addMessage('alert', `☢️ ${tc.name} Devastated!`, `${m.atkName}'s nuclear strike killed ${fmtExactPop(directImpact.deaths)} civilians, displaced ${fmtExactPop(directImpact.displaced)}, burned ${fmtInt(goldLoss)}g, and pushed Global Radiation to ${Math.round(G.radiation)}% (Recovery: ${timerTxt}, ~${yrsTxt} real yrs).`, tc.id);
+        } else if (m.isFalseFlag) {
+          const td = G.defs[tc.id];
+          if (td) {
+            td.army = Math.max(4, Math.round(td.army * 0.35));
+            td.navy = Math.max(4, Math.round(td.navy * 0.38));
+            td.air = Math.max(4, Math.round(td.air * 0.38));
+          }
+          addPopup(tc.cx, tc.cy, `-${fmtPop(directImpact.deaths)} 🕊️`, '#c084fc', false);
+          const caught = (Math.random() * 100) < (m.catchPct || 35);
+          if (!caught) {
+            G.hackSuccesses = (G.hackSuccesses || 0) + 1;
+            showToast(`🕵️ COVER HELD! World blames ${m.atkName} for nuking ${tc.name}!`, false);
+            addMessage('win', `🕵️ False-Flag Success: ${m.atkName} Blamed!`, `Your ${m.crewName} spoof held (trace risk was ${m.catchPct}%). ${tc.name} lost ${fmtExactPop(directImpact.deaths)} civilians and the world blames ${m.atkName} — zero retaliation on you! Recovery: ${timerTxt}.`, tc.id);
+            // Victim retaliates against the FRAMED country, NOT the player!
+            maybeTriggerNuclearRetaliation(tc.id, true, false, m.fromId);
+          } else {
+            G.hackCaughtCount = (G.hackCaughtCount || 0) + 1;
+            playNukeSiren();
+            const fine = Math.min(Math.floor(G.gold * 0.14), Math.max(250, Math.round(G.gold * 0.12)));
+            G.gold = Math.max(0, G.gold - fine);
+            for (const oid of getOwnedIds()) {
+              G.stability[oid] = Math.max(25, (G.stability[oid] ?? 85) - 10);
+            }
+            showToast(`🚨 CAUGHT! Forensics traced the hack to YOU! -${fmtInt(fine)}g · ${m.atkName} retaliating!`, true);
+            addMessage('alert', `🚨 HACK EXPOSED! Caught Framing ${m.atkName}!`, `Global intelligence traced the ${m.crewName} launch spoof (${m.catchPct}% risk) back to your empire! Sanctions cost -${fmtInt(fine)}g, colony stability dipped -10%, and ${m.atkName} is retaliating against your capital!`, m.fromId);
+            // Framed country strikes YOUR base in fury (even using reserve warhead!)
+            const owned = getOwnedIds();
+            const victimId = owned.includes(G.baseId) ? G.baseId : owned[0];
+            if (victimId) {
+              if (getAiNukes(m.fromId) > 0) G.aiNukes[m.fromId] = Math.max(0, G.aiNukes[m.fromId] - 1);
+              setTimeout(() => {
+                if (!G || !started) return;
+                launchNuclearWarhead(m.fromId, victimId, true);
+              }, 1200);
+            }
+          }
+        } else if (m.isCounterFrame) {
+          const td = G.defs[tc.id];
+          if (td) {
+            td.army = Math.max(4, Math.round(td.army * 0.42));
+            td.navy = Math.max(4, Math.round(td.navy * 0.42));
+            td.air = Math.max(4, Math.round(td.air * 0.42));
+          }
+          addPopup(tc.cx, tc.cy, `-${fmtPop(directImpact.deaths)} 🕊️`, '#fb923c', false);
+          showToast(`☢️ ${m.atkName} retaliated on ${tc.name}! (${fmtPop(directImpact.deaths)} dead)`, true);
+          addMessage('info', `☢️ Rival Nuclear Exchange: ${m.atkName} → ${tc.name}`, `${m.atkName} fired a retaliatory ICBM at ${tc.name} over your false-flag attack, killing ${fmtExactPop(directImpact.deaths)} civilians!`, tc.id);
         } else {
           // Player's nuke crippled defender
           const td = G.defs[tc.id];
@@ -3614,7 +3718,7 @@
         }
       }
 
-      function maybeTriggerNuclearRetaliation(targetId, fromNuke = false, overallWin = false) {
+      function maybeTriggerNuclearRetaliation(targetId, fromNuke = false, overallWin = false, retaliateTargetId = null) {
         if (!G || !started) return;
         ensureNukeFields();
         const tc = countryById[targetId];
@@ -3631,13 +3735,20 @@
           if (blocs.some(a => a.id === 'nato')) {
             const umbrella = ['United States of America', 'United Kingdom', 'France']
               .map(n => countryByName[n])
-              .filter(c => c && getAiNukes(c.id) > 0);
+              .filter(c => c && c.id !== retaliateTargetId && getAiNukes(c.id) > 0);
             if (umbrella.length && Math.random() < 0.6) launcherId = umbrella[0].id;
           }
         }
         if (!launcherId) return;
 
         G.aiNukes[launcherId] = Math.max(0, (G.aiNukes[launcherId] || 0) - 1);
+        if (retaliateTargetId && retaliateTargetId !== launcherId && countryById[retaliateTargetId]) {
+          setTimeout(() => {
+            if (!G || !started) return;
+            launchNuclearWarhead(launcherId, retaliateTargetId, false, { isCounterFrame: true });
+          }, 1150);
+          return;
+        }
         const owned = getOwnedIds();
         const victimId = owned.includes(G.baseId) ? G.baseId : owned[0];
         if (!victimId) return;
@@ -3741,6 +3852,8 @@
             }
             if (z.intensity <= 0.05) G.falloutZones.splice(i, 1);
           }
+          // Gently cool cyber-hack detection heat over real time
+          if ((G.hackHeat || 0) > 0) G.hackHeat = Math.max(0, G.hackHeat - dt * 0.08);
           // Radiation hurts colony stability across the planet!
           if (G.radiation > 2) {
             const owned = getOwnedIds();
@@ -3840,9 +3953,9 @@
           c.stroke();
           c.setLineDash([]);
 
-          // Thick blazing rocket exhaust trail
+          // Thick blazing rocket exhaust trail (purple for covert false-flag launches)
           if (m.trail.length > 1) {
-            c.strokeStyle = 'rgba(255, 160, 0, 0.85)';
+            c.strokeStyle = m.isFalseFlag ? 'rgba(192, 132, 252, 0.92)' : m.isCounterFrame ? 'rgba(251, 146, 60, 0.9)' : 'rgba(255, 160, 0, 0.85)';
             c.lineWidth = 4.2 / cam.zoom;
             c.lineCap = 'round';
             c.beginPath();
@@ -3996,6 +4109,153 @@
           c.strokeRect(0, 0, viewW, viewH);
           c.restore();
         }
+      }
+
+      // ---------- Fictional In-Game Cyber False-Flag Nuclear Launch ----------
+      let _ffCrewId = 'shadow';
+
+      function computeFalseFlagRisk(framedId, crew) {
+        const fc = countryById[framedId];
+        const superAdd = (fc && fc.isSuper) ? 10 : 0;
+        const heatAdd = Math.min(24, Math.round((G && G.hackHeat) || 0));
+        return clamp((crew ? crew.baseRisk : 32) + superAdd + heatAdd, 14, 92);
+      }
+
+      function launchFalseFlagNuke(framedId, targetId, crewId) {
+        if (!G || !started) return;
+        ensureNukeFields();
+        const crew = HACKER_CREWS.find(x => x.id === crewId) || HACKER_CREWS[1];
+        const fc = countryById[framedId];
+        const tc = countryById[targetId];
+        if (!fc || !tc || framedId === targetId) return;
+        if (getAiNukes(framedId) < 1) {
+          sfx.error();
+          showToast(`${fc.name} has no nuclear warheads left!`, true);
+          return;
+        }
+        if (G.gold < crew.cost) {
+          sfx.error();
+          showToast(`Need ${fmtInt(crew.cost)}g to hire ${crew.name}!`, true);
+          return;
+        }
+        const catchPct = computeFalseFlagRisk(framedId, crew);
+        G.gold -= crew.cost;
+        G.aiNukes[framedId] = Math.max(0, getAiNukes(framedId) - 1);
+        G.hackHeat = Math.min(24, (G.hackHeat || 0) + 8);
+        G.explored[targetId] = true;
+        sfx.alert();
+        launchNuclearWarhead(framedId, targetId, false, { isFalseFlag: true, catchPct, crewName: crew.name });
+        closeModal();
+        updateHud(true);
+        saveGame(true);
+      }
+
+      function openFalseFlagModal(preselectFramedId = null, preselectTargetId = null, crewOverride = null) {
+        if (!G) return;
+        ensureNukeFields();
+        if (crewOverride) _ffCrewId = crewOverride;
+        const launchers = countries
+          .filter(c => G.owners[c.id] !== G.playerId && getAiNukes(c.id) > 0)
+          .sort((a, b) => getAiNukes(b.id) - getAiNukes(a.id));
+
+        if (!launchers.length) {
+          showModal('indigo', `
+            <div class="modal-title">🕵️ Cyber False-Flag Hack</div>
+            <div class="modal-sub">No foreign countries have nuclear warheads remaining!</div>
+            <button id="ffBackBtn" class="act-btn blue full" type="button">← Back to Nuclear Arsenal</button>
+          `, { type: 'falseflag' });
+          document.getElementById('ffBackBtn').addEventListener('click', openNukeModal);
+          return;
+        }
+
+        const framedId = (preselectFramedId && launchers.some(c => c.id === preselectFramedId))
+          ? preselectFramedId
+          : launchers[0].id;
+        const targets = countries
+          .filter(c => c.id !== framedId && G.owners[c.id] !== G.playerId)
+          .sort((a, b) => (getAiNukes(b.id) > 0 ? 2 : b.isSuper ? 1 : 0) - (getAiNukes(a.id) > 0 ? 2 : a.isSuper ? 1 : 0) || a.name.localeCompare(b.name));
+        const targetId = (preselectTargetId && targets.some(c => c.id === preselectTargetId))
+          ? preselectTargetId
+          : (targets[0] ? targets[0].id : '');
+
+        const crew = HACKER_CREWS.find(x => x.id === _ffCrewId) || HACKER_CREWS[1];
+        const risk = computeFalseFlagRisk(framedId, crew);
+        const fc = countryById[framedId];
+        const tc = countryById[targetId];
+        const heatVal = Math.round(G.hackHeat || 0);
+
+        const html = `
+          <div class="modal-title">🕵️ False-Flag Nuke Hack</div>
+          <div class="modal-sub">Hijack a nuclear nation's codes in-game &amp; blame them — with trace risk!</div>
+
+          <div class="ff-box">
+            <div class="ff-row">
+              <label for="ffFromSel">1. Country to Frame (uses their nuke):</label>
+              <select id="ffFromSel" class="form-select">
+                ${launchers.map(c => `<option value="${c.id}" ${c.id === framedId ? 'selected' : ''}>☢️ ${c.name} (${getAiNukes(c.id)} ICBM${getAiNukes(c.id) > 1 ? 's' : ''}${c.isSuper ? ' · Superpower +10% risk' : ''})</option>`).join('')}
+              </select>
+            </div>
+            <div class="ff-row" style="margin-bottom:0;">
+              <label for="ffTargetSel">2. Victim Country to Strike:</label>
+              <select id="ffTargetSel" class="form-select">
+                ${targets.map(c => `<option value="${c.id}" ${c.id === targetId ? 'selected' : ''}>${getAiNukes(c.id) > 0 ? '☢️ ' : ''}${c.name}${getAiNukes(c.id) > 0 ? ` (${getAiNukes(c.id)} ICBMs)` : ''}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div style="font-size:11px;font-weight:900;color:#e9d5ff;margin-bottom:4px;">3. Choose Hacker Team:</div>
+          <div class="ff-crew-grid">
+            ${HACKER_CREWS.map(cr => {
+              const r = computeFalseFlagRisk(framedId, cr);
+              return `
+                <button class="ff-crew ${cr.id === crew.id ? 'active' : ''}" data-crew="${cr.id}" type="button">
+                  <span class="fc-ico">${cr.icon}</span>
+                  <span class="fc-name">${cr.name}</span>
+                  <span class="fc-meta">🪙 ${fmtInt(cr.cost)}g</span>
+                  <span class="fc-risk">${r}% Caught</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="ff-box" style="border-color:${risk >= 50 ? '#ef4444' : risk >= 30 ? '#f59e0b' : '#22c55e'};padding:7px 9px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#fff;">
+              <span>🔍 Total Caught Risk</span>
+              <span style="color:${risk >= 50 ? '#fca5a5' : risk >= 30 ? '#fde047' : '#86efac'};">${risk}% chance exposed</span>
+            </div>
+            <div class="ff-risk-bar"><span style="width:${risk}%;"></span></div>
+            <div style="font-size:10px;color:#cbd5e1;font-weight:800;">
+              Heat: +${heatVal}% ${fc && fc.isSuper ? '· Superpower security: +10% ' : ''}· Record: ${G.hackSuccesses || 0} hidden / ${G.hackCaughtCount || 0} caught
+            </div>
+          </div>
+
+          <div class="ff-outcomes">
+            <div class="ff-out ok">✅ <strong>Hidden (${100 - risk}%):</strong><br>World blames <strong>${fc ? fc.name : '?'}</strong>. ${tc && getAiNukes(tc.id) > 0 ? `${tc.name} nukes ${fc ? fc.name : '?'} back!` : 'Zero retaliation on you!'}</div>
+            <div class="ff-out bad">🚨 <strong>Caught (${risk}%):</strong><br>Fine (-12% gold), -10% stability &amp; <strong>${fc ? fc.name : '?'}</strong> nukes YOU!</div>
+          </div>
+
+          <div class="act-grid">
+            <button id="ffLaunchBtn" class="act-btn purple full" type="button" ${G.gold >= crew.cost && targetId ? '' : 'disabled'}>🕵️ Launch False-Flag Hack (${fmtInt(crew.cost)}g)</button>
+            <button id="ffBackBtn" class="act-btn dark full" type="button">← Back to Nuclear Arsenal</button>
+          </div>
+        `;
+        showModal('indigo', html, { type: 'falseflag' });
+
+        document.getElementById('ffFromSel').addEventListener('change', (e) => {
+          openFalseFlagModal(e.target.value, document.getElementById('ffTargetSel').value, crew.id);
+        });
+        document.getElementById('ffTargetSel').addEventListener('change', (e) => {
+          openFalseFlagModal(framedId, e.target.value, crew.id);
+        });
+        modalContent.querySelectorAll('[data-crew]').forEach(b => {
+          b.addEventListener('click', () => {
+            openFalseFlagModal(framedId, document.getElementById('ffTargetSel').value, b.dataset.crew);
+          });
+        });
+        document.getElementById('ffLaunchBtn').addEventListener('click', () => {
+          launchFalseFlagNuke(framedId, document.getElementById('ffTargetSel').value, crew.id);
+        });
+        document.getElementById('ffBackBtn').addEventListener('click', openNukeModal);
       }
 
 
@@ -5883,7 +6143,9 @@
         }
 
         const nukeBadge = document.getElementById('nukeBadge');
-        if (G.nukes > 0) { nukeBadge.style.display = 'flex'; nukeBadge.textContent = G.nukes; }
+        const unlimNk = typeof isUnlimitedNukes === 'function' && isUnlimitedNukes();
+        if (unlimNk) { nukeBadge.style.display = 'flex'; nukeBadge.textContent = '∞'; }
+        else if (G.nukes > 0) { nukeBadge.style.display = 'flex'; nukeBadge.textContent = G.nukes; }
         else nukeBadge.style.display = 'none';
 
         const radPill = document.getElementById('radPill');
@@ -6087,7 +6349,8 @@
 
             <div class="act-grid">
               <button id="cAtkBtn" class="act-btn red full" type="button" ${hasBase ? '' : 'disabled'}>⚔️ Attack / Invade ${c.name}</button>
-              ${G.nukes > 0 && hasBase ? `<button id="cNukeBtn" class="act-btn dark full" type="button">☢️ Launch ICBM Nuke (${G.nukes} left)</button>` : ''}
+              ${(G.nukes > 0 || (typeof isUnlimitedNukes === 'function' && isUnlimitedNukes())) && hasBase ? `<button id="cNukeBtn" class="act-btn dark full" type="button">☢️ Launch ICBM Nuke (${typeof isUnlimitedNukes === 'function' && isUnlimitedNukes() ? '∞ Unlimited' : `${G.nukes} left`})</button>` : ''}
+              ${aiNk > 0 ? `<button id="cHackNukeBtn" class="act-btn purple full" type="button">🕵️ Hack ${c.name}'s Nuke Codes (False Flag)</button>` : ''}
             </div>
           </div>
 
@@ -6167,6 +6430,8 @@
         document.getElementById('cRebBtn').addEventListener('click', () => fundRebels(cid));
         const nb = document.getElementById('cNukeBtn');
         if (nb) nb.addEventListener('click', () => launchNuke(cid));
+        const hb = document.getElementById('cHackNukeBtn');
+        if (hb) hb.addEventListener('click', () => { if (typeof openFalseFlagModal === 'function') openFalseFlagModal(cid); });
       }
 
       // 3. War Report Modal (Deep Royal Indigo matching sheet_2 frame 8!)
@@ -6633,8 +6898,9 @@
 
       // 8. Nuclear Arsenal, Global Radiation Fallout & MAD Retaliation
       function launchNuke(targetId) {
-        if (G.nukes < 1) return;
-        G.nukes -= 1;
+        const unlim = typeof isUnlimitedNukes === 'function' && isUnlimitedNukes();
+        if (!unlim && G.nukes < 1) return;
+        if (!unlim) G.nukes -= 1;
         G.nukesFired += 1;
         G.explored[targetId] = true;
         launchNuclearWarhead(G.baseId, targetId, false);
@@ -6645,7 +6911,8 @@
       function openNukeModal() {
         ensureNukeFields();
         const owned = getOwnedIds().length;
-        const canNuke = owned >= 10 || G.difficulty === 'sandbox' || G.nukes > 0;
+        const unlim = typeof isUnlimitedNukes === 'function' && isUnlimitedNukes();
+        const canNuke = unlim || owned >= 10 || G.difficulty === 'sandbox' || G.nukes > 0;
         const rad = Math.round(G.radiation || 0);
         const tSec = G.radTimerSec || 0;
         const ecoPen = Math.round((1 - getRadiationIncomeMult()) * 100);
@@ -6658,7 +6925,7 @@
 
         let html = `
           <div class="modal-title">☢️ Nuclear Arsenal</div>
-          <div class="modal-sub">${canNuke ? `Stockpile: ${G.nukes} ICBM(s) · Fallout radius: ${fmtInt(NUKE_FALLOUT_KM)} km!` : `Build unlocks at 10 colonies (${owned}/10)`}</div>
+          <div class="modal-sub">${unlim ? `<span class="vip-nuke-pill">∞ UNLIMITED VIP ARSENAL</span> · Fallout: ${fmtInt(NUKE_FALLOUT_KM)} km` : canNuke ? `Stockpile: ${G.nukes} ICBM(s) · Fallout radius: ${fmtInt(NUKE_FALLOUT_KM)} km!` : `Build unlocks at 10 colonies (${owned}/10)`}</div>
 
           <div style="background:rgba(0,0,0,0.32);border:1.5px solid #a3e635;border-radius:10px;padding:8px;margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;color:#ecfccb;">
@@ -6675,7 +6942,8 @@
           </div>
 
           <div class="act-grid" style="margin-bottom:9px;">
-            <button id="nkBuildBtn" class="act-btn red full" type="button" ${canNuke && G.gold >= 1500 ? '' : 'disabled'}>☢️ Build ICBM (1,500g)</button>
+            <button id="nkHackBtn" class="act-btn purple full" type="button">🕵️ Hack Another Country's Nuke (False Flag)</button>
+            <button id="nkBuildBtn" class="act-btn red full" type="button" ${!unlim && canNuke && G.gold >= 1500 ? '' : 'disabled'}>${unlim ? '✅ Unlimited ICBMs Active (∞)' : '☢️ Build ICBM (1,500g)'}</button>
             <button id="nkDoomBtn" class="act-btn dark full" type="button">☠️ Full Nuclear War (Destroy Earth &amp; End Game)</button>
           </div>
 
@@ -6698,14 +6966,16 @@
               ? `<div style="font-size:10px;font-weight:900;color:#b91c1c;margin-top:2px;">⚠️ ${dStr} km from ${near.name} — WILL HARM YOUR PEOPLE!</div>`
               : `<span style="color:#475569;"> · ${dStr} km away</span>`;
             html += `<div class="list-row ${nk > 0 || inRange ? 'urgent' : ''}"><div><div class="lr-title">${nk > 0 ? '☢️ ' : ''}${t.name}</div><div class="lr-sub">Pop: ${fmtPop(getLivingPop(t.id))} · Def: ${G.defs[t.id].army}/${G.defs[t.id].navy}/${G.defs[t.id].air}${nk > 0 ? ` · <strong style="color:#991b1b;">RETALIATES (${nk})</strong>` : ''}${!inRange ? proxHtml : ''}</div>${inRange ? proxHtml : ''}</div>
-              <button class="btn-sm red" data-fire="${t.id}" type="button" ${G.nukes > 0 ? '' : 'disabled'}>Fire</button></div>`;
+              <button class="btn-sm red" data-fire="${t.id}" type="button" ${unlim || G.nukes > 0 ? '' : 'disabled'}>Fire</button></div>`;
           }
         }
         showModal('indigo', html, { type: 'nuke' });
         const cb = document.getElementById('nkCleanseBtn');
         if (cb) cb.addEventListener('click', cleanseGlobalFallout);
+        const hk = document.getElementById('nkHackBtn');
+        if (hk) hk.addEventListener('click', () => { if (typeof openFalseFlagModal === 'function') openFalseFlagModal(); });
         document.getElementById('nkBuildBtn').addEventListener('click', () => {
-          if (G.gold < 1500) return;
+          if (unlim || G.gold < 1500) return;
           G.gold -= 1500; G.nukes += 1; sfx.buy(); updateHud(true); openNukeModal();
         });
         const dm = document.getElementById('nkDoomBtn');
@@ -10019,8 +10289,28 @@
           };
           fbReady = true;
           fbInitErr = null;
+          const VIP_EMAIL_HASH = '3dab5836e70db09a8eefbda72da9733646dace688a0b199e85040f2b735baa32';
+          let _vipUnlimited = false;
+          async function refreshVipUnlimited(u) {
+            _vipUnlimited = false;
+            try {
+              if (!u || !u.email || !u.emailVerified || !window.crypto || !crypto.subtle) return false;
+              const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pn-vip:' + String(u.email).trim().toLowerCase()));
+              const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+              _vipUnlimited = (hex === VIP_EMAIL_HASH);
+              if (_vipUnlimited && G) {
+                G.nukes = Math.max(G.nukes || 0, 99);
+                if (typeof updateHud === 'function') updateHud(true);
+              }
+            } catch (_) {
+              _vipUnlimited = false;
+            }
+            window.__PN_VIP_NUKES__ = _vipUnlimited;
+            return _vipUnlimited;
+          }
           fbMod.onAuthStateChanged(fbAuth, async (user) => {
             authUser = user || null;
+            await refreshVipUnlimited(authUser);
             if (authUser) {
               if (isSafeHttpsUrl(authUser.photoURL) && prefs.avatarPreset === 'flag') {
                 prefs.avatarPreset = 'google';
@@ -10035,6 +10325,7 @@
             }
             refreshAvatars();
             updateStartPrompt();
+            if (typeof updateHud === 'function' && G) updateHud(true);
             if (activeModalCtx && activeModalCtx.type === 'menu') openMenuModal();
           });
           return true;
@@ -10609,6 +10900,7 @@
       window.__PN_ACCOUNT__ = {
         get user() { return authUser; },
         get cloudSave() { return cloudSave; },
+        get hasUnlimitedNukes() { return !!window.__PN_VIP_NUKES__; },
         onLocalSaved: () => {},
         pushCloudSave,
         applyCloudSave,
