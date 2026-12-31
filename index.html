@@ -198,22 +198,74 @@
     }
     .start-backdrop.hidden { display: none; }
     .pn-start-card {
-      width: min(96vw, 430px); max-height: 93vh;
+      width: min(96vw, 490px); max-height: 94vh;
       background: var(--cream);
-      border: 3px solid var(--ink); border-radius: 18px;
-      box-shadow: 0 8px 0 rgba(0,0,0,0.32);
+      border: 3px solid var(--ink); border-radius: 20px;
+      box-shadow: 0 10px 0 rgba(0,0,0,0.34);
       display: flex; flex-direction: column; overflow: hidden;
     }
+    @media (min-width: 720px) {
+      .pn-start-card { width: min(92vw, 540px); }
+    }
+    .hero-menu {
+      padding: 18px 18px 20px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+      background: linear-gradient(180deg, #f7f1d7 0%, #ede2ba 100%);
+    }
+    .hero-btn {
+      width: 100%; border: 3px solid var(--ink); border-radius: 16px;
+      padding: 14px 16px; display: flex; align-items: center; gap: 14px;
+      cursor: pointer; text-align: left; font-family: var(--font);
+      box-shadow: 0 5px 0 #09121a; transition: transform 0.08s;
+    }
+    .hero-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #09121a; }
+    .hero-btn.continue {
+      background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+    }
+    .hero-btn.newgame {
+      background: linear-gradient(135deg, #38bdf8 0%, #1d4ed8 100%);
+      color: #ffffff;
+    }
+    .hero-btn.cloud {
+      padding: 10px 14px; border-radius: 12px; border-width: 2.5px; box-shadow: 0 3px 0 #09121a;
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+      color: #1c1917; font-size: 13.5px; font-weight: 900; justify-content: center;
+    }
+    .hero-btn-icon {
+      width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+      border: 2.5px solid #09121a; background: rgba(255,255,255,0.85);
+      display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden;
+    }
+    .hero-btn-icon img { width: 52px; height: 52px; display: block; object-fit: cover; }
+    .hero-btn-body { min-width: 0; flex: 1; }
+    .hero-btn-title { display: block; font-size: clamp(19px, 5vw, 23px); font-weight: 900; line-height: 1.08; letter-spacing: 0.3px; }
+    .hero-btn-sub { display: block; font-size: 12.5px; font-weight: 800; opacity: 0.92; margin-top: 4px; line-height: 1.25; }
+    .hero-tag {
+      display: inline-block; padding: 1px 7px; border-radius: 99px;
+      background: rgba(0,0,0,0.22); border: 1px solid rgba(0,0,0,0.28);
+      font-size: 10px; font-weight: 900; margin-left: 4px; vertical-align: middle;
+    }
+    .quick-picks { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+    .qp-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 99px; border: 2px solid #09121a;
+      background: #fffef5; color: #0f172a; font-family: var(--font);
+      font-size: 12px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.22);
+    }
+    .qp-btn img { width: 20px; height: 20px; display: block; }
+    .qp-btn:active { transform: translateY(1px); }
     .brand-bar {
       background: #0d4f92; color: #fff;
-      padding: 10px 14px 9px; border-bottom: 3px solid var(--ink);
+      padding: 13px 16px 11px; border-bottom: 3px solid var(--ink);
       text-align: center; position: relative;
     }
     .brand-title {
-      font-size: 24px; font-weight: 900; letter-spacing: 2px;
+      font-size: clamp(25px, 6vw, 31px); font-weight: 900; letter-spacing: 2px;
       margin: 0; line-height: 1.05; text-shadow: 0 2px 0 #051d38;
     }
-    .brand-tag { font-size: 12px; font-weight: 700; color: #cceaff; margin-top: 2px; }
+    .brand-tag { font-size: 12.5px; font-weight: 700; color: #cceaff; margin-top: 2px; }
     .start-back-btn {
       position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
       width: 34px; height: 30px; border-radius: 8px;
@@ -221,7 +273,7 @@
       font-size: 17px; font-weight: 900; cursor: pointer;
     }
     .start-auth-bar {
-      padding: 7px 12px;
+      padding: 8px 14px;
       background: #e9f4fc;
       border-bottom: 2px solid #b5cce0;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -231,7 +283,7 @@
       display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 800;
     }
     .start-auth-user img {
-      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+      width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
       border: 2px solid #09121a; flex-shrink: 0;
     }
     .save-prompt {
@@ -241,20 +293,20 @@
     }
     .save-prompt-btns { display: flex; gap: 8px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
     .picker-top {
-      padding: 9px 12px 8px; text-align: center;
+      padding: 10px 14px 9px; text-align: center;
       border-bottom: 2px solid #cbbd89; background: #f0e6c2;
     }
-    .picker-heading { font-size: 16px; font-weight: 900; margin-bottom: 6px; }
+    .picker-heading { font-size: 16.5px; font-weight: 900; margin-bottom: 6px; }
     .picker-heading span { color: #0d4f92; }
     .picker-sel-row {
       display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 7px;
     }
-    .picker-sel-row img { width: 44px; height: 44px; display: block; }
+    .picker-sel-row img { width: 46px; height: 46px; display: block; }
     .btn-pill-green {
       background: #6cc24a; color: #0c2608;
       border: 2.5px solid var(--ink); border-radius: 99px;
-      padding: 8px 22px; font-size: 16px; font-weight: 900;
-      cursor: pointer; box-shadow: 0 2px 0 #09121a;
+      padding: 9px 26px; font-size: 17px; font-weight: 900;
+      cursor: pointer; box-shadow: 0 3px 0 #09121a;
     }
     .btn-pill-green:active { transform: translateY(1px); }
     .search-box {
@@ -764,8 +816,36 @@
         <button id="startSignBtn" class="btn-google sm" type="button">Sign in</button>
       </div>
 
+      <!-- Step 0: Big Hero Continue / Start New Game Welcome Menu -->
+      <div id="startStep0" class="hero-menu">
+        <button id="heroContinueBtn" class="hero-btn continue" type="button" style="display:none;">
+          <span class="hero-btn-icon"><img id="heroContImg" alt="Saved Nation" /></span>
+          <span class="hero-btn-body">
+            <span class="hero-btn-title">▶ CONTINUE GAME</span>
+            <span id="heroContSub" class="hero-btn-sub">Resume your saved empire</span>
+          </span>
+        </button>
+
+        <button id="heroNewBtn" class="hero-btn newgame" type="button">
+          <span class="hero-btn-icon">🌍</span>
+          <span class="hero-btn-body">
+            <span class="hero-btn-title">START NEW GAME</span>
+            <span class="hero-btn-sub">Pick from all 205 nations · Flag colors · Alliances</span>
+          </span>
+        </button>
+
+        <button id="heroCloudBtn" class="hero-btn cloud" type="button" style="display:none;">
+          ☁️ Load Cloud Save
+        </button>
+
+        <div id="heroQuickWrap" style="text-align:center;">
+          <div style="font-size:11px;font-weight:900;color:#5c5438;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;">Quick Pick</div>
+          <div id="heroQuickPicks" class="quick-picks"></div>
+        </div>
+      </div>
+
       <!-- Step 1: Select Country -->
-      <div id="startStep1" style="display:flex;flex-direction:column;min-height:0;flex:1;">
+      <div id="startStep1" style="display:none;flex-direction:column;min-height:0;flex:1;">
         <div id="savePromptBox" class="save-prompt" style="display:none;">
           <span id="savePromptText">Previously saved game found!</span>
           <div class="save-prompt-btns">
@@ -2396,6 +2476,169 @@
         c.restore();
       }
 
+      // ---------- Laptop & Mobile 60 FPS Performance Engine (Raster LandMask + Map Cache + Ball Sprite Cache) ----------
+      const LM_W = 360;
+      const LM_H = 185;
+      let landMask = null;
+
+      function buildLandMask() {
+        if (landMask) return landMask;
+        const c = document.createElement('canvas');
+        c.width = LM_W;
+        c.height = LM_H;
+        const mc = c.getContext('2d', { willReadFrequently: true });
+        mc.scale(LM_W / WORLD_W, LM_H / WORLD_H);
+        mc.fillStyle = '#000';
+        for (let i = 0; i < countries.length; i++) {
+          mc.fill(countries[i].path);
+        }
+        const data = mc.getImageData(0, 0, LM_W, LM_H).data;
+        const mask = new Uint8Array(LM_W * LM_H);
+        for (let i = 0; i < mask.length; i++) {
+          mask[i] = data[i * 4 + 3] > 100 ? 1 : 0;
+        }
+        landMask = mask;
+        return mask;
+      }
+
+      // Fast O(1) land check (replaces slow 33k-vertex polygon loops on every frame!)
+      function fastIsLand(wx, wy) {
+        if (wy < 0 || wy >= WORLD_H) return false;
+        const m = landMask || buildLandMask();
+        const gx = ((Math.floor((wx / WORLD_W) * LM_W) % LM_W) + LM_W) % LM_W;
+        const gy = clamp(Math.floor((wy / WORLD_H) * LM_H), 0, LM_H - 1);
+        return m[gy * LM_W + gx] === 1;
+      }
+
+      // Hybrid Offscreen Static World Map Cache:
+      //  - At wide/laptop zoom (<= 1.85): caches the ENTIRE world ONCE at 1.35x (2160x1107) -> ZERO tessellation while panning/zooming!
+      //  - At close zoom (> 1.85): caches crisp viewport snapshot -> ZERO tessellation while idle, planes fly, or battles run!
+      const mapWorldCache = document.createElement('canvas');
+      mapWorldCache.width = 2160;
+      mapWorldCache.height = Math.round(WORLD_H * (2160 / WORLD_W));
+      const mapWorldCtx = mapWorldCache.getContext('2d');
+      let mapWorldKey = '';
+
+      const mapVpCache = document.createElement('canvas');
+      const mapVpCtx = mapVpCache.getContext('2d');
+      let mapVpKey = '';
+
+      function getMapStateKey() {
+        const pal = getMyColor();
+        const ownedCnt = G ? getOwnedIds().length : 0;
+        const alertKey = G && G.alerts.length ? (G.alerts.map(a => a.countryId).join(',') + ':' + (Math.floor(animTime * 2) % 2)) : '';
+        return `${ownedCnt}|${G ? G.baseId : ''}|${G ? G.playerId : ''}|${pal.fill}|${selectedCountryId || ''}|${started ? 1 : 0}|${alertKey}|${activeBattles.map(b => b.targetId).join(',')}`;
+      }
+
+      function paintCountriesToCtx(tc, visL, visT, visR, visB, lineScaleZoom, battleByTarget) {
+        const lineW = clamp(1.25 / lineScaleZoom, 0.32, 1.35);
+        const pal = getMyColor();
+        const alertSet = new Set(G ? G.alerts.map(a => a.countryId) : []);
+        const pulseOn = (Math.floor(animTime * 2) % 2) === 0;
+
+        tc.lineJoin = 'round';
+        // Pass 1: Soft turquoise coastal shelf halo
+        tc.strokeStyle = 'rgba(155, 228, 250, 0.36)';
+        tc.lineWidth = clamp(7.2 / lineScaleZoom, 2.0, 8.2);
+        for (let i = 0; i < countries.length; i++) {
+          const c = countries[i];
+          if (c.maxX < visL || c.minX > visR || c.maxY < visT || c.minY > visB) continue;
+          tc.stroke(c.path);
+        }
+
+        // Pass 2: Vibrant flag-matched national fills & crisp charcoal ink borders
+        for (let i = 0; i < countries.length; i++) {
+          const c = countries[i];
+          if (c.maxX < visL || c.minX > visR || c.maxY < visT || c.minY > visB) continue;
+          const ab = battleByTarget && battleByTarget[c.id];
+          const isOwned = !!(G && G.owners[c.id] === G.playerId);
+
+          if (ab) tc.fillStyle = ab.defColor;
+          else if (G && alertSet.has(c.id)) tc.fillStyle = pulseOn ? '#ff9ea3' : '#f07178';
+          else if (isOwned) tc.fillStyle = c.id === G.baseId ? pal.base : pal.fill;
+          else tc.fillStyle = getCountryColor(c.name);
+
+          tc.fill(c.path);
+          tc.strokeStyle = (c.id === selectedCountryId && started) ? '#0e4c80' : isOwned ? pal.edge : '#1b2b38';
+          tc.lineWidth = (c.id === selectedCountryId && started) ? lineW * 1.65 : isOwned ? lineW * 1.25 : lineW;
+          tc.stroke(c.path);
+        }
+      }
+
+      function drawCachedWorldMap(targetCtx, mapMidY, stateKey, battleByTarget, shX = 0, shY = 0) {
+        const useWorldCache = cam.zoom <= 1.85;
+        if (useWorldCache) {
+          if (mapWorldKey !== stateKey) {
+            const sc = mapWorldCache.width / WORLD_W;
+            mapWorldCtx.setTransform(sc, 0, 0, sc, 0, 0);
+            mapWorldCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+            paintCountriesToCtx(mapWorldCtx, -20, -20, WORLD_W + 20, WORLD_H + 20, 1.35, battleByTarget);
+            mapWorldKey = stateKey;
+          }
+          targetCtx.drawImage(mapWorldCache, 0, 0, WORLD_W, WORLD_H);
+        } else {
+          // Close zoom: bake viewport snapshot only when camera or ownership/selection changes!
+          const curDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const needW = Math.max(1, Math.floor(viewW * curDpr));
+          const needH = Math.max(1, Math.floor(viewH * curDpr));
+          const vpKey = `${stateKey}|${needW}x${needH}|${cam.x.toFixed(1)}|${cam.y.toFixed(1)}|${cam.zoom.toFixed(3)}|${topBarH}`;
+          if (mapVpKey !== vpKey || mapVpCache.width !== needW || mapVpCache.height !== needH) {
+            if (mapVpCache.width !== needW) mapVpCache.width = needW;
+            if (mapVpCache.height !== needH) mapVpCache.height = needH;
+            mapVpCtx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+            mapVpCtx.clearRect(0, 0, viewW, viewH);
+            mapVpCtx.save();
+            mapVpCtx.translate(viewW * 0.5, mapMidY);
+            mapVpCtx.scale(cam.zoom, cam.zoom);
+            mapVpCtx.translate(-cam.x, -cam.y);
+            const [vl, vt] = screenToWorld(-25, topBarH - 25);
+            const [vr, vb] = screenToWorld(viewW + 25, viewH + 25);
+            paintCountriesToCtx(mapVpCtx, vl, vt, vr, vb, cam.zoom, battleByTarget);
+            mapVpCtx.restore();
+            mapVpKey = vpKey;
+          }
+          // Draw in screen coordinates by temporarily resetting transform
+          targetCtx.save();
+          targetCtx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+          targetCtx.drawImage(mapVpCache, shX, shY, viewW, viewH);
+          targetCtx.restore();
+        }
+      }
+
+      // Fast Countryball Offscreen Sprite Cache (avoids clipping 20+ flag primitives per ball every frame!)
+      const ballSpriteCache = new Map();
+      const BALL_BUCKETS = [20, 28, 40, 56];
+
+      function drawCachedCountryball(targetCtx, name, wx, wy, worldR, opts = {}) {
+        const gear = opts.gear || 'none';
+        const wep = opts.withWeapon ? 1 : 0;
+        const screenD = Math.max(8, worldR * 2 * cam.zoom);
+        let px = BALL_BUCKETS[BALL_BUCKETS.length - 1];
+        for (let i = 0; i < BALL_BUCKETS.length; i++) {
+          if (screenD <= BALL_BUCKETS[i]) { px = BALL_BUCKETS[i]; break; }
+        }
+        const key = `${name}|${gear}|${wep}|${px}`;
+        let sp = ballSpriteCache.get(key);
+        if (!sp) {
+          const pad = Math.ceil(px * 0.55); // room for crown / helmet / rifle / rebel bandana!
+          const sz = px + pad * 2;
+          sp = document.createElement('canvas');
+          sp.width = sz;
+          sp.height = sz;
+          const sc = sp.getContext('2d');
+          drawCountryball(sc, name, sz * 0.5, sz * 0.5, px * 0.5, opts);
+          sp._padRatio = pad / (px * 0.5);
+          if (ballSpriteCache.size > 240) {
+            const first = ballSpriteCache.keys().next().value;
+            ballSpriteCache.delete(first);
+          }
+          ballSpriteCache.set(key, sp);
+        }
+        const padW = worldR * sp._padRatio;
+        const drawSz = (worldR + padW) * 2;
+        targetCtx.drawImage(sp, wx - worldR - padW, wy - worldR - padW, drawSz, drawSz);
+      }
+
       // ---------- PAPER NATION Economy, Units & Territory Colors ----------
       const TERRITORY_COLORS = [
         { name: 'Flag Color',  isFlag: true, fill: '#2a9c6e', base: '#1e7a55', edge: '#0a3324' },
@@ -2850,7 +3093,7 @@
       function resize() {
         const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
         const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-        const dpr = Math.min(window.devicePixelRatio || 1, vw <= 700 ? 1.5 : 2.0);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         viewW = Math.floor(vw);
         viewH = Math.floor(vh);
         canvas.width = Math.floor(viewW * dpr);
@@ -2964,12 +3207,7 @@
       const hitCtx = document.createElement('canvas').getContext('2d');
 
       function isPointOverLand(wx, wy) {
-        for (let i = 0; i < countries.length; i++) {
-          const c = countries[i];
-          if (wx < c.minX || wx > c.maxX || wy < c.minY || wy > c.maxY) continue;
-          if (hitCtx.isPointInPath(c.path, wx, wy)) return true;
-        }
-        return false;
+        return fastIsLand(wx, wy);
       }
 
       function spawnPlane(randomProgress = false) {
@@ -3186,14 +3424,21 @@
       }
 
       function getColonizeInfo(cid) {
+        const c = countryById[cid];
         const td = G.defs[cid];
         const totalDef = td.army + td.navy + td.air;
         const hasRebel = (G.worldRebels || []).includes(cid);
         const mySum = getBranchPower('army') + getBranchPower('navy') + getBranchPower('air');
-        const cost = Math.max(40, Math.round(totalDef * (hasRebel ? 1.35 : 1.95)));
-        const allowed = totalDef <= 130 || hasRebel || mySum >= totalDef * 0.7;
+        const co = (typeof computeDefenseCoalition === 'function') ? computeDefenseCoalition(cid) : { blocs: [] };
+        const blocMult = co.blocs.length ? 1.5 : 1.0;
+        const superMult = (c && c.isSuper) ? 1.8 : 1.0;
+        const popFactor = Math.pow(Math.max(0.05, ((c && c.population) || 500000) / 1e6), 0.52) * 420;
+        const basePrice = 750 + totalDef * 16 + popFactor + ((c && c.baseIncome) || 1) * 950;
+        const cost = Math.round(basePrice * blocMult * superMult * (hasRebel ? 0.68 : 1.0));
+        const needPow = Math.round(totalDef * (hasRebel ? 0.72 : ((c && c.isSuper) || co.blocs.length ? 1.2 : 1.05)));
+        const allowed = mySum >= needPow;
         const canAfford = G.gold >= cost;
-        return { cost, allowed, canAfford, totalDef, hasRebel, mySum };
+        return { cost, allowed, canAfford, totalDef, hasRebel, mySum, needPow, blocMult, superMult };
       }
 
       function resolveExpedition(targetId) {
@@ -3255,7 +3500,7 @@
         if (!tc || G.owners[targetId] === G.playerId) return;
         const ci = getColonizeInfo(targetId);
         if (!ci.allowed) {
-          sfx.error(); showToast(`Weaken ${tc.name} (Fund Rebels / Propaganda) or grow troops first!`, true); return;
+          sfx.error(); showToast(`Need ${ci.needPow} total military power (you have ${ci.mySum}) to colonize ${tc.name}!`, true); return;
         }
         if (!ci.canAfford) {
           sfx.error(); showToast(`Need ${fmtInt(ci.cost)} gold to colonize ${tc.name}!`, true); return;
@@ -3494,7 +3739,7 @@
         const hasRebel = ci.hasRebel;
         const rebelBonus = hasRebel ? 10 : 0;
         const colLabel = !ci.allowed
-          ? `🏴 Colonize (Weaken)`
+          ? `🏴 Colonize (Req. ${ci.needPow} power)`
           : !ci.canAfford
             ? `🏴 Colonize (${fmtInt(ci.cost)}g)`
             : `🏴 Colonize (${fmtInt(ci.cost)}g)`;
@@ -3562,6 +3807,9 @@
             })()}
           </div>
 
+          <div style="font-size:10.5px;font-weight:800;color:#2c1419;text-align:center;margin-bottom:6px;opacity:0.9;">
+            Diplomatic Colonize: <strong>${fmtInt(ci.cost)}g</strong> · Req. <strong>${ci.needPow}</strong> power (you: ${ci.mySum})${ci.hasRebel ? ' · -32% rebel discount' : ''}${ci.blocMult > 1 ? ' · Alliance ×1.5' : ''}${ci.superMult > 1 ? ' · Superpower ×1.8' : ''}
+          </div>
           <div class="act-grid">
             <button id="cAtkBtn" class="act-btn red full" type="button">⚔️ Attack / Invade ${c.name}</button>
             <button id="cColBtn" class="act-btn green" type="button" ${ci.allowed && ci.canAfford ? '' : 'disabled'}>${colLabel}</button>
@@ -4192,7 +4440,7 @@
         });
         document.getElementById('svNew').addEventListener('click', () => {
           saveGame(true, true);
-          closeModal(); started = false; showStartStep(1); startBackdrop.classList.remove('hidden');
+          closeModal(); started = false; showStartStep(0); startBackdrop.classList.remove('hidden');
         });
       }
 
@@ -4232,6 +4480,7 @@
 
       // ---------- 2-Step Start Screen (Country Picker -> Territory Color Preview) ----------
       const startBackdrop = document.getElementById('startBackdrop');
+      const startStep0 = document.getElementById('startStep0');
       const startStep1 = document.getElementById('startStep1');
       const startStep2 = document.getElementById('startStep2');
       const startBackBtn = document.getElementById('startBackBtn');
@@ -4242,12 +4491,77 @@
       const countryListBox = document.getElementById('countryListBox');
       const colorPreviewCanvas = document.getElementById('colorPreviewCanvas');
       const colorPreviewCtx = colorPreviewCanvas.getContext('2d');
+      let curStartStep = 0;
+      let countryListRendered = false;
+
+      function refreshHeroStartScreen() {
+        const contBtn = document.getElementById('heroContinueBtn');
+        const contImg = document.getElementById('heroContImg');
+        const contSub = document.getElementById('heroContSub');
+        const cloudBtn = document.getElementById('heroCloudBtn');
+        const quickWrap = document.getElementById('heroQuickWrap');
+        const acct = window.__PN_ACCOUNT__;
+        const cloudSv = acct && acct.cloudSave;
+        let localSv = null;
+        try { localSv = JSON.parse(findRawSave() || 'null'); } catch (_) { localSv = null; }
+
+        if (localSv && localSv.playerId && localSv.owners) {
+          const pc = countryById[localSv.playerId] || countries[0];
+          const ownedCnt = countries.filter(c => localSv.owners[c.id] === localSv.playerId).length;
+          const mins = Math.floor((Number(localSv.timePlayed) || 0) / 60);
+          contBtn.style.display = 'flex';
+          contImg.src = getBallDataUrl(pc.name, 'crown', 72);
+          contSub.innerHTML = `${pc.name} · <strong>${ownedCnt}/${countries.length}</strong> nations · 🪙 ${fmtInt(localSv.gold || 0)}${mins > 0 ? ` · ${mins}m` : ''}<span class="hero-tag">Local</span>`;
+          contBtn.onclick = () => { sfx.unlock(); loadSavedGame(); };
+          if (cloudSv) {
+            cloudBtn.style.display = 'flex';
+            cloudBtn.textContent = `☁️ Continue Cloud Save: ${cloudSv.playerName} (${cloudSv.territoriesOwned}/${countries.length})`;
+            cloudBtn.onclick = () => { sfx.unlock(); acct.applyCloudSave(); };
+          } else {
+            cloudBtn.style.display = 'none';
+          }
+          if (quickWrap) quickWrap.style.display = 'none';
+        } else if (cloudSv) {
+          contBtn.style.display = 'flex';
+          contImg.src = getBallDataUrl(cloudSv.playerName || 'Bangladesh', 'crown', 72);
+          contSub.innerHTML = `${escapeHtml(cloudSv.playerName)} · <strong>${cloudSv.territoriesOwned}/${countries.length}</strong> nations · 🪙 ${fmtInt(cloudSv.gold || 0)}<span class="hero-tag">Cloud</span>`;
+          contBtn.onclick = () => { sfx.unlock(); acct.applyCloudSave(); };
+          cloudBtn.style.display = 'none';
+          if (quickWrap) quickWrap.style.display = 'none';
+        } else {
+          contBtn.style.display = 'none';
+          cloudBtn.style.display = 'none';
+          if (quickWrap) quickWrap.style.display = 'block';
+        }
+      }
+
+      function renderQuickPicks() {
+        const box = document.getElementById('heroQuickPicks');
+        if (!box) return;
+        const picks = ['Bangladesh', 'India', 'United States of America', 'Singapore'].filter(n => countryByName[n]);
+        box.innerHTML = picks.map(n => {
+          const short = n === 'United States of America' ? 'USA' : n;
+          return `<button class="qp-btn" data-qp="${n}" type="button"><img src="${getBallDataUrl(n, 'none', 32)}" alt="${short}"><span>${short}</span></button>`;
+        }).join('');
+        box.querySelectorAll('[data-qp]').forEach(b => {
+          b.addEventListener('click', () => {
+            sfx.unlock(); sfx.buy();
+            startPickName = b.dataset.qp;
+            updatePickedHeader();
+            showStartStep(2);
+          });
+        });
+      }
 
       function showStartStep(n) {
+        curStartStep = n;
+        startStep0.style.display = n === 0 ? 'flex' : 'none';
         startStep1.style.display = n === 1 ? 'flex' : 'none';
         startStep2.style.display = n === 2 ? 'flex' : 'none';
-        startBackBtn.style.display = n === 2 ? 'block' : 'none';
-        savePromptBox.style.display = (n === 1 && findRawSave()) ? 'block' : 'none';
+        startBackBtn.style.display = n > 0 ? 'block' : 'none';
+        savePromptBox.style.display = 'none';
+        if (n === 0) refreshHeroStartScreen();
+        if (n === 1 && !countryListRendered) { renderCountryList(''); countryListRendered = true; }
         if (n === 2) drawColorPreview();
       }
 
@@ -4304,8 +4618,9 @@
         colorPreviewCtx.restore();
       }
 
+      document.getElementById('heroNewBtn').addEventListener('click', () => { sfx.unlock(); sfx.buy(); showStartStep(1); });
       document.getElementById('toColorStepBtn').addEventListener('click', () => { sfx.unlock(); sfx.buy(); showStartStep(2); });
-      startBackBtn.addEventListener('click', () => { sfx.buy(); showStartStep(1); });
+      startBackBtn.addEventListener('click', () => { sfx.buy(); showStartStep(curStartStep === 2 ? 1 : 0); });
       document.getElementById('colPrevBtn').addEventListener('click', () => { startColorIdx = (startColorIdx + TERRITORY_COLORS.length - 1) % TERRITORY_COLORS.length; drawColorPreview(); sfx.buy(); });
       document.getElementById('colNextBtn').addEventListener('click', () => { startColorIdx = (startColorIdx + 1) % TERRITORY_COLORS.length; drawColorPreview(); sfx.buy(); });
       countrySearch.addEventListener('input', e => renderCountryList(e.target.value));
@@ -4320,8 +4635,8 @@
       document.getElementById('dismissSaveBtn').addEventListener('click', () => { savePromptBox.style.display = 'none'; });
 
       updatePickedHeader();
-      renderCountryList('');
-      showStartStep(1);
+      renderQuickPicks();
+      showStartStep(0);
       document.getElementById('hudAvatar').src = getBallDataUrl(startPickName, 'army', 72);
 
       // ---------- HUD Button Wiring ----------
@@ -4756,41 +5071,13 @@
         const [visL, visT] = screenToWorld(-25, topBarH - 25);
         const [visR, visB] = screenToWorld(viewW + 25, viewH + 25);
 
-        const lineW = clamp(1.25 / cam.zoom, 0.3, 1.35);
-        const pal = getMyColor();
         const alertSet = new Set(G ? G.alerts.map(a => a.countryId) : []);
-        const pulse = 0.5 + 0.5 * Math.sin(animTime * 6);
-
-        ctx.lineJoin = 'round';
-        // Pass 1: Soft turquoise coastal shelf halo (only visible along true ocean coastlines!)
-        ctx.strokeStyle = 'rgba(155, 228, 250, 0.38)';
-        ctx.lineWidth = clamp(7.5 / cam.zoom, 2.0, 8.5);
-        for (let i = 0; i < countries.length; i++) {
-          const c = countries[i];
-          if (c.maxX < visL || c.minX > visR || c.maxY < visT || c.minY > visB) continue;
-          ctx.stroke(c.path);
-        }
-
-        // Pass 2: Vibrant flag-matched national colors & player empire borders!
         const battleByTarget = {};
         for (let i = 0; i < activeBattles.length; i++) battleByTarget[activeBattles[i].targetId] = activeBattles[i];
 
-        for (let i = 0; i < countries.length; i++) {
-          const c = countries[i];
-          if (c.maxX < visL || c.minX > visR || c.maxY < visT || c.minY > visB) continue;
-          const ab = battleByTarget[c.id];
-          const isOwned = !!(G && G.owners[c.id] === G.playerId);
-
-          if (ab) ctx.fillStyle = ab.defColor;
-          else if (G && alertSet.has(c.id)) ctx.fillStyle = pulse > 0.5 ? '#ff9ea3' : '#f07178';
-          else if (isOwned) ctx.fillStyle = c.id === G.baseId ? pal.base : pal.fill;
-          else ctx.fillStyle = getCountryColor(c.name);
-
-          ctx.fill(c.path);
-          ctx.strokeStyle = (c.id === selectedCountryId && started) ? '#0e4c80' : isOwned ? pal.edge : '#1b2b38';
-          ctx.lineWidth = (c.id === selectedCountryId && started) ? lineW * 1.65 : isOwned ? lineW * 1.25 : lineW;
-          ctx.stroke(c.path);
-        }
+        // Cached static world/viewport map (eliminates 66k-vertex re-tessellation every frame -> 60 FPS smooth on laptops!)
+        const stateKey = getMapStateKey();
+        drawCachedWorldMap(ctx, mapMidY, stateKey, battleByTarget, shX, shY);
 
         // Live shrinking border overlays clipped cleanly inside each contested defender country!
         for (let i = 0; i < activeBattles.length; i++) {
@@ -4908,47 +5195,47 @@
             const r = (isBase ? 11.2 : 8.4) * ballScale / cam.zoom;
             if (!inBattle) {
               if (isAlert) {
-                drawCountryball(ctx, c.name, c.cx, c.cy, r * 1.1, { gear: 'rebel' });
+                drawCachedCountryball(ctx, c.name, c.cx, c.cy, r * 1.1, { gear: 'rebel' });
                 addCircleHit(c.id, c.cx, c.cy, r * 1.1, 6, 15);
               } else if (isBase) {
-                drawCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'crown' });
+                drawCachedCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'crown' });
                 addCircleHit(c.id, c.cx, c.cy, r, 6, 16);
                 if (cam.zoom >= 2.1) {
                   const mr = 6.6 / cam.zoom;
                   const ax = c.cx - 17 / cam.zoom, ay = c.cy + 15 / cam.zoom;
                   const fx = c.cx + 17 / cam.zoom, fy = c.cy + 15 / cam.zoom;
-                  drawCountryball(ctx, home.name, ax, ay, mr, { gear: 'army', withWeapon: true });
-                  drawCountryball(ctx, home.name, fx, fy, mr, { gear: 'air' });
+                  drawCachedCountryball(ctx, home.name, ax, ay, mr, { gear: 'army', withWeapon: true });
+                  drawCachedCountryball(ctx, home.name, fx, fy, mr, { gear: 'air' });
                   addCircleHit(c.id, ax, ay, mr, 4, 12);
                   addCircleHit(c.id, fx, fy, mr, 4, 12);
                 }
               } else if (isOwned) {
-                drawCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'army' });
+                drawCachedCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'army' });
                 addCircleHit(c.id, c.cx, c.cy, r, 5, 14);
               } else {
-                drawCountryball(ctx, c.name, c.cx, c.cy, r, { gear: 'none' });
+                drawCachedCountryball(ctx, c.name, c.cx, c.cy, r, { gear: 'none' });
                 addCircleHit(c.id, c.cx, c.cy, r, 6, 14);
                 if (cam.zoom >= (isMicro ? 3.6 : 2.45)) {
                   const mr = 6.2 / cam.zoom;
                   const ax = c.cx - 16 / cam.zoom, ay = c.cy - 10 / cam.zoom;
                   const fx = c.cx + 16 / cam.zoom, fy = c.cy - 10 / cam.zoom;
-                  drawCountryball(ctx, c.name, ax, ay, mr, { gear: 'army', withWeapon: true });
-                  drawCountryball(ctx, c.name, fx, fy, mr, { gear: 'air' });
+                  drawCachedCountryball(ctx, c.name, ax, ay, mr, { gear: 'army', withWeapon: true });
+                  drawCachedCountryball(ctx, c.name, fx, fy, mr, { gear: 'air' });
                   addCircleHit(c.id, ax, ay, mr, 4, 12);
                   addCircleHit(c.id, fx, fy, mr, 4, 12);
                   if (hasRebel) {
                     const rx = c.cx - 24 / cam.zoom, ry = c.cy + 4 / cam.zoom, rr = 6.0 / cam.zoom;
-                    drawCountryball(ctx, c.name, rx, ry, rr, { gear: 'rebel' });
+                    drawCachedCountryball(ctx, c.name, rx, ry, rr, { gear: 'rebel' });
                     addCircleHit(c.id, rx, ry, rr, 4, 12);
                   }
                   if (!c.landlocked) {
                     const nx = c.cx + 24 / cam.zoom, ny = c.cy + 4 / cam.zoom, nr = 5.9 / cam.zoom;
-                    drawCountryball(ctx, c.name, nx, ny, nr, { gear: 'navy' });
+                    drawCachedCountryball(ctx, c.name, nx, ny, nr, { gear: 'navy' });
                     addCircleHit(c.id, nx, ny, nr, 4, 12);
                   }
                 } else if (hasRebel && cam.zoom >= 1.5) {
                   const rx = c.cx + 11 / cam.zoom, ry = c.cy - 8 / cam.zoom, rr = 5.2 / cam.zoom;
-                  drawCountryball(ctx, c.name, rx, ry, rr, { gear: 'rebel' });
+                  drawCachedCountryball(ctx, c.name, rx, ry, rr, { gear: 'rebel' });
                   addCircleHit(c.id, rx, ry, rr, 4, 11);
                 }
               }
@@ -6165,21 +6452,8 @@
       }
 
       function updateStartPrompt() {
-        const box = document.getElementById('savePromptBox');
-        const txt = document.getElementById('savePromptText');
-        const contBtn = document.getElementById('continueSaveBtn');
-        if (!box || !txt || !contBtn) return;
-        const hasLocal = !!findRawSave();
-        if (cloudSave && (!hasLocal || (startStep1.style.display !== 'none'))) {
-          box.style.display = 'block';
-          txt.textContent = `Cloud save found: ${cloudSave.playerName} (${cloudSave.territoriesOwned} nations)!`;
-          contBtn.textContent = 'Continue Cloud';
-          contBtn.onclick = () => { sfx.unlock(); applyCloudSave(); };
-        } else if (hasLocal && startStep1.style.display !== 'none') {
-          box.style.display = 'block';
-          txt.textContent = 'Previously saved game found!';
-          contBtn.textContent = 'Continue';
-          contBtn.onclick = () => { sfx.unlock(); loadSavedGame(); };
+        if (typeof refreshHeroStartScreen === 'function') {
+          refreshHeroStartScreen();
         }
       }
 
@@ -6567,7 +6841,7 @@
         const ngBtn = document.getElementById('mnNewGameBtn');
         if (ngBtn) ngBtn.addEventListener('click', () => {
           if (G && started) saveGame(true, true);
-          closeModal(); started = false; showStartStep(1); startBackdrop.classList.remove('hidden');
+          closeModal(); started = false; showStartStep(0); startBackdrop.classList.remove('hidden');
           updateStartPrompt();
         });
 
