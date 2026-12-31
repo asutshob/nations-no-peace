@@ -177,7 +177,7 @@
 
     /* ---------- Toast Banner ---------- */
     .toast-bar {
-      position: fixed; bottom: max(56px, calc(env(safe-area-inset-bottom) + 46px)); left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px)); left: 50%; transform: translateX(-50%);
       z-index: 110; pointer-events: none;
       max-width: min(92vw, 420px);
       background: #102a3a; color: #fff;
@@ -750,6 +750,30 @@
     .bloc-chip.conquered { opacity: 0.48; text-decoration: line-through; background: #cbd5e1; }
     .bloc-chip img { width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; }
     .bloc-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---------- Global Radiation Gauge & Nuclear Hazard Warnings ---------- */
+    .rad-pill {
+      position: fixed; left: 10px; bottom: max(46px, calc(env(safe-area-inset-bottom) + 36px));
+      z-index: 26;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 99px;
+      background: #3f6212; color: #f7fee7; border: 2px solid #d9f99d;
+      font-size: 11px; font-weight: 900; box-shadow: 0 2px 0 #09121a;
+    }
+    .rad-pill.high { background: #b45309; border-color: #fde047; color: #fff; }
+    .rad-pill.crit { background: #991b1b; border-color: #fca5a5; color: #fff; animation: radPulse 0.7s infinite alternate; }
+    @keyframes radPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .nuke-warn {
+      background: linear-gradient(90deg, #450a0a, #7f1d1d); color: #fef08a;
+      border: 2px solid #facc15; border-radius: 10px;
+      padding: 6px 8px; margin-bottom: 8px;
+      font-size: 11.5px; font-weight: 900; text-align: center; line-height: 1.3;
+    }
+    .rad-bar {
+      height: 10px; border-radius: 99px; background: #1e293b;
+      border: 1.5px solid #d9f99d; overflow: hidden; margin: 4px 0 8px;
+    }
+    .rad-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #84cc16, #f59e0b 55%, #ef4444); }
   </style>
 </head>
 <body>
@@ -787,6 +811,7 @@
   </header>
 
   <div id="toastBar" class="toast-bar"></div>
+  <div id="radPill" class="rad-pill" style="display:none;">☢️ 0%</div>
 
   <button id="syncChip" class="sync-chip" type="button" title="Open Account & Save Menu">
     <span class="dot"></span>
@@ -2639,6 +2664,586 @@
         targetCtx.drawImage(sp, wx - worldR - padW, wy - worldR - padW, drawSz, drawSz);
       }
 
+      // ---------- Terrifying Nuclear Weapons, Global Radiation Fallout & MAD Retaliation ----------
+      const NUCLEAR_INIT = {
+        'United States of America': 5,
+        'Russia': 5,
+        'China': 4,
+        'France': 2,
+        'United Kingdom': 2,
+        'India': 2,
+        'Pakistan': 2,
+        'Israel': 2,
+        'North Korea': 1
+      };
+
+      const nukeMissiles = [];  // High-arcing live ICBM warheads with siren & target crosshair
+      const nukeBlasts = [];    // Towering mushroom clouds + shockwaves + scorching flash
+      const ashMotes = [];      // Lightweight drifting radioactive fallout ash particles
+      let nukeFlash = 0;        // Full-screen blinding thermal flash alpha (0..1)
+      let nukeFlashTint = '#ffffff';
+      let incomingWarnText = '';
+      let incomingWarnTimer = 0;
+
+      function ensureNukeFields() {
+        if (!G) return;
+        if (typeof G.radiation !== 'number') G.radiation = 0;
+        if (!Array.isArray(G.falloutZones)) G.falloutZones = [];
+        if (!G.aiNukes || typeof G.aiNukes !== 'object') {
+          G.aiNukes = {};
+          for (const [nm, cnt] of Object.entries(NUCLEAR_INIT)) {
+            const c = countryByName[nm];
+            if (c) G.aiNukes[c.id] = cnt;
+          }
+        }
+      }
+
+      function getAiNukes(cid) {
+        if (!G || !G.aiNukes) return 0;
+        if (G.owners[cid] === G.playerId) return 0;
+        return Math.max(0, G.aiNukes[cid] || 0);
+      }
+
+      function isNuclearPower(cid) {
+        const c = countryById[cid];
+        return !!(c && NUCLEAR_INIT[c.name]);
+      }
+
+      function getRadiationIncomeMult() {
+        if (!G || !G.radiation) return 1.0;
+        return Math.max(0.55, 1.0 - (clamp(G.radiation, 0, 100) / 100) * 0.45);
+      }
+
+      function isPointInFallout(wx, wy) {
+        if (!G || !G.falloutZones || !G.falloutZones.length) return false;
+        for (let i = 0; i < G.falloutZones.length; i++) {
+          const z = G.falloutZones[i];
+          if (Math.hypot(wx - z.x, wy - z.y) <= z.r) return true;
+        }
+        return false;
+      }
+
+      // Chilling air-raid siren & thunderous sub-bass detonation SFX
+      function playNukeSiren() {
+        if (sfx.muted) return;
+        try {
+          sfx.unlock();
+          if (!sfx.ctx) return;
+          const t0 = sfx.ctx.currentTime;
+          for (let i = 0; i < 2; i++) {
+            const osc = sfx.ctx.createOscillator();
+            const g = sfx.ctx.createGain();
+            osc.type = 'sawtooth';
+            const st = t0 + i * 0.78;
+            osc.frequency.setValueAtTime(340, st);
+            osc.frequency.linearRampToValueAtTime(760, st + 0.38);
+            osc.frequency.linearRampToValueAtTime(340, st + 0.76);
+            g.gain.setValueAtTime(0.001, st);
+            g.gain.linearRampToValueAtTime(0.06, st + 0.08);
+            g.gain.linearRampToValueAtTime(0.001, st + 0.76);
+            osc.connect(g); g.connect(sfx.ctx.destination);
+            osc.start(st); osc.stop(st + 0.77);
+          }
+        } catch (_) {}
+      }
+
+      function playNukeBoom() {
+        if (sfx.muted) return;
+        try {
+          sfx.unlock();
+          if (!sfx.ctx) return;
+          const t0 = sfx.ctx.currentTime;
+          // Deep seismic sub-bass drop
+          const sub = sfx.ctx.createOscillator();
+          const sg = sfx.ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(115, t0);
+          sub.frequency.exponentialRampToValueAtTime(19, t0 + 2.2);
+          sg.gain.setValueAtTime(0.32, t0);
+          sg.gain.exponentialRampToValueAtTime(0.001, t0 + 2.5);
+          sub.connect(sg); sg.connect(sfx.ctx.destination);
+          sub.start(t0); sub.stop(t0 + 2.55);
+          // Filtered white noise roar (blast wave!)
+          const bufLen = Math.floor(sfx.ctx.sampleRate * 2.1);
+          const buf = sfx.ctx.createBuffer(1, bufLen, sfx.ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.35);
+          const noise = sfx.ctx.createBufferSource();
+          noise.buffer = buf;
+          const filt = sfx.ctx.createBiquadFilter();
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(1400, t0);
+          filt.frequency.exponentialRampToValueAtTime(110, t0 + 2.0);
+          const ng = sfx.ctx.createGain();
+          ng.gain.setValueAtTime(0.28, t0);
+          ng.gain.exponentialRampToValueAtTime(0.001, t0 + 2.1);
+          noise.connect(filt); filt.connect(ng); ng.connect(sfx.ctx.destination);
+          noise.start(t0);
+        } catch (_) {}
+      }
+
+      function launchNuclearWarhead(fromId, targetId, isRetaliation = false) {
+        const fc = countryById[fromId];
+        const tc = countryById[targetId];
+        if (!fc || !tc) return;
+        const dist = Math.hypot(tc.cx - fc.cx, tc.cy - fc.cy);
+        const dur = clamp(1.7 + dist / 340, 1.8, 3.2);
+        nukeMissiles.push({
+          fromId, targetId,
+          x1: fc.cx, y1: fc.cy,
+          x2: tc.cx, y2: tc.cy,
+          arcH: clamp(dist * 0.42, 65, 195),
+          t: 0, dur,
+          isRetaliation,
+          atkName: fc.name,
+          trail: []
+        });
+        playNukeSiren();
+        // Gently frame target so player witnesses the horrifying impact!
+        if (!activeBattles.length) {
+          camGoal = { x: tc.cx, y: tc.cy, zoom: clamp(cam.zoom, 1.35, 2.4), t: 0, dur: 0.7 };
+        }
+        if (isRetaliation) {
+          incomingWarnText = `☢️ NUCLEAR RETALIATION! ${fc.name} fired ICBM at ${tc.name}!`;
+          incomingWarnTimer = dur + 2.2;
+          showToast(incomingWarnText, true);
+          addMessage('alert', `☢️ Nuclear Retaliation from ${fc.name}!`, `${fc.name} launched an ICBM directly at ${tc.name}! Expect devastation & global fallout!`, targetId);
+        } else {
+          incomingWarnText = `☢️ ICBM INBOUND → ${tc.name}!`;
+          incomingWarnTimer = dur + 1.0;
+          showToast(`☢️ ICBM launched at ${tc.name}!`, true);
+        }
+      }
+
+      function detonateNuclearStrike(m) {
+        const tc = countryById[m.targetId];
+        if (!tc || !G) return;
+        ensureNukeFields();
+
+        // Blinding thermal double-flash + violent quake + sub-bass roar!
+        nukeFlash = 1.0;
+        nukeFlashTint = '#fff8dc';
+        mapShake = Math.max(mapShake, 24);
+        playNukeBoom();
+
+        // Spawn terrifying lingering mushroom cloud + triple expanding shockwave
+        nukeBlasts.push({
+          x: tc.cx, y: tc.cy,
+          t: 0, dur: 8.5,
+          maxRing: Math.max(95, Math.min(260, WORLD_W * 0.14)),
+          isRetaliation: m.isRetaliation,
+          sparks: Array.from({ length: 28 }, () => ({
+            a: Math.random() * Math.PI * 2,
+            sp: 18 + Math.random() * 68,
+            yOff: Math.random() * 20
+          }))
+        });
+
+        // Spread GLOBAL RADIATION & persistent radioactive fallout plume!
+        const radAdd = 18;
+        G.radiation = Math.min(100, (G.radiation || 0) + radAdd);
+        const existingZone = G.falloutZones.find(z => z.targetId === tc.id);
+        if (existingZone) {
+          existingZone.maxR = Math.min(220, existingZone.maxR + 48);
+          existingZone.intensity = Math.min(1.0, existingZone.intensity + 0.35);
+          existingZone.age = 0;
+        } else {
+          G.falloutZones.push({
+            targetId: tc.id,
+            x: tc.cx, y: tc.cy,
+            r: 22,
+            maxR: 135,
+            intensity: 0.9,
+            age: 0
+          });
+          if (G.falloutZones.length > 10) G.falloutZones.shift();
+        }
+        // Seed drifting glowing radioactive ash particles across entire screen
+        for (let i = 0; i < 24; i++) {
+          if (ashMotes.length > 55) break;
+          ashMotes.push({
+            x: Math.random() * viewW,
+            y: Math.random() * viewH,
+            vx: (Math.random() - 0.3) * 26,
+            vy: 14 + Math.random() * 24,
+            r: 1.5 + Math.random() * 2.5,
+            alpha: 0.45 + Math.random() * 0.45
+          });
+        }
+
+        // Apply catastrophic damage
+        if (m.isRetaliation && G.owners[tc.id] === G.playerId) {
+          const goldLoss = Math.min(Math.floor(G.gold * 0.14), Math.max(300, Math.round(G.gold * 0.12)));
+          G.gold = Math.max(0, G.gold - goldLoss);
+          G.stability[tc.id] = Math.max(12, (G.stability[tc.id] ?? 90) - 42);
+          for (const br of ['army', 'navy', 'air']) {
+            for (const it of BRANCH_UNITS[br]) {
+              const cur = G.units[br][it.key] || 0;
+              G.units[br][it.key] = Math.max(0, Math.floor(cur * 0.78));
+            }
+          }
+          addPopup(tc.cx, tc.cy, `-${fmtInt(goldLoss)}g ☢️`, '#ff4d4d', false);
+          showToast(`☢️ ${tc.name} NUKED by ${m.atkName}! -${fmtInt(goldLoss)}g · -22% troops · Radiation ${Math.round(G.radiation)}%!`, true);
+          addMessage('alert', `☢️ ${tc.name} Devastated!`, `${m.atkName}'s nuclear strike wiped 22% of troops, burned ${fmtInt(goldLoss)}g, and pushed Global Radiation to ${Math.round(G.radiation)}%!`, tc.id);
+        } else {
+          // Player's nuke crippled defender
+          const td = G.defs[tc.id];
+          if (td) {
+            td.army = Math.max(4, Math.round(td.army * 0.32));
+            td.navy = Math.max(4, Math.round(td.navy * 0.35));
+            td.air = Math.max(4, Math.round(td.air * 0.35));
+          }
+          showToast(`☢️ ${tc.name} struck! Global Radiation now ${Math.round(G.radiation)}% (-${Math.round((1 - getRadiationIncomeMult()) * 100)}% world income)!`, true);
+          addMessage('alert', `☢️ Nuclear Fallout Over ${tc.name}`, `Nuclear blast raised Global Radiation to ${Math.round(G.radiation)}%! Global economy weakened by ${Math.round((1 - getRadiationIncomeMult()) * 100)}%.`, tc.id);
+          // 100% MAD retaliation if target is nuclear-armed!
+          maybeTriggerNuclearRetaliation(tc.id, true);
+        }
+        updateHud(true);
+        saveGame(true);
+      }
+
+      function maybeTriggerNuclearRetaliation(targetId, fromNuke = false, overallWin = false) {
+        if (!G || !started) return;
+        ensureNukeFields();
+        const tc = countryById[targetId];
+        if (!tc) return;
+
+        let launcherId = null;
+        if (getAiNukes(targetId) > 0) {
+          if (fromNuke || (overallWin && Math.random() < 0.78) || (!overallWin && Math.random() < 0.38)) {
+            launcherId = targetId;
+          }
+        } else if (fromNuke && typeof getCountryAlliances === 'function') {
+          // NATO Nuclear Umbrella: nuking a NATO ally may provoke USA / UK / France nuclear response!
+          const blocs = getCountryAlliances(tc.name);
+          if (blocs.some(a => a.id === 'nato')) {
+            const umbrella = ['United States of America', 'United Kingdom', 'France']
+              .map(n => countryByName[n])
+              .filter(c => c && getAiNukes(c.id) > 0);
+            if (umbrella.length && Math.random() < 0.6) launcherId = umbrella[0].id;
+          }
+        }
+        if (!launcherId) return;
+
+        G.aiNukes[launcherId] = Math.max(0, (G.aiNukes[launcherId] || 0) - 1);
+        const owned = getOwnedIds();
+        const victimId = owned.includes(G.baseId) ? G.baseId : owned[0];
+        if (!victimId) return;
+        setTimeout(() => {
+          if (!G || !started) return;
+          launchNuclearWarhead(launcherId, victimId, true);
+        }, fromNuke ? 950 : 650);
+      }
+
+      function cleanseGlobalFallout() {
+        const cost = 2000;
+        if (!G || G.radiation <= 0 || G.gold < cost) return;
+        G.gold -= cost;
+        G.radiation = Math.max(0, G.radiation - 24);
+        for (let i = G.falloutZones.length - 1; i >= 0; i--) {
+          G.falloutZones[i].maxR *= 0.6;
+          G.falloutZones[i].r = Math.min(G.falloutZones[i].r, G.falloutZones[i].maxR);
+          G.falloutZones[i].intensity *= 0.62;
+          if (G.falloutZones[i].intensity < 0.2) G.falloutZones.splice(i, 1);
+        }
+        sfx.coin();
+        showToast(`🌿 Fallout cleansed! Global Radiation down to ${Math.round(G.radiation)}%.`);
+        updateHud(true);
+        saveGame(true);
+        openNukeModal();
+      }
+
+      function updateNuclear(dt, simDt) {
+        if (nukeFlash > 0) nukeFlash = Math.max(0, nukeFlash - dt * 0.72);
+        if (incomingWarnTimer > 0) {
+          incomingWarnTimer -= dt;
+          if (incomingWarnTimer <= 0) incomingWarnText = '';
+        }
+
+        // Update high-arcing live ICBMs
+        for (let i = nukeMissiles.length - 1; i >= 0; i--) {
+          const m = nukeMissiles[i];
+          m.t += dt;
+          const p = clamp(m.t / m.dur, 0, 1);
+          const bx = m.x1 + (m.x2 - m.x1) * p;
+          const by = m.y1 + (m.y2 - m.y1) * p - Math.sin(p * Math.PI) * m.arcH;
+          m.trail.push([bx, by]);
+          if (m.trail.length > 26) m.trail.shift();
+          if (Math.random() < dt * 28) spawnSmokePuff(bx, by, 'smoke', 0.75);
+          if (m.t >= m.dur) {
+            nukeMissiles.splice(i, 1);
+            detonateNuclearStrike(m);
+          }
+        }
+
+        // Update lingering mushroom clouds & shockwaves
+        for (let i = nukeBlasts.length - 1; i >= 0; i--) {
+          const bl = nukeBlasts[i];
+          bl.t += dt;
+          if (bl.t >= bl.dur) nukeBlasts.splice(i, 1);
+        }
+
+        // Spread fallout zones & apply gentle global radiation decay + colony harm
+        if (G && !paused && started) {
+          ensureNukeFields();
+          if (G.radiation > 0) {
+            G.radiation = Math.max(0, G.radiation - simDt * 0.08);
+          }
+          for (let i = G.falloutZones.length - 1; i >= 0; i--) {
+            const z = G.falloutZones[i];
+            z.age += simDt;
+            if (z.r < z.maxR) z.r = Math.min(z.maxR, z.r + simDt * 6.5);
+            z.intensity = Math.max(0, z.intensity - simDt * 0.0022);
+            if (z.intensity <= 0.05) G.falloutZones.splice(i, 1);
+          }
+          // Radiation hurts colony stability across the planet!
+          if (G.radiation > 2) {
+            const owned = getOwnedIds();
+            for (const id of owned) {
+              const c = countryById[id];
+              const mult = (c && isPointInFallout(c.cx, c.cy)) ? 2.6 : 1.0;
+              G.stability[id] = Math.max(18, (G.stability[id] ?? 90) - simDt * (G.radiation * 0.0032) * mult);
+            }
+          }
+          // Drifting glowing ash motes across screen scaled by Global Radiation
+          const targetAsh = Math.min(48, Math.round(G.radiation * 0.48));
+          while (ashMotes.length < targetAsh) {
+            ashMotes.push({
+              x: Math.random() * viewW, y: -6,
+              vx: (Math.random() - 0.3) * 20, vy: 12 + Math.random() * 20,
+              r: 1.4 + Math.random() * 2.2, alpha: 0.35 + Math.random() * 0.4
+            });
+          }
+          for (let i = ashMotes.length - 1; i >= 0; i--) {
+            const a = ashMotes[i];
+            a.x += a.vx * dt;
+            a.y += a.vy * dt;
+            if (a.y > viewH + 10 || a.x > viewW + 10 || a.x < -10) {
+              if (ashMotes.length > targetAsh) ashMotes.splice(i, 1);
+              else { a.y = -6; a.x = Math.random() * viewW; }
+            }
+          }
+        }
+      }
+
+      // Render spreading toxic radioactive fallout zones in world space (under planes/balls)
+      function drawFalloutZones(c) {
+        if (!G || !G.falloutZones || !G.falloutZones.length) return;
+        for (let i = 0; i < G.falloutZones.length; i++) {
+          const z = G.falloutZones[i];
+          const pulse = 0.85 + 0.15 * Math.sin(animTime * 2.8 + i * 1.9);
+          const grad = c.createRadialGradient(z.x, z.y, z.r * 0.08, z.x, z.y, z.r);
+          grad.addColorStop(0, `rgba(17, 24, 39, ${(0.55 * z.intensity).toFixed(2)})`);
+          grad.addColorStop(0.28, `rgba(163, 230, 53, ${(0.36 * z.intensity * pulse).toFixed(2)})`);
+          grad.addColorStop(0.65, `rgba(132, 204, 22, ${(0.18 * z.intensity).toFixed(2)})`);
+          grad.addColorStop(1, 'rgba(132, 204, 22, 0)');
+          c.fillStyle = grad;
+          c.beginPath(); c.arc(z.x, z.y, z.r, 0, Math.PI * 2); c.fill();
+
+          // Subtle rotating dashed radiation zone perimeter
+          c.save();
+          c.strokeStyle = `rgba(217, 249, 157, ${(0.42 * z.intensity).toFixed(2)})`;
+          c.lineWidth = Math.max(0.4 / cam.zoom, 1.4 / cam.zoom);
+          c.setLineDash([5 / cam.zoom, 6 / cam.zoom]);
+          c.lineDashOffset = animTime * (6 / cam.zoom);
+          c.beginPath(); c.arc(z.x, z.y, z.r * 0.82, 0, Math.PI * 2); c.stroke();
+          c.restore();
+
+          // Scorched ground-zero black crater
+          c.fillStyle = `rgba(10, 10, 12, ${(0.72 * z.intensity).toFixed(2)})`;
+          c.beginPath(); c.arc(z.x, z.y, 11 / cam.zoom, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      // Render high-arcing ICBMs, target crosshairs & terrifying towering mushroom clouds!
+      function drawNuclearWorldEffects(c) {
+        // 1. Live ballistic missiles & red target crosshairs
+        for (let i = 0; i < nukeMissiles.length; i++) {
+          const m = nukeMissiles[i];
+          const p = clamp(m.t / m.dur, 0, 1);
+          // Pulsing red target crosshair on victim
+          const tr = (14 + 6 * Math.sin(animTime * 18)) / cam.zoom;
+          c.save();
+          c.strokeStyle = '#ff2a2a';
+          c.lineWidth = 2.2 / cam.zoom;
+          c.beginPath(); c.arc(m.x2, m.y2, tr, 0, Math.PI * 2); c.stroke();
+          c.beginPath();
+          c.moveTo(m.x2 - tr * 1.4, m.y2); c.lineTo(m.x2 + tr * 1.4, m.y2);
+          c.moveTo(m.x2, m.y2 - tr * 1.4); c.lineTo(m.x2, m.y2 + tr * 1.4);
+          c.stroke();
+
+          // Predicted dashed ballistic trajectory arc
+          c.strokeStyle = 'rgba(255, 65, 54, 0.55)';
+          c.lineWidth = 1.6 / cam.zoom;
+          c.setLineDash([4 / cam.zoom, 4 / cam.zoom]);
+          c.beginPath();
+          for (let k = 0; k <= 20; k++) {
+            const q = k / 20;
+            const ax = m.x1 + (m.x2 - m.x1) * q;
+            const ay = m.y1 + (m.y2 - m.y1) * q - Math.sin(q * Math.PI) * m.arcH;
+            if (k === 0) c.moveTo(ax, ay); else c.lineTo(ax, ay);
+          }
+          c.stroke();
+          c.setLineDash([]);
+
+          // Thick blazing rocket exhaust trail
+          if (m.trail.length > 1) {
+            c.strokeStyle = 'rgba(255, 160, 0, 0.85)';
+            c.lineWidth = 4.2 / cam.zoom;
+            c.lineCap = 'round';
+            c.beginPath();
+            for (let k = 0; k < m.trail.length; k++) {
+              if (k === 0) c.moveTo(m.trail[k][0], m.trail[k][1]);
+              else c.lineTo(m.trail[k][0], m.trail[k][1]);
+            }
+            c.stroke();
+            // Warhead cone
+            const hx = m.trail[m.trail.length - 1][0];
+            const hy = m.trail[m.trail.length - 1][1];
+            const px = m.trail[m.trail.length - 2][0];
+            const py = m.trail[m.trail.length - 2][1];
+            const ang = Math.atan2(hy - py, hx - px);
+            const ws = 10 / cam.zoom;
+            c.translate(hx, hy);
+            c.rotate(ang);
+            c.fillStyle = '#fef08a';
+            c.beginPath(); c.arc(-ws * 0.4, 0, ws * 0.45, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#f8fafc';
+            c.strokeStyle = '#991b1b';
+            c.lineWidth = 1.4 / cam.zoom;
+            c.beginPath(); c.moveTo(ws * 1.1, 0); c.lineTo(-ws * 0.5, -ws * 0.34); c.lineTo(-ws * 0.5, ws * 0.34); c.closePath();
+            c.fill(); c.stroke();
+          }
+          c.restore();
+        }
+
+        // 2. Terrifying multi-layer rising Mushroom Clouds + triple supersonic shockwaves!
+        for (let i = 0; i < nukeBlasts.length; i++) {
+          const bl = nukeBlasts[i];
+          const p = clamp(bl.t / bl.dur, 0, 1);
+          const grow = Math.min(1, p / 0.24);
+          const fade = p < 0.65 ? 1.0 : 1.0 - (p - 0.65) / 0.35;
+          const sc = 1.0 / cam.zoom;
+
+          c.save();
+          c.translate(bl.x, bl.y);
+          c.globalAlpha = fade;
+
+          // Triple expanding supersonic shockwaves tearing across countries!
+          if (p < 0.45) {
+            const sp = p / 0.45;
+            c.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+            c.lineWidth = (7 * (1 - sp)) * sc;
+            c.beginPath(); c.arc(0, 0, bl.maxRing * sp, 0, Math.PI * 2); c.stroke();
+
+            c.strokeStyle = 'rgba(255, 115, 0, 0.78)';
+            c.lineWidth = (14 * (1 - sp)) * sc;
+            c.beginPath(); c.arc(0, 0, bl.maxRing * 0.72 * sp, 0, Math.PI * 2); c.stroke();
+
+            // Thermal ground fireball dome
+            const fbR = (16 + sp * 46) * sc;
+            const fg = c.createRadialGradient(0, 0, 0, 0, 0, fbR);
+            fg.addColorStop(0, 'rgba(255,255,240,0.96)');
+            fg.addColorStop(0.42, 'rgba(255,140,0,0.85)');
+            fg.addColorStop(0.8, 'rgba(185,28,28,0.52)');
+            fg.addColorStop(1, 'rgba(0,0,0,0)');
+            c.fillStyle = fg;
+            c.beginPath(); c.arc(0, 0, fbR, 0, Math.PI * 2); c.fill();
+          }
+
+          // Base ground dust skirt ring
+          c.fillStyle = 'rgba(38, 34, 32, 0.78)';
+          c.beginPath(); c.ellipse(0, 0, (24 + grow * 28) * sc, (8 + grow * 10) * sc, 0, 0, Math.PI * 2); c.fill();
+
+          // Thick molten-lit column stem rising upward
+          const stemH = (12 + grow * 56 + p * 12) * sc;
+          const stemW = (11 + grow * 8) * sc;
+          c.fillStyle = '#292524';
+          c.beginPath();
+          c.moveTo(-stemW * 0.9, 0);
+          c.quadraticCurveTo(-stemW * 0.55, -stemH * 0.55, -stemW * 0.78, -stemH);
+          c.lineTo(stemW * 0.78, -stemH);
+          c.quadraticCurveTo(stemW * 0.55, -stemH * 0.55, stemW * 0.9, 0);
+          c.closePath(); c.fill();
+          // Glowing fiery plasma core inside stem
+          c.fillStyle = `rgba(255, 110, 0, ${(0.85 * (1 - p * 0.7)).toFixed(2)})`;
+          c.beginPath(); c.ellipse(0, -stemH * 0.48, stemW * 0.38, stemH * 0.48, 0, 0, Math.PI * 2); c.fill();
+
+          // Mid-stem condensation collar ring
+          c.strokeStyle = 'rgba(226, 232, 240, 0.65)';
+          c.lineWidth = 3.2 * sc;
+          c.beginPath(); c.ellipse(0, -stemH * 0.56, (17 + grow * 12) * sc, 4.5 * sc, 0, 0, Math.PI * 2); c.stroke();
+
+          // Towering billowing radioactive mushroom cap!
+          const capY = -stemH - 6 * sc;
+          const capW = (20 + grow * 36 + p * 14) * sc;
+          const capH = (14 + grow * 22) * sc;
+          // Fiery molten underbelly glow
+          c.fillStyle = `rgba(234, 88, 12, ${(0.9 * (1 - p * 0.5)).toFixed(2)})`;
+          c.beginPath(); c.ellipse(0, capY + capH * 0.3, capW * 0.92, capH * 0.55, 0, 0, Math.PI * 2); c.fill();
+          // Swirling dark soot lobes forming horrific billowing cap
+          const lobes = [[-0.58, 0.1, 0.48], [0.58, 0.1, 0.48], [-0.28, -0.25, 0.54], [0.28, -0.25, 0.54], [0, -0.42, 0.58]];
+          for (let l = 0; l < lobes.length; l++) {
+            const [lx, ly, lr] = lobes[l];
+            c.fillStyle = l < 2 ? '#3f3f46' : l < 4 ? '#52525b' : '#71717a';
+            c.beginPath();
+            c.arc(lx * capW, capY + ly * capH, lr * capH * 1.15, 0, Math.PI * 2);
+            c.fill();
+          }
+          // Incandescent internal magma cracks peeking through the cap!
+          if (p < 0.72) {
+            c.fillStyle = `rgba(253, 224, 71, ${(0.72 * (1 - p)).toFixed(2)})`;
+            c.beginPath(); c.ellipse(0, capY + capH * 0.1, capW * 0.45, capH * 0.22, 0, 0, Math.PI * 2); c.fill();
+          }
+          // Ejected radioactive embers spraying outward
+          if (p < 0.55) {
+            c.fillStyle = '#fb923c';
+            for (let s = 0; s < bl.sparks.length; s++) {
+              const sp = bl.sparks[s];
+              const d = sp.sp * p * 1.6 * sc;
+              c.beginPath(); c.arc(Math.cos(sp.a) * d, capY + Math.sin(sp.a) * d * 0.65, 2.2 * sc, 0, Math.PI * 2); c.fill();
+            }
+          }
+          c.restore();
+        }
+      }
+
+      // Render screen-space Global Nuclear Winter Tint, Falling Radioactive Ash, Blinding Flash & Incoming Siren Banner!
+      function drawNuclearScreenOverlay(c) {
+        // 1. Sickly toxic global atmospheric haze scaling with G.radiation (affects whole Earth!)
+        if (G && G.radiation > 1) {
+          const haze = clamp((G.radiation / 100) * 0.26, 0, 0.26);
+          c.fillStyle = `rgba(116, 128, 32, ${haze.toFixed(3)})`;
+          c.fillRect(0, 0, viewW, viewH);
+        }
+        // 2. Drifting glowing radioactive ash particles across the viewport
+        if (ashMotes.length) {
+          c.save();
+          for (let i = 0; i < ashMotes.length; i++) {
+            const a = ashMotes[i];
+            c.fillStyle = i % 3 === 0 ? `rgba(190, 242, 100, ${a.alpha})` : `rgba(226, 232, 240, ${a.alpha * 0.8})`;
+            c.beginPath(); c.arc(a.x, a.y, a.r, 0, Math.PI * 2); c.fill();
+          }
+          c.restore();
+        }
+        // 3. Blinding thermal detonation white/amber flash!
+        if (nukeFlash > 0.01) {
+          c.fillStyle = nukeFlashTint;
+          c.globalAlpha = Math.min(0.95, nukeFlash * nukeFlash + nukeFlash * 0.35);
+          c.fillRect(0, 0, viewW, viewH);
+          c.globalAlpha = 1.0;
+        }
+        // 4. Urgent pulsing crimson border vignette during incoming nuclear strike!
+        if (incomingWarnTimer > 0 && nukeMissiles.length) {
+          const pulse = 0.22 + 0.16 * Math.sin(animTime * 14);
+          c.save();
+          c.strokeStyle = `rgba(239, 68, 68, ${pulse.toFixed(2)})`;
+          c.lineWidth = 18;
+          c.strokeRect(0, 0, viewW, viewH);
+          c.restore();
+        }
+      }
+
       // ---------- PAPER NATION Economy, Units & Territory Colors ----------
       const TERRITORY_COLORS = [
         { name: 'Flag Color',  isFlag: true, fill: '#2a9c6e', base: '#1e7a55', edge: '#0a3324' },
@@ -2840,7 +3445,8 @@
         if (!G) return 0;
         let sum = 0;
         for (const id of getOwnedIds()) sum += getCountryIncome(id);
-        return Number(sum.toFixed(1));
+        const radMult = (typeof getRadiationIncomeMult === 'function') ? getRadiationIncomeMult() : 1.0;
+        return Number((sum * radMult).toFixed(1));
       }
 
       function getProdCost(sector, lv) {
@@ -2865,6 +3471,7 @@
         }
         if (!Array.isArray(G.worldRebels)) G.worldRebels = [];
         if (!Array.isArray(G.expelledBlocs)) G.expelledBlocs = [];
+        if (typeof ensureNukeFields === 'function') ensureNukeFields();
         if (!Array.isArray(G.alerts)) G.alerts = [];
         if (!Array.isArray(G.messages)) G.messages = [];
         if (!G.units) G.units = makeEmptyUnits();
@@ -2969,6 +3576,8 @@
           stability,
           worldRebels,
           expelledBlocs: [],
+          radiation: 0,
+          falloutZones: [],
           worldRebelTimer: 40,
           nextEventTimer: 60,
           nextAlertId: 1,
@@ -2991,6 +3600,13 @@
         selectedCountryId = pc.id;
         missions.length = 0;
         activeBattles.length = 0;
+        nukeMissiles.length = 0;
+        nukeBlasts.length = 0;
+        ashMotes.length = 0;
+        nukeFlash = 0;
+        incomingWarnTimer = 0;
+        incomingWarnText = '';
+        ensureNukeFields();
         camGoal = null;
         if (battleHudEl) battleHudEl.classList.add('hidden');
         crashing.length = 0;
@@ -3632,6 +4248,17 @@
         if (G.nukes > 0) { nukeBadge.style.display = 'flex'; nukeBadge.textContent = G.nukes; }
         else nukeBadge.style.display = 'none';
 
+        const radPill = document.getElementById('radPill');
+        if (radPill) {
+          const rad = Math.round(G.radiation || 0);
+          if (rad > 0) {
+            radPill.style.display = 'inline-flex';
+            radPill.textContent = `☢️ ${rad}%`;
+            radPill.className = 'rad-pill' + (rad >= 50 ? ' crit' : rad >= 15 ? ' high' : '');
+          } else {
+            radPill.style.display = 'none';
+          }
+        }
         if (owned >= 10 && !G.nukeUnlockedNotified) {
           G.nukeUnlockedNotified = true;
           showToast('☢️ Nuclear Arsenal unlocked (10 colonies)!');
@@ -3765,6 +4392,11 @@
           </div>
 
           ${hasRebel ? `<div class="rebel-banner">✊ Rebels active here! (+10 attack bonus &amp; cheaper colonize!)</div>` : ''}
+          ${(() => {
+            const aiNk = getAiNukes(cid);
+            if (aiNk <= 0) return '';
+            return `<div class="nuke-warn">☢️ NUCLEAR-ARMED STATE (${aiNk} ICBM${aiNk > 1 ? 's' : ''})! Attacking or nuking ${c.name} risks terrifying nuclear retaliation &amp; global radiation fallout!</div>`;
+          })()}
           ${(() => {
             const co = computeDefenseCoalition(cid);
             if (!co.blocs.length) return '';
@@ -4290,39 +4922,68 @@
         });
       }
 
-      // 8. Nuclear Arsenal
+      // 8. Nuclear Arsenal, Global Radiation Fallout & MAD Retaliation
       function launchNuke(targetId) {
         if (G.nukes < 1) return;
-        const tc = countryById[targetId];
         G.nukes -= 1;
         G.nukesFired += 1;
         G.explored[targetId] = true;
-        G.defs[targetId].army = Math.max(4, G.defs[targetId].army - 45);
-        G.defs[targetId].navy = Math.max(4, G.defs[targetId].navy - 40);
-        G.defs[targetId].air = Math.max(4, G.defs[targetId].air - 40);
-        launchMission('nuke', G.baseId, targetId);
-        sfx.nuke();
-        mapShake = 10;
-        showToast(`ICBM launched at ${tc.name}!`);
+        launchNuclearWarhead(G.baseId, targetId, false);
         closeModal();
         updateHud(true);
       }
 
       function openNukeModal() {
+        ensureNukeFields();
         const owned = getOwnedIds().length;
-        const targets = countries.filter(c => G.owners[c.id] !== G.playerId && G.explored[c.id]).slice(0, 10);
+        const canNuke = owned >= 10 || G.difficulty === 'sandbox' || G.nukes > 0;
+        const rad = Math.round(G.radiation || 0);
+        const ecoPen = Math.round((1 - getRadiationIncomeMult()) * 100);
+        const nukePowers = Object.keys(NUCLEAR_INIT).map(n => countryByName[n]).filter(Boolean);
+        // Prioritize nuclear powers & superpowers first so MAD targets are always easy to reach
+        const targets = countries
+          .filter(c => G.owners[c.id] !== G.playerId)
+          .sort((a, b) => (getAiNukes(b.id) > 0 ? 2 : b.isSuper ? 1 : 0) - (getAiNukes(a.id) > 0 ? 2 : a.isSuper ? 1 : 0))
+          .slice(0, 14);
+
         let html = `
           <div class="modal-title">☢️ Nuclear Arsenal</div>
-          <div class="modal-sub">${owned >= 10 ? `Stockpile: ${G.nukes} ICBM(s)` : `Unlocks at 10 colonies (${owned}/10)`}</div>
-          <button id="nkBuildBtn" class="act-btn red full" type="button" ${owned >= 10 && G.gold >= 1500 ? '' : 'disabled'} style="margin-bottom:10px;">Build ICBM (1,500g)</button>
+          <div class="modal-sub">${canNuke ? `Stockpile: ${G.nukes} ICBM(s) · Warning: Nukes harm the ENTIRE planet!` : `Build unlocks at 10 colonies (${owned}/10)`}</div>
+
+          <div style="background:rgba(0,0,0,0.28);border:1.5px solid #a3e635;border-radius:10px;padding:8px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;color:#ecfccb;">
+              <span>☢️ Global Radiation</span><span>${rad}% (Income -${ecoPen}%)</span>
+            </div>
+            <div class="rad-bar"><span style="width:${rad}%;"></span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;color:#fef9c3;">
+              <span>Fallout Zones: ${G.falloutZones.length}</span>
+              <button id="nkCleanseBtn" class="btn-sm green" type="button" ${rad > 0 && G.gold >= 2000 ? '' : 'disabled'}>🌿 Cleanse (2,000g)</button>
+            </div>
+          </div>
+
+          <div class="act-grid" style="margin-bottom:9px;">
+            <button id="nkBuildBtn" class="act-btn red full" type="button" ${canNuke && G.gold >= 1500 ? '' : 'disabled'}>☢️ Build ICBM (1,500g)</button>
+          </div>
+
+          <div style="font-size:11px;font-weight:900;color:#fde047;margin-bottom:4px;">World Nuclear Powers (MAD Retaliation)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px;">
+            ${nukePowers.map(np => {
+              const cnt = getAiNukes(np.id);
+              const mine = G.owners[np.id] === G.playerId;
+              return `<span class="ind-chip" style="background:${mine ? '#dcfce7' : cnt > 0 ? '#fee2e2' : '#e2e8f0'};color:${mine ? '#14532d' : cnt > 0 ? '#991b1b' : '#475569'};">${mine ? '✅' : cnt > 0 ? '☢️' : '⚪'} ${np.name.replace('United States of America','USA').replace('United Kingdom','UK')} ${mine ? '(Yours)' : `(${cnt})`}</span>`;
+            }).join('')}
+          </div>
         `;
-        if (owned >= 10) {
+        if (canNuke) {
           for (const t of targets) {
-            html += `<div class="list-row"><div><div class="lr-title">${t.name}</div><div class="lr-sub">Def: ${G.defs[t.id].army}/${G.defs[t.id].navy}/${G.defs[t.id].air}</div></div>
+            const nk = getAiNukes(t.id);
+            html += `<div class="list-row ${nk > 0 ? 'urgent' : ''}"><div><div class="lr-title">${nk > 0 ? '☢️ ' : ''}${t.name}</div><div class="lr-sub">Def: ${G.defs[t.id].army}/${G.defs[t.id].navy}/${G.defs[t.id].air}${nk > 0 ? ` · <strong style="color:#991b1b;">RETALIATES (${nk})</strong>` : ''}</div></div>
               <button class="btn-sm red" data-fire="${t.id}" type="button" ${G.nukes > 0 ? '' : 'disabled'}>Fire</button></div>`;
           }
         }
         showModal('indigo', html, { type: 'nuke' });
+        const cb = document.getElementById('nkCleanseBtn');
+        if (cb) cb.addEventListener('click', cleanseGlobalFallout);
         document.getElementById('nkBuildBtn').addEventListener('click', () => {
           if (G.gold < 1500) return;
           G.gold -= 1500; G.nukes += 1; sfx.buy(); updateHud(true); openNukeModal();
@@ -4392,7 +5053,7 @@
           G = p;
           ensureFields();
           started = true; paused = false;
-          missions.length = 0; activeBattles.length = 0; camGoal = null; if (battleHudEl) battleHudEl.classList.add('hidden'); crashing.length = 0; smoke.length = 0; debris.length = 0; craters.length = 0;
+          missions.length = 0; activeBattles.length = 0; nukeMissiles.length = 0; nukeBlasts.length = 0; ashMotes.length = 0; nukeFlash = 0; incomingWarnTimer = 0; camGoal = null; if (battleHudEl) battleHudEl.classList.add('hidden'); crashing.length = 0; smoke.length = 0; debris.length = 0; craters.length = 0;
           planeSpawnTimer = 2.0;
           const pc = countryById[G.playerId] || countries[0];
           document.getElementById('hudAvatar').src = getBallDataUrl(pc.name, 'army', 72);
@@ -4453,7 +5114,8 @@
           <div class="list-row"><div><div class="lr-title">3. Animated Wars &amp; Land-Only Tanks</div><div class="lr-sub">Watch borders shrink across land-only Tank clashes (with amphibious coastal barges!), Warship broadsides, and Fighter Jet dogfights! Cargo container ships sail strictly along ocean routes.</div></div></div>
           <div class="list-row"><div><div class="lr-title">3. One-Click Upgrade All</div><div class="lr-sub">Use ⚡ Upgrade All inside Industries (one nation or entire empire) and Military (one branch or all 3 branches: Army + Navy + Air) to upgrade everything in one tap!</div></div></div>
           <div class="list-row"><div><div class="lr-title">4. Realistic Aircraft &amp; Crashes</div><div class="lr-sub">Airliners, Cargo turboprops, Fighter jets &amp; Bombers fly across the sky! Tap one to knock it out in a smoky spiral crash (fireball &amp; crater on land, splash on ocean) for gold!</div></div></div>
-          <div class="list-row"><div><div class="lr-title">5. Menu, Profile Photo &amp; Offline Save</div><div class="lr-sub">Tap your avatar (top-left) or status pill (bottom-left) to open the Menu, sign in with Google/Email, pick or upload a profile photo, and sync saves across devices. Works offline &amp; auto-saves when you quit!</div></div></div>
+          <div class="list-row"><div><div class="lr-title">5. Nuclear Warfare &amp; Global Fallout</div><div class="lr-sub">Attacking or nuking any of the 9 real nuclear powers (USA, Russia, China, France, UK, India, Pakistan, Israel, North Korea) risks terrifying nuclear retaliation! Blasts spread toxic radiation worldwide, cutting income up to -45%.</div></div></div>
+          <div class="list-row"><div><div class="lr-title">6. Menu, Profile Photo &amp; Offline Save</div><div class="lr-sub">Tap your avatar (top-left) or status pill (bottom-left) to open the Menu, sign in with Google/Email, pick or upload a profile photo, and sync saves across devices. Works offline &amp; auto-saves when you quit!</div></div></div>
         `;
         showModal('steel', html, { type: 'help' });
       }
@@ -4687,6 +5349,7 @@
           if (popups[i].t >= popups[i].dur) popups.splice(i, 1);
         }
         if (activeBattles.length || camGoal) updateBattles(dt);
+        if (typeof updateNuclear === 'function') updateNuclear(dt, (!paused && started && G) ? dt * speedMult : 0);
 
         // Always animate crash debris/smoke cleanly even briefly while finishing
         for (let i = smoke.length - 1; i >= 0; i--) {
@@ -5079,6 +5742,9 @@
         const stateKey = getMapStateKey();
         drawCachedWorldMap(ctx, mapMidY, stateKey, battleByTarget, shX, shY);
 
+        // Spreading radioactive fallout zones over countries & oceans
+        if (typeof drawFalloutZones === 'function') drawFalloutZones(ctx);
+
         // Live shrinking border overlays clipped cleanly inside each contested defender country!
         for (let i = 0; i < activeBattles.length; i++) {
           drawBattleTerritory(ctx, activeBattles[i]);
@@ -5323,6 +5989,9 @@
         // Active live battle skirmish units (Army tanks, Navy warships, Air Force dogfights!)
         for (let i = 0; i < activeBattles.length; i++) drawBattleUnits(ctx, activeBattles[i]);
 
+        // High-arcing ICBMs, target crosshairs & towering mushroom clouds!
+        if (typeof drawNuclearWorldEffects === 'function') drawNuclearWorldEffects(ctx);
+
         // Spiraling crashing aircraft & live cruising aircraft
         for (let i = 0; i < crashing.length; i++) drawRealisticPlane(ctx, crashing[i], crashing[i].alt, true);
         for (let i = 0; i < planes.length; i++) drawRealisticPlane(ctx, planes[i], 1.0, false);
@@ -5360,6 +6029,9 @@
         }
 
         ctx.restore();
+
+        // Screen-space Global Nuclear Winter haze, falling ash, blinding flash & incoming strike border!
+        if (typeof drawNuclearScreenOverlay === 'function') drawNuclearScreenOverlay(ctx);
 
         // Crisp screen-space floating gold coin reward popups (matching hi_41_plane_pop.jpg!)
         if (popups.length) {
@@ -5620,6 +6292,9 @@
           }
           if (r.coalition && r.coalition.blocs.length && typeof triggerCoalitionResponse === 'function') {
             triggerCoalitionResponse(r.coalition, tc.id);
+          }
+          if (typeof maybeTriggerNuclearRetaliation === 'function') {
+            maybeTriggerNuclearRetaliation(tc.id, false, r.overallWin);
           }
           updateHud(true);
           saveGame(true);
