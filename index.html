@@ -798,50 +798,82 @@
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       color: #fff; border-color: #082f49;
     }
+    /* ---------- Full-Screen Interactive 3D Country Explorer ---------- */
+    .v3d-fs {
+      position: fixed; inset: 0; z-index: 68;
+      background: #0f172a; overflow: hidden; touch-action: none;
+      font-family: var(--font);
+    }
+    #country3dCanvas {
+      position: fixed; inset: 0; display: block; width: 100%; height: 100%; cursor: grab;
+    }
+    #country3dCanvas:active { cursor: grabbing; }
+    .v3d-topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 70;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+      background: linear-gradient(180deg, rgba(9,18,26,0.92) 0%, rgba(9,18,26,0.45) 80%, rgba(9,18,26,0) 100%);
+      pointer-events: none;
+    }
+    .v3d-id { display: flex; align-items: center; gap: 9px; min-width: 0; pointer-events: auto; }
+    .v3d-id img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; background: #09121a; }
+    .v3d-name { font-size: 16px; font-weight: 900; color: #fff; text-shadow: 0 1px 4px #000; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .v3d-tag { font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 99px; color: #fff; background: #0284c7; letter-spacing: 0.4px; }
+    .v3d-sub { font-size: 11px; font-weight: 800; color: #e2e8f0; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62vw; }
+    .v3d-top-acts { display: flex; gap: 6px; align-items: center; flex-shrink: 0; pointer-events: auto; }
+    .v3d-icon-btn {
+      border: 2px solid #fff; border-radius: 99px;
+      background: rgba(9, 18, 26, 0.85); color: #fff;
+      font-family: var(--font); font-size: 12px; font-weight: 900;
+      padding: 6px 12px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+    .v3d-icon-btn.close { width: 36px; height: 36px; padding: 0; font-size: 20px; background: #b91c1c; display: flex; align-items: center; justify-content: center; }
+    .v3d-drawer {
+      position: fixed; top: 68px; left: 10px; z-index: 69;
+      width: min(92vw, 310px); max-height: calc(100vh - 185px); overflow-y: auto;
+      background: rgba(9, 18, 26, 0.88); border: 2px solid rgba(255,255,255,0.28);
+      border-radius: 14px; padding: 10px 11px; color: #f8fafc;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .v3d-drawer.collapsed { display: none; }
+    .v3d-sgrid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;
+    }
+    .v3d-sgrid > div {
+      background: rgba(255,255,255,0.09); border-radius: 8px; padding: 5px 6px; text-align: center;
+    }
+    .v3d-sgrid span { display: block; font-size: 9.5px; color: #cbd5e1; font-weight: 800; }
+    .v3d-sgrid strong { display: block; font-size: 12.5px; font-weight: 900; color: #fff; }
+    .v3d-meta {
+      margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.18);
+      display: flex; flex-direction: column; gap: 5px; font-size: 11px; line-height: 1.32; color: #e2e8f0;
+    }
+    .v3d-meta strong { color: #fde047; }
+    .v3d-bottom {
+      position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      z-index: 70; width: min(96vw, 560px);
+      display: flex; flex-direction: column; gap: 6px; align-items: center;
+    }
     .v3d-tabs {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px; margin-bottom: 7px;
+      width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
     }
     .v3d-tab {
-      border: 1.5px solid #09121a; border-radius: 8px;
-      background: rgba(255,255,255,0.16); color: #e2e8f0;
-      font-family: var(--font); font-size: 10px; font-weight: 900;
-      padding: 5px 2px; cursor: pointer; text-align: center; line-height: 1.15;
+      border: 2px solid #09121a; border-radius: 10px;
+      background: rgba(9,18,26,0.88); color: #f1f5f9;
+      font-family: var(--font); font-size: 11px; font-weight: 900;
+      padding: 8px 4px; cursor: pointer; text-align: center; line-height: 1.15;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
     }
     .v3d-tab.active {
       background: #fde047; color: #0f172a; border-color: #fef08a;
     }
-    .v3d-wrap {
-      position: relative; width: 100%; border-radius: 12px;
-      overflow: hidden; border: 2.5px solid #09121a;
-      background: #0f172a; margin-bottom: 7px; touch-action: none;
+    .v3d-bctrl { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .v3d-mini {
+      border: 1.5px solid rgba(255,255,255,0.65); border-radius: 99px;
+      background: rgba(9,18,26,0.84); color: #fff; font-family: var(--font);
+      font-size: 11.5px; font-weight: 900; padding: 5px 12px; cursor: pointer;
     }
-    #country3dCanvas {
-      display: block; width: 100%; height: auto; aspect-ratio: 440 / 255; cursor: grab;
-    }
-    #country3dCanvas:active { cursor: grabbing; }
-    .v3d-ctrls {
-      position: absolute; right: 7px; bottom: 7px; display: flex; gap: 4px;
-    }
-    .v3d-ctrls button {
-      width: 28px; height: 28px; border-radius: 8px;
-      border: 1.5px solid #fff; background: rgba(9, 18, 26, 0.78);
-      color: #fff; font-weight: 900; font-size: 14px; cursor: pointer; padding: 0;
-    }
-    .v3d-stats {
-      background: rgba(9, 18, 26, 0.56); border: 1.5px solid rgba(255,255,255,0.26);
-      border-radius: 11px; padding: 7px 8px; color: #f8fafc;
-    }
-    .v3d-sgrid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 5px;
-    }
-    .v3d-sgrid > div {
-      background: rgba(255,255,255,0.08); border-radius: 8px;
-      padding: 4px 6px; text-align: center;
-    }
-    .v3d-sgrid span { display: block; font-size: 9.5px; color: #cbd5e1; font-weight: 800; }
-    .v3d-sgrid strong { display: block; font-size: 12px; font-weight: 900; color: #fff; }
+    .v3d-mini.rebuild { background: #16a34a; border-color: #86efac; }
 
     /* ---------- Main Country Intel Threat, Escape to Exile & Rebel HQ ---------- */
     .threat-pill {
@@ -2686,18 +2718,29 @@
         return m[gy * LM_W + gx] === 1;
       }
 
-      // Hybrid Offscreen Static World Map Cache:
-      //  - At wide/laptop zoom (<= 1.85): caches the ENTIRE world ONCE at 1.35x (2160x1107) -> ZERO tessellation while panning/zooming!
-      //  - At close zoom (> 1.85): caches crisp viewport snapshot -> ZERO tessellation while idle, planes fly, or battles run!
+      // Full-resolution DPR-matched offscreen viewport cache:
+      // - Razor-sharp vector borders & coastlines at EVERY zoom level (no blurry downscaled world bitmap!)
+      // - Still 60 FPS: while idle, panning stops, planes fly, or battles animate, it blits a single 1:1 bitmap with ZERO tessellation!
+      // - mapWorldCache is kept purely as a lazy background snapshot for the Full Nuclear War space animation.
       const mapWorldCache = document.createElement('canvas');
-      mapWorldCache.width = 2160;
-      mapWorldCache.height = Math.round(WORLD_H * (2160 / WORLD_W));
+      mapWorldCache.width = 1600;
+      mapWorldCache.height = WORLD_H;
       const mapWorldCtx = mapWorldCache.getContext('2d');
       let mapWorldKey = '';
 
       const mapVpCache = document.createElement('canvas');
       const mapVpCtx = mapVpCache.getContext('2d');
       let mapVpKey = '';
+
+      function ensureWorldSnapshot(battleByTarget) {
+        const key = getMapStateKey();
+        if (mapWorldKey === key) return;
+        const sc = mapWorldCache.width / WORLD_W;
+        mapWorldCtx.setTransform(sc, 0, 0, sc, 0, 0);
+        mapWorldCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+        paintCountriesToCtx(mapWorldCtx, -20, -20, WORLD_W + 20, WORLD_H + 20, 1.0, battleByTarget || null);
+        mapWorldKey = key;
+      }
 
       function getMapStateKey() {
         const pal = getMyColor();
@@ -2706,16 +2749,23 @@
         return `${ownedCnt}|${G ? G.baseId : ''}|${G ? G.playerId : ''}|${pal.fill}|${selectedCountryId || ''}|${started ? 1 : 0}|${alertKey}|${activeBattles.map(b => b.targetId).join(',')}`;
       }
 
+      function getEffectiveDpr() {
+        return Math.min(window.devicePixelRatio || 1, 2.0);
+      }
+
       function paintCountriesToCtx(tc, visL, visT, visR, visB, lineScaleZoom, battleByTarget) {
-        const lineW = clamp(1.25 / lineScaleZoom, 0.32, 1.35);
+        // Scale stroke strictly in screen pixels so zoomed-out maps stay crisp and NEVER turn into thick blurry ink!
+        const pxBorder = clamp(0.85 + (lineScaleZoom - 0.5) * 0.25, 0.72, 1.25);
+        const lineW = pxBorder / Math.max(0.25, lineScaleZoom);
         const pal = getMyColor();
         const alertSet = new Set(G ? G.alerts.map(a => a.countryId) : []);
         const pulseOn = (Math.floor(animTime * 2) % 2) === 0;
 
         tc.lineJoin = 'round';
-        // Pass 1: Soft turquoise coastal shelf halo
-        tc.strokeStyle = 'rgba(155, 228, 250, 0.36)';
-        tc.lineWidth = clamp(7.2 / lineScaleZoom, 2.0, 8.2);
+        // Pass 1: Subtle crisp turquoise coastal shelf halo (thin at wide zooms so coastlines stay razor-sharp!)
+        const pxHalo = clamp(2.2 + lineScaleZoom * 0.85, 2.2, 4.8);
+        tc.strokeStyle = 'rgba(155, 228, 250, 0.30)';
+        tc.lineWidth = pxHalo / Math.max(0.25, lineScaleZoom);
         for (let i = 0; i < countries.length; i++) {
           const c = countries[i];
           if (c.maxX < visL || c.minX > visR || c.maxY < visT || c.minY > visB) continue;
@@ -2735,60 +2785,51 @@
           else tc.fillStyle = getCountryColor(c.name);
 
           tc.fill(c.path);
-          tc.strokeStyle = (c.id === selectedCountryId && started) ? '#0e4c80' : isOwned ? pal.edge : '#1b2b38';
-          tc.lineWidth = (c.id === selectedCountryId && started) ? lineW * 1.65 : isOwned ? lineW * 1.25 : lineW;
+          tc.strokeStyle = (c.id === selectedCountryId && started) ? '#0e4c80' : isOwned ? pal.edge : '#182733';
+          tc.lineWidth = (c.id === selectedCountryId && started) ? lineW * 1.6 : isOwned ? lineW * 1.25 : lineW;
           tc.stroke(c.path);
         }
       }
 
       function drawCachedWorldMap(targetCtx, mapMidY, stateKey, battleByTarget, shX = 0, shY = 0) {
-        const useWorldCache = cam.zoom <= 1.85;
-        if (useWorldCache) {
-          if (mapWorldKey !== stateKey) {
-            const sc = mapWorldCache.width / WORLD_W;
-            mapWorldCtx.setTransform(sc, 0, 0, sc, 0, 0);
-            mapWorldCtx.clearRect(0, 0, WORLD_W, WORLD_H);
-            paintCountriesToCtx(mapWorldCtx, -20, -20, WORLD_W + 20, WORLD_H + 20, 1.35, battleByTarget);
-            mapWorldKey = stateKey;
-          }
-          targetCtx.drawImage(mapWorldCache, 0, 0, WORLD_W, WORLD_H);
-        } else {
-          // Close zoom: bake viewport snapshot only when camera or ownership/selection changes!
-          const curDpr = Math.min(window.devicePixelRatio || 1, 1.5);
-          const needW = Math.max(1, Math.floor(viewW * curDpr));
-          const needH = Math.max(1, Math.floor(viewH * curDpr));
-          const vpKey = `${stateKey}|${needW}x${needH}|${cam.x.toFixed(1)}|${cam.y.toFixed(1)}|${cam.zoom.toFixed(3)}|${topBarH}`;
-          if (mapVpKey !== vpKey || mapVpCache.width !== needW || mapVpCache.height !== needH) {
-            if (mapVpCache.width !== needW) mapVpCache.width = needW;
-            if (mapVpCache.height !== needH) mapVpCache.height = needH;
-            mapVpCtx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
-            mapVpCtx.clearRect(0, 0, viewW, viewH);
-            mapVpCtx.save();
-            mapVpCtx.translate(viewW * 0.5, mapMidY);
-            mapVpCtx.scale(cam.zoom, cam.zoom);
-            mapVpCtx.translate(-cam.x, -cam.y);
-            const [vl, vt] = screenToWorld(-25, topBarH - 25);
-            const [vr, vb] = screenToWorld(viewW + 25, viewH + 25);
-            paintCountriesToCtx(mapVpCtx, vl, vt, vr, vb, cam.zoom, battleByTarget);
-            mapVpCtx.restore();
-            mapVpKey = vpKey;
-          }
-          // Draw in screen coordinates by temporarily resetting transform
-          targetCtx.save();
-          targetCtx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
-          targetCtx.drawImage(mapVpCache, shX, shY, viewW, viewH);
-          targetCtx.restore();
+        // Native DPR viewport cache used at ALL zoom levels -> zero zoom-out blur AND zero transition pop!
+        const curDpr = getEffectiveDpr();
+        const needW = Math.max(1, Math.round(viewW * curDpr));
+        const needH = Math.max(1, Math.round(viewH * curDpr));
+        const vpKey = `${stateKey}|${needW}x${needH}|${cam.x.toFixed(2)}|${cam.y.toFixed(2)}|${cam.zoom.toFixed(4)}|${topBarH}`;
+        if (mapVpKey !== vpKey || mapVpCache.width !== needW || mapVpCache.height !== needH) {
+          if (mapVpCache.width !== needW) mapVpCache.width = needW;
+          if (mapVpCache.height !== needH) mapVpCache.height = needH;
+          mapVpCtx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+          mapVpCtx.clearRect(0, 0, viewW, viewH);
+          mapVpCtx.save();
+          mapVpCtx.translate(viewW * 0.5, mapMidY);
+          mapVpCtx.scale(cam.zoom, cam.zoom);
+          mapVpCtx.translate(-cam.x, -cam.y);
+          const [vl, vt] = screenToWorld(-25, topBarH - 25);
+          const [vr, vb] = screenToWorld(viewW + 25, viewH + 25);
+          paintCountriesToCtx(mapVpCtx, vl, vt, vr, vb, cam.zoom, battleByTarget);
+          mapVpCtx.restore();
+          mapVpKey = vpKey;
         }
+        // 1:1 physical-pixel crisp blit
+        targetCtx.save();
+        targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+        targetCtx.imageSmoothingEnabled = false;
+        targetCtx.drawImage(mapVpCache, Math.round(shX * curDpr), Math.round(shY * curDpr), needW, needH);
+        targetCtx.restore();
       }
 
-      // Fast Countryball Offscreen Sprite Cache (avoids clipping 20+ flag primitives per ball every frame!)
+      // Crisp DPR-aware Countryball Offscreen Sprite Cache (multiplied by devicePixelRatio so zoomed-out balls stay razor-sharp!)
       const ballSpriteCache = new Map();
-      const BALL_BUCKETS = [20, 28, 40, 56];
+      const BALL_BUCKETS = [24, 36, 56, 84, 112];
 
       function drawCachedCountryball(targetCtx, name, wx, wy, worldR, opts = {}) {
         const gear = opts.gear || 'none';
         const wep = opts.withWeapon ? 1 : 0;
-        const screenD = Math.max(8, worldR * 2 * cam.zoom);
+        const curDpr = getEffectiveDpr();
+        const curZoom = (typeof cam !== 'undefined' && cam.zoom) ? cam.zoom : 1;
+        const screenD = Math.max(12, worldR * 2 * curZoom * curDpr);
         let px = BALL_BUCKETS[BALL_BUCKETS.length - 1];
         for (let i = 0; i < BALL_BUCKETS.length; i++) {
           if (screenD <= BALL_BUCKETS[i]) { px = BALL_BUCKETS[i]; break; }
@@ -2804,7 +2845,7 @@
           const sc = sp.getContext('2d');
           drawCountryball(sc, name, sz * 0.5, sz * 0.5, px * 0.5, opts);
           sp._padRatio = pad / (px * 0.5);
-          if (ballSpriteCache.size > 240) {
+          if (ballSpriteCache.size > 280) {
             const first = ballSpriteCache.keys().next().value;
             ballSpriteCache.delete(first);
           }
@@ -4489,7 +4530,8 @@
             ctx.fillStyle = `rgb(${Math.round(14 + dark * 32)}, ${Math.round(28 - dark * 16)}, ${Math.round(52 - dark * 40)})`;
             ctx.fillRect(-20, -20, W + 40, H + 40);
 
-            // Draw real simplified landmass silhouettes using cached mapWorldCache if present!
+            // Draw real simplified landmass silhouettes using cached mapWorldCache snapshot!
+            if (typeof ensureWorldSnapshot === 'function') ensureWorldSnapshot(null);
             if (typeof mapWorldCache !== 'undefined' && mapWorldCache) {
               ctx.globalAlpha = Math.max(0.22, 0.88 - dark * 0.55);
               ctx.drawImage(mapWorldCache, 0, 0, W, H);
@@ -5144,11 +5186,11 @@
       function resize() {
         const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
         const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
         viewW = Math.floor(vw);
         viewH = Math.floor(vh);
-        canvas.width = Math.floor(viewW * dpr);
-        canvas.height = Math.floor(viewH * dpr);
+        canvas.width = Math.max(1, Math.round(viewW * dpr));
+        canvas.height = Math.max(1, Math.round(viewH * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         oceanGrad = ctx.createLinearGradient(0, 0, 0, viewH);
         oceanGrad.addColorStop(0, '#369cd1');
@@ -8373,114 +8415,656 @@
       }
 
 
-      // ---------- Interactive 3D "Enter Country" Before / After War Simulator ----------
-      // 100% offline HTML5 Canvas software-projected 3D diorama (drag-to-orbit, zoom, 60 FPS)
+      // ---------- 205-Country Culture, Geography, Environment, Politics & Landmark Database ----------
+      const COUNTRY_CULTURE = {
+        'Bangladesh': {
+          lm: 'shaheed_sangsad', lmName: 'Shaheed Minar & Jatiya Sangsad',
+          biome: 'delta', biomeName: 'Tropical River Delta',
+          tree: 'palm', arch: 'southasia',
+          gov: 'Parliamentary Republic',
+          culture: 'Pohela Boishakh, Jamdani muslin, Rabindra-Nazrul arts, vibrant river life & cricket passion',
+          env: 'Monsoon emerald plains, wide Padma-Meghna rivers, Sundarbans mangroves & humid golden skies',
+          geo: 'Fertile Ganges-Brahmaputra delta bordered by the Bay of Bengal',
+          sky: ['#0284c7', '#38bdf8', '#fef3c7'], ground: '#2e8b47', accent2: '#dc2626'
+        },
+        'India': {
+          lm: 'taj', lmName: 'Taj Mahal & Red Sandstone Courtyard',
+          biome: 'plains_mtn', biomeName: 'Monsoon Plains & Himalayan Horizon',
+          tree: 'banyan', arch: 'southasia',
+          gov: 'Federal Parliamentary Republic',
+          culture: 'Diwali, Holi, classical ragas, spice cuisine, ancient philosophy & vibrant cinema',
+          env: 'Warm golden sunlight, sacred rivers, lush plains rising toward distant snow peaks',
+          geo: 'Vast South Asian peninsula framed by Himalayas and Indian Ocean',
+          sky: ['#0369a1', '#60a5fa', '#fed7aa'], ground: '#4f9a45', accent2: '#f97316'
+        },
+        'Pakistan': {
+          lm: 'faisal', lmName: 'Faisal Mosque & Margalla Hills',
+          biome: 'mountain', biomeName: 'Indus Valley & Karakoram Peaks',
+          tree: 'pine', arch: 'mena',
+          gov: 'Federal Parliamentary Republic',
+          culture: 'Sufi qawwali, truck art, hospitality, Basant kites & rich Mughal heritage',
+          env: 'Crisp valley sunlight framed by towering rocky Karakoram silhouettes',
+          geo: 'Indus River plains meeting Himalayan, Karakoram & Hindu Kush ranges',
+          sky: ['#0369a1', '#38bdf8', '#e0f2fe'], ground: '#5c8a4b', accent2: '#15803d'
+        },
+        'China': {
+          lm: 'greatwall', lmName: 'Imperial Palace & Great Wall Ridge',
+          biome: 'karst', biomeName: 'Misty Mountains & Megacity',
+          tree: 'sakura', arch: 'eastasia',
+          gov: 'Socialist Republic (One-Party State)',
+          culture: 'Lunar New Year lanterns, calligraphy, silk, tea ceremony, martial arts & high-tech rail',
+          env: 'Misty blue mountain ridges, vermilion palace eaves & golden lantern glow',
+          geo: 'Expansive plateaus, Yangtze & Yellow River basins, eastern megacities',
+          sky: ['#0c4a6e', '#7dd3fc', '#fde68a'], ground: '#4e8a48', accent2: '#dc2626'
+        },
+        'Japan': {
+          lm: 'fuji_pagoda', lmName: 'Mt. Fuji, Torii Gate & Five-Tier Pagoda',
+          biome: 'volcanic', biomeName: 'Volcanic Island & Sakura Gardens',
+          tree: 'sakura', arch: 'eastasia',
+          gov: 'Constitutional Monarchy (Parliamentary)',
+          culture: 'Sakura hanami, shrines, tea ceremony, anime, precision rail & minimalist craft',
+          env: 'Crisp island air, snow-capped volcanic cone, drifting pink cherry petals',
+          geo: 'Four main mountainous islands along the Pacific Ring of Fire',
+          sky: ['#0284c7', '#7dd3fc', '#fce7f3'], ground: '#4e9a50', accent2: '#ef4444'
+        },
+        'South Korea': {
+          lm: 'korea_tower', lmName: 'Gyeongbokgung Pavilion & N Seoul Tower',
+          biome: 'mountain', biomeName: 'Mountain Peninsula & Neon Skyline',
+          tree: 'sakura', arch: 'neon',
+          gov: 'Presidential Republic',
+          culture: 'Hangul, hanbok heritage, K-pop, dynamic street food & high-speed tech hubs',
+          env: 'Granite peaks, cherry blossoms & glittering futuristic glass towers',
+          geo: 'Mountainous southern half of the Korean Peninsula',
+          sky: ['#0369a1', '#60a5fa', '#e0e7ff'], ground: '#468d52', accent2: '#2563eb'
+        },
+        'North Korea': {
+          lm: 'juche_tower', lmName: 'Juche Monument & Grand Plaza',
+          biome: 'mountain', biomeName: 'Mountainous Peninsula',
+          tree: 'pine', arch: 'brutalist',
+          gov: 'One-Party Socialist State',
+          culture: 'Monumental stone plazas, classical choreography & highland folk traditions',
+          env: 'Cool northern mountain air with austere overcast skies',
+          geo: 'Rugged mountains stretching from Taedong basin to Yalu River',
+          sky: ['#334155', '#64748b', '#cbd5e1'], ground: '#51734d', accent2: '#dc2626'
+        },
+        'Singapore': {
+          lm: 'marina_bay', lmName: 'Marina Bay Sands & Glowing Supertrees',
+          biome: 'island', biomeName: 'Futuristic Tropical City-State',
+          tree: 'palm', arch: 'neon',
+          gov: 'Parliamentary Republic',
+          culture: 'Multicultural hawker cuisine, garden skyscrapers, maritime trade & global finance',
+          env: 'Emerald vertical gardens, sparkling tropical harbor & neon skyline',
+          geo: 'Compact island city-state at the southern tip of the Malay Peninsula',
+          sky: ['#0369a1', '#0ea5e9', '#bae6fd'], ground: '#2f9454', accent2: '#ef4444'
+        },
+        'Malaysia': {
+          lm: 'petronas', lmName: 'Petronas Twin Towers & Skybridge',
+          biome: 'tropical', biomeName: 'Tropical Rainforest & Twin Towers',
+          tree: 'palm', arch: 'neon',
+          gov: 'Federal Constitutional Monarchy',
+          culture: 'Batik, diverse Malay-Chinese-Indian festivals, night markets & rainforested peaks',
+          env: 'Humid lush rainforest green with gleaming steel towers',
+          geo: 'Peninsular Malaysia & Borneo rainforests straddling South China Sea',
+          sky: ['#0284c7', '#38bdf8', '#d1fae5'], ground: '#2d8a4e', accent2: '#eab308'
+        },
+        'Indonesia': {
+          lm: 'borobudur', lmName: 'Borobudur Stupa & Active Volcano',
+          biome: 'volcanic', biomeName: 'Tropical Archipelago & Volcanoes',
+          tree: 'palm', arch: 'southasia',
+          gov: 'Presidential Republic',
+          culture: 'Gamelan music, batik, shadow puppets, terraced rice fields & warm island life',
+          env: 'Emerald jungle palms, smoking volcanic cone & azure sea',
+          geo: 'World’s largest archipelago (17,000+ islands across the Equator)',
+          sky: ['#0284c7', '#38bdf8', '#fef3c7'], ground: '#2f8f47', accent2: '#dc2626'
+        },
+        'Thailand': {
+          lm: 'wat_spire', lmName: 'Golden Temple Spires (Wat Arun)',
+          biome: 'tropical', biomeName: 'Tropical River Kingdom',
+          tree: 'palm', arch: 'southasia',
+          gov: 'Constitutional Monarchy',
+          culture: 'Songkran water festival, golden temples, Muay Thai & floating markets',
+          env: 'Warm golden light shimmering over ornate spires & river canals',
+          geo: 'Chao Phraya valley, lush highlands & Andaman-Gulf beaches',
+          sky: ['#0284c7', '#60a5fa', '#fef08a'], ground: '#38964e', accent2: '#f59e0b'
+        },
+        'Myanmar': {
+          lm: 'shwedagon', lmName: 'Golden Shwedagon Pagoda',
+          biome: 'tropical', biomeName: 'Irrawaddy Plains & Pagodas',
+          tree: 'palm', arch: 'southasia',
+          gov: 'Military-Governed Republic',
+          culture: 'Thanaka art, golden pagodas, Thingyan festival & traditional weaving',
+          env: 'Golden sun glinting off bell-shaped stupas and misty ridges',
+          geo: 'Irrawaddy River basin surrounded by jungle mountain arcs',
+          sky: ['#0369a1', '#7dd3fc', '#fde68a'], ground: '#3e8c49', accent2: '#eab308'
+        },
+        'Nepal': {
+          lm: 'everest_stupa', lmName: 'Mt. Everest & Boudhanath Stupa',
+          biome: 'alpine', biomeName: 'High Himalayan Peaks',
+          tree: 'pine', arch: 'southasia',
+          gov: 'Federal Democratic Republic',
+          culture: 'Prayer flags, Sherpa mountaineering, pagoda craftsmanship & Himalayan festivals',
+          env: 'Crystal-clear mountain air framed by towering icy summits',
+          geo: 'Landlocked roof of the world home to 8 of the 10 tallest peaks',
+          sky: ['#0c4a6e', '#38bdf8', '#f0f9ff'], ground: '#5c8456', accent2: '#dc2626'
+        },
+        'Sri Lanka': {
+          lm: 'sigiriya', lmName: 'Sigiriya Lion Rock & Tea Hills',
+          biome: 'island', biomeName: 'Tropical Highland Island',
+          tree: 'palm', arch: 'southasia',
+          gov: 'Semi-Presidential Republic',
+          culture: 'Ceylon tea gardens, Kandyan dance, sacred temples & coastal spice trade',
+          env: 'Misty emerald tea hills overlooking warm turquoise surf',
+          geo: 'Teardrop island south of India with central highland massif',
+          sky: ['#0284c7', '#38bdf8', '#d1fae5'], ground: '#2e8b4d', accent2: '#f59e0b'
+        },
+        'United Arab Emirates': {
+          lm: 'burj', lmName: 'Burj Khalifa & Desert Marina',
+          biome: 'desert', biomeName: 'Futuristic Arabian Desert Coast',
+          tree: 'palm', arch: 'neon',
+          gov: 'Federal Absolute/Constitutional Monarchy',
+          culture: 'Falconry, souks, pearl diving history blended with ultra-modern architecture',
+          env: 'Golden desert dunes meeting gleaming mirrored glass towers & gulf waters',
+          geo: 'Arabian Peninsula coast along the warm Persian Gulf',
+          sky: ['#0369a1', '#60a5fa', '#fed7aa'], ground: '#d9b574', accent2: '#06b6d4'
+        },
+        'Saudi Arabia': {
+          lm: 'kingdom_oasis', lmName: 'Kingdom Spire & Arabian Oasis',
+          biome: 'desert', biomeName: 'Golden Desert & Sandstone Oasis',
+          tree: 'palm', arch: 'mena',
+          gov: 'Absolute Monarchy',
+          culture: 'Historic pilgrimage cities, Arabic coffee, desert poetry & futuristic megaprojects',
+          env: 'Sweeping amber dunes, blazing clear sky & emerald date-palm oases',
+          geo: 'Largest country on the Arabian Peninsula between Red Sea & Persian Gulf',
+          sky: ['#0369a1', '#7dd3fc', '#fde68a'], ground: '#ddb672', accent2: '#15803d'
+        },
+        'Turkey': {
+          lm: 'mosque_dome', lmName: 'Grand Dome Mosque & 4 Minarets',
+          biome: 'med', biomeName: 'Bosphorus Crossroads & Domes',
+          tree: 'cypress', arch: 'mena',
+          gov: 'Presidential Republic',
+          culture: 'Grand bazaars, Ottoman tilework, Turkish tea, baklava & East-West heritage',
+          env: 'Warm Aegean sunlight glowing over turquoise domes and strait waters',
+          geo: 'Transcontinental bridge linking Anatolia (Asia) and Thrace (Europe)',
+          sky: ['#0284c7', '#60a5fa', '#fed7aa'], ground: '#5c914d', accent2: '#dc2626'
+        },
+        'Egypt': {
+          lm: 'pyramids', lmName: 'Great Pyramids of Giza & Sphinx',
+          biome: 'desert', biomeName: 'Sahara Desert & Nile Oasis',
+          tree: 'palm', arch: 'mena',
+          gov: 'Semi-Presidential Republic',
+          culture: '5,000 years of Pharaohs, hieroglyphs, Nile feluccas & bustling Cairo bazaars',
+          env: 'Golden desert plateau under dramatic amber sun beside the Nile ribbon',
+          geo: 'Nile River delta & valley cutting through the eastern Sahara',
+          sky: ['#b45309', '#f59e0b', '#fef3c7'], ground: '#d9b164', accent2: '#b91c1c'
+        },
+        'Iran': {
+          lm: 'persian_dome', lmName: 'Turquoise Persian Dome & Arch',
+          biome: 'desert', biomeName: 'Persian Plateau & Mountains',
+          tree: 'cypress', arch: 'mena',
+          gov: 'Islamic Republic',
+          culture: 'Persian poetry (Rumi/Hafez), intricate carpets, Nowruz & turquoise tilework',
+          env: 'Crisp highland dusk with cobalt-tiled domes and ochre mountain backdrop',
+          geo: 'High plateau bordered by Zagros and Alborz mountain ranges',
+          sky: ['#1d4ed8', '#60a5fa', '#fed7aa'], ground: '#b69c6d', accent2: '#06b6d4'
+        },
+        'Israel': {
+          lm: 'jerusalem_dome', lmName: 'Old City Limestone Walls & Golden Dome',
+          biome: 'med', biomeName: 'Mediterranean Hills & Desert',
+          tree: 'cypress', arch: 'mena',
+          gov: 'Parliamentary Republic',
+          culture: 'Ancient crossroads of civilizations, stone architecture & high-tech innovation',
+          env: 'Pale limestone golden-hour warmth over olive-lined rolling hills',
+          geo: 'Eastern Mediterranean coast bordering the Jordan Rift & Negev Desert',
+          sky: ['#0369a1', '#7dd3fc', '#fef3c7'], ground: '#9fa26b', accent2: '#1d4ed8'
+        },
+        'France': {
+          lm: 'eiffel', lmName: 'Eiffel Tower & Arc de Triomphe',
+          biome: 'temperate', biomeName: 'Seine Boulevards & Haussmann City',
+          tree: 'cypress', arch: 'euro',
+          gov: 'Semi-Presidential Republic',
+          culture: 'Fine cuisine, Louvre art, fashion, cinema, café terraces & gothic heritage',
+          env: 'Golden-blue Parisian dusk along tree-lined cream stone avenues',
+          geo: 'Western Europe spanning Atlantic coast, Alps & Mediterranean Riviera',
+          sky: ['#1d4ed8', '#60a5fa', '#fde68a'], ground: '#4e8f53', accent2: '#ef4444'
+        },
+        'United Kingdom': {
+          lm: 'bigben', lmName: 'Big Ben, Palace & London Eye',
+          biome: 'temperate', biomeName: 'Thames River & Classic Isles',
+          tree: 'oak', arch: 'euro',
+          gov: 'Constitutional Monarchy (Parliamentary)',
+          culture: 'Historic parliament, literary classics, pub culture, football & global music',
+          env: 'Soft misty blue sky, emerald parklands & stone gothic clocktower',
+          geo: 'Island nation across Great Britain & Northern Ireland in the Atlantic',
+          sky: ['#334155', '#60a5fa', '#e2e8f0'], ground: '#438a4b', accent2: '#dc2626'
+        },
+        'Germany': {
+          lm: 'brandenburg', lmName: 'Brandenburg Gate & TV Tower',
+          biome: 'temperate', biomeName: 'Central European Plains & Pines',
+          tree: 'pine', arch: 'euro',
+          gov: 'Federal Parliamentary Republic',
+          culture: 'Classical symphonies, engineering mastery, fairy-tale castles & Oktoberfest',
+          env: 'Crisp sunlit avenue framed by deep forest greens and stone arches',
+          geo: 'Heart of Europe from North Sea plains down to Bavarian Alps',
+          sky: ['#0369a1', '#60a5fa', '#dbeafe'], ground: '#448248', accent2: '#facc15'
+        },
+        'Italy': {
+          lm: 'colosseum', lmName: 'Roman Colosseum & Leaning Tower',
+          biome: 'med', biomeName: 'Mediterranean Hills & Cypress Pines',
+          tree: 'cypress', arch: 'med',
+          gov: 'Parliamentary Republic',
+          culture: 'Renaissance art, Roman ruins, pizza-pasta cuisine, opera & coastal plazas',
+          env: 'Warm terracotta sunlit sky over ancient limestone arches & cypresses',
+          geo: 'Boot-shaped Mediterranean peninsula crowned by the Alps',
+          sky: ['#0284c7', '#7dd3fc', '#fed7aa'], ground: '#6d9b4d', accent2: '#dc2626'
+        },
+        'Greece': {
+          lm: 'parthenon', lmName: 'Acropolis Parthenon & White Domes',
+          biome: 'med', biomeName: 'Aegean Sea & Marble Ruins',
+          tree: 'cypress', arch: 'med',
+          gov: 'Parliamentary Republic',
+          culture: 'Birthplace of democracy, philosophy, Olympic Games & whitewashed islands',
+          env: 'Dazzling azure Aegean waters beneath warm white marble columns',
+          geo: 'Mountainous Balkan peninsula & thousands of sunlit islands',
+          sky: ['#0369a1', '#38bdf8', '#f0f9ff'], ground: '#8c9c6b', accent2: '#2563eb'
+        },
+        'Russia': {
+          lm: 'kremlin', lmName: 'St. Basil’s Onion Domes & Kremlin',
+          biome: 'arctic', biomeName: 'Snowy Taiga & Red Square',
+          tree: 'pine', arch: 'euro',
+          gov: 'Federal Semi-Presidential Republic',
+          culture: 'Ballet, Tolstoy literature, colorful cathedral domes, chess & vast folklore',
+          env: 'Cool crisp twilight, frosted evergreens & jewel-toned onion domes',
+          geo: 'Largest country on Earth stretching across 11 time zones & Siberia',
+          sky: ['#1e3a8a', '#60a5fa', '#e2e8f0'], ground: '#c7d5e0', accent2: '#dc2626'
+        },
+        'Ukraine': {
+          lm: 'kyiv_domes', lmName: 'Golden Domes & Sunflower Plains',
+          biome: 'temperate', biomeName: 'Fertile Steppe & Golden Wheat',
+          tree: 'oak', arch: 'euro',
+          gov: 'Semi-Presidential Republic',
+          culture: 'Vyshyvanka embroidery, golden cathedral domes, folk music & resilience',
+          env: 'Iconic azure sky over sunlit golden wheat fields and domes',
+          geo: 'Vast Eastern European plains crossed by the Dnipro River',
+          sky: ['#0284c7', '#38bdf8', '#fde047'], ground: '#d4b445', accent2: '#1d4ed8'
+        },
+        'Netherlands': {
+          lm: 'windmill', lmName: 'Dutch Windmills & Tulip Canals',
+          biome: 'temperate', biomeName: 'Lowland Canals & Tulip Fields',
+          tree: 'oak', arch: 'euro',
+          gov: 'Constitutional Monarchy',
+          culture: 'Bicycles, canal gables, Van Gogh art, tulip blooms & engineered polders',
+          env: 'Bright crisp sky over vivid tulip bands and turning windmill sails',
+          geo: 'Low-lying North Sea delta safeguarded by dykes & canals',
+          sky: ['#0284c7', '#7dd3fc', '#fef9c3'], ground: '#4e9e45', accent2: '#f97316'
+        },
+        'Switzerland': {
+          lm: 'alps_chalet', lmName: 'Matterhorn Alps & Timber Chalets',
+          biome: 'alpine', biomeName: 'Snow-Capped Alpine Valleys',
+          tree: 'pine', arch: 'euro',
+          gov: 'Federal Direct-Democracy Republic',
+          culture: 'Neutral diplomacy, precision watches, alpine chocolate & multilingual cantons',
+          env: 'Glacial peaks, bright evergreen slopes & crystal-clear mountain air',
+          geo: 'High Alps straddling central European watersheds',
+          sky: ['#0369a1', '#38bdf8', '#f0f9ff'], ground: '#5e965d', accent2: '#dc2626'
+        },
+        'Norway': {
+          lm: 'fjord_aurora', lmName: 'Northern Fjords & Aurora Borealis',
+          biome: 'arctic', biomeName: 'Arctic Fjords & Aurora Sky',
+          tree: 'pine', arch: 'nordic',
+          gov: 'Constitutional Monarchy',
+          culture: 'Viking heritage, red coastal cabins, midnight sun & green energy',
+          env: 'Dancing emerald Aurora Borealis above dramatic snowy fjords',
+          geo: 'Rugged Scandinavian coastline indented by deep glacial fjords',
+          sky: ['#0f172a', '#0f766e', '#34d399'], ground: '#b6ccd8', accent2: '#ef4444'
+        },
+        'Iceland': {
+          lm: 'fjord_aurora', lmName: 'Aurora Volcano & Nordic Church',
+          biome: 'arctic', biomeName: 'Glaciers, Geysers & Aurora',
+          tree: 'pine', arch: 'nordic',
+          gov: 'Parliamentary Republic',
+          culture: 'Ancient sagas, geothermal lagoons, dark volcanic beaches & music',
+          env: 'Glowing emerald aurora ribbons shimmering above snow & basalt',
+          geo: 'North Atlantic island perched atop the Mid-Atlantic Ridge',
+          sky: ['#0f172a', '#115e59', '#6ee7b7'], ground: '#9db8c9', accent2: '#ef4444'
+        },
+        'Greenland': {
+          lm: 'igloo_aurora', lmName: 'Icebergs, Aurora & Arctic Village',
+          biome: 'arctic', biomeName: 'Polar Ice Sheet & Tundra',
+          tree: 'pine', arch: 'nordic',
+          gov: 'Autonomous Parliamentary Territory',
+          culture: 'Inuit kayaking, colorful coastal timber homes & polar navigation',
+          env: 'Luminous emerald aurora arching over pure glacial icebergs',
+          geo: 'World’s largest island, ~80% capped by thick polar ice',
+          sky: ['#090d16', '#0d9488', '#6ee7b7'], ground: '#e2ecf2', accent2: '#ef4444'
+        },
+        'United States of America': {
+          lm: 'liberty', lmName: 'Statue of Liberty & Manhattan Skyline',
+          biome: 'coastal_city', biomeName: 'Metropolitan Harbor & Diverse Plains',
+          tree: 'oak', arch: 'neon',
+          gov: 'Federal Presidential Republic',
+          culture: 'Hollywood, jazz, space exploration, tech valleys, highways & baseball',
+          env: 'Clear blue harbor light reflecting monumental steel-and-glass towers',
+          geo: 'Continental superpower spanning Atlantic, Rockies, plains & Pacific',
+          sky: ['#1d4ed8', '#38bdf8', '#fde68a'], ground: '#4a8e4f', accent2: '#dc2626'
+        },
+        'Canada': {
+          lm: 'cn_tower', lmName: 'CN Tower & Autumn Maple Peaks',
+          biome: 'mountain', biomeName: 'Rockies, Lakes & Maple Forests',
+          tree: 'maple', arch: 'euro',
+          gov: 'Federal Constitutional Monarchy',
+          culture: 'Ice hockey, bilingual heritage, vast wilderness parks & maple syrup',
+          env: 'Crisp crimson-gold maple canopy against towering snowy Rockies',
+          geo: 'Second-largest country with the longest coastline on Earth',
+          sky: ['#0369a1', '#60a5fa', '#e0f2fe'], ground: '#4e8a4e', accent2: '#dc2626'
+        },
+        'Brazil': {
+          lm: 'corcovado', lmName: 'Corcovado Peak, Amazon & Copacabana',
+          biome: 'tropical', biomeName: 'Rainforest Peaks & Golden Coast',
+          tree: 'palm', arch: 'med',
+          gov: 'Federal Presidential Republic',
+          culture: 'Samba, Carnival energy, football legend, bossa nova & Amazon biodiversity',
+          env: 'Lush rainforest peaks glowing warmly over golden Atlantic beaches',
+          geo: 'Dominates South America with Amazon Basin & coastal mountain bays',
+          sky: ['#0284c7', '#38bdf8', '#fef08a'], ground: '#2a9c4d', accent2: '#facc15'
+        },
+        'Mexico': {
+          lm: 'maya', lmName: 'Chichén Itzá Pyramid & Desert Plaza',
+          biome: 'desert', biomeName: 'Highland Sun & Maya Ruins',
+          tree: 'cactus', arch: 'med',
+          gov: 'Federal Presidential Republic',
+          culture: 'Día de los Muertos, mariachi, spicy cuisine, Maya-Aztec stone temples',
+          env: 'Vibrant terracotta sun over stepped stone pyramids and agave plains',
+          geo: 'Canyons, desert plateaus, volcanoes & dual Caribbean-Pacific coasts',
+          sky: ['#0369a1', '#60a5fa', '#fed7aa'], ground: '#9c9e52', accent2: '#dc2626'
+        },
+        'Peru': {
+          lm: 'maya', lmName: 'Machu Picchu Terraces & Andes Peaks',
+          biome: 'alpine', biomeName: 'Cloud Forest & High Andes',
+          tree: 'pine', arch: 'med',
+          gov: 'Presidential Republic',
+          culture: 'Inca stonework, alpaca textiles, Andean flutes & world-renowned cuisine',
+          env: 'Misty jade terraces perched beneath soaring serrated Andes peaks',
+          geo: 'Pacific desert strip rising abruptly into the towering Andes & Amazon',
+          sky: ['#0369a1', '#7dd3fc', '#dcfce7'], ground: '#4d8c4b', accent2: '#dc2626'
+        },
+        'Australia': {
+          lm: 'opera', lmName: 'Sydney Opera House & Red Outback',
+          biome: 'desert', biomeName: 'Harbor Sails & Red Outback',
+          tree: 'palm', arch: 'neon',
+          gov: 'Federal Constitutional Monarchy',
+          culture: 'Aboriginal Dreamtime, surfing beaches, wildlife & relaxed coastal life',
+          env: 'Brilliant azure harbor contrast against ochre-red desert horizon',
+          geo: 'Island continent featuring Great Barrier Reef & vast arid Outback',
+          sky: ['#0284c7', '#38bdf8', '#fed7aa'], ground: '#b88346', accent2: '#facc15'
+        },
+        'South Africa': {
+          lm: 'table_mtn', lmName: 'Table Mountain & Coastal Harbor',
+          biome: 'savanna', biomeName: 'Flat-Top Peaks & Coastal Cape',
+          tree: 'acacia', arch: 'med',
+          gov: 'Parliamentary Republic',
+          culture: 'Rainbow Nation heritage, 11+ languages, jazz, rugby & wildlife reserves',
+          env: 'Dramatic flat-top sandstone cliff rising over emerald cape & ocean',
+          geo: 'Southern tip of Africa bridging Atlantic & Indian Oceans',
+          sky: ['#0284c7', '#38bdf8', '#fef3c7'], ground: '#5c9149', accent2: '#eab308'
+        },
+        'Kenya': {
+          lm: 'savanna_acacia', lmName: 'Great Rift Savanna & Mt. Kenya',
+          biome: 'savanna', biomeName: 'Golden Savanna & Rift Valley',
+          tree: 'acacia', arch: 'savanna',
+          gov: 'Presidential Republic',
+          culture: 'Maasai beadwork, marathon champions, Swahili coast & wildlife safaris',
+          env: 'Amber-gold grasses, flat-topped acacias & distant misty ridge',
+          geo: 'Equatorial East Africa sliced by the dramatic Great Rift Valley',
+          sky: ['#b45309', '#f59e0b', '#fef3c7'], ground: '#b09848', accent2: '#dc2626'
+        },
+        'Tanzania': {
+          lm: 'kilimanjaro', lmName: 'Mt. Kilimanjaro & Serengeti Plains',
+          biome: 'savanna', biomeName: 'Snow-Capped Savanna',
+          tree: 'acacia', arch: 'savanna',
+          gov: 'Presidential Republic',
+          culture: 'Swahili arts, Zanzibar spice coast & Serengeti great migration',
+          env: 'Snowy volcanic summit hovering magically over sunlit golden plains',
+          geo: 'East Africa home to Kilimanjaro, Lake Victoria & Indian Ocean isles',
+          sky: ['#0369a1', '#fbbf24', '#fef3c7'], ground: '#a69648', accent2: '#15803d'
+        },
+        'Nigeria': {
+          lm: 'national_arch', lmName: 'Abuja Gate & Bustling Lagos Skyline',
+          biome: 'savanna', biomeName: 'Tropical Coast & Savanna',
+          tree: 'palm', arch: 'neon',
+          gov: 'Federal Presidential Republic',
+          culture: 'Afrobeats, Nollywood cinema, 250+ ethnic traditions & lively markets',
+          env: 'Vibrant sunlit tropical palms framing a fast-growing metropolis',
+          geo: 'West Africa’s powerhouse anchored by the sprawling Niger Delta',
+          sky: ['#0284c7', '#38bdf8', '#d1fae5'], ground: '#3e8c49', accent2: '#15803d'
+        },
+        'Spain': {
+          lm: 'sagrada', lmName: 'Sagrada Spires & Sunlit Plazas',
+          biome: 'med', biomeName: 'Iberian Sun & Coastal Terraces',
+          tree: 'cypress', arch: 'med',
+          gov: 'Parliamentary Constitutional Monarchy',
+          culture: 'Flamenco, football cathedrals, tapas plazas, Gaudí architecture & fiestas',
+          env: 'Radiant golden afternoon light over terracotta roofs & sculpted towers',
+          geo: 'Iberian Peninsula spanning Atlantic coast, meseta & Mediterranean',
+          sky: ['#0284c7', '#60a5fa', '#fed7aa'], ground: '#9c9e57', accent2: '#dc2626'
+        },
+        'Sweden': { lm: 'fjord_aurora', lmName: 'Nordic Archipelago & Northern Lights', biome: 'arctic', biomeName: 'Forest Lakes & Aurora Sky', tree: 'pine', arch: 'nordic', gov: 'Constitutional Monarchy', culture: 'Design minimalism, fika coffee culture, Midsummer & Nobel Prizes', env: 'Crisp pine islands beneath cool twilight aurora glow', geo: 'Scandinavian lakes, boreal forests & Baltic coastline', sky: ['#0f172a', '#0e7490', '#67e8f9'], ground: '#4f825b', accent2: '#facc15' },
+        'Finland': { lm: 'fjord_aurora', lmName: 'Lapland Pine Forest & Aurora', biome: 'arctic', biomeName: 'Thousand Lakes & Aurora', tree: 'pine', arch: 'nordic', gov: 'Parliamentary Republic', culture: 'Sauna tradition, education innovation, snowy Lapland & folklore', env: 'Deep pine silhouettes reflected under glowing emerald skies', geo: 'Nordic land of 188,000 glacial lakes & boreal wilderness', sky: ['#0f172a', '#0f766e', '#6ee7b7'], ground: '#a6c2cc', accent2: '#2563eb' },
+        'New Zealand': { lm: 'alps_chalet', lmName: 'Southern Alps & Emerald Sounds', biome: 'alpine', biomeName: 'Alpine Peaks & Green Coasts', tree: 'pine', arch: 'euro', gov: 'Parliamentary Constitutional Monarchy', culture: 'Māori kapa haka, rugby, outdoor adventure & untouched film landscapes', env: 'Snow-frosted dramatic peaks rising out of emerald fjords', geo: 'Twin mountainous islands in the southwestern Pacific', sky: ['#0369a1', '#38bdf8', '#e0f2fe'], ground: '#3e8c4c', accent2: '#111827' }
+      };
+
+      // Smart cultural/geographic/political fallback covering ALL 205 nations (no two regions look identical!)
+      function getCountryCulture(c) {
+        if (!c) return COUNTRY_CULTURE['Bangladesh'];
+        if (COUNTRY_CULTURE[c.name]) return { ...COUNTRY_CULTURE[c.name], name: c.name };
+        const reg = (c.region || '').toLowerCase();
+        const sub = (c.subregion || '').toLowerCase();
+        const lat = Math.abs(c.lat || 0);
+        const h = hashStr(c.name);
+
+        let biome = 'temperate', biomeName = 'Temperate Plains', tree = 'oak', arch = 'euro', lm = 'capitol';
+        let sky = ['#0284c7', '#60a5fa', '#e0f2fe'], ground = '#4b9450';
+        let gov = 'Republic';
+        let culture = `Unique heritage of ${c.name}, local languages (${c.languages || 'regional'}), markets & music`;
+        let env = `Crisp daylight across ${c.capital || 'the capital'} with natural ${c.landlocked ? 'highland' : 'coastal'} breeze`;
+        let lmName = `${c.capital && c.capital !== '—' ? c.capital : c.name} National Capitol`;
+
+        if (sub.includes('caribbean')) {
+          biome = 'island'; biomeName = 'Caribbean Turquoise Atoll'; tree = 'palm'; arch = 'med'; lm = 'lighthouse';
+          sky = ['#0284c7', '#22d3ee', '#fef08a']; ground = '#38a169'; gov = 'Parliamentary Democracy';
+          env = 'Warm turquoise coral lagoon, white sand shoreline & pastel colonial roofs';
+          culture = `Island rhythms, carnival colors, spice cuisine & coastal heritage of ${c.name}`;
+          lmName = `${c.capital} Harbor Lighthouse & Plaza`;
+        } else if (reg.includes('oceania') || sub.includes('polynesia') || sub.includes('micronesia') || sub.includes('melanesia')) {
+          biome = 'island'; biomeName = 'Pacific Coral Lagoon'; tree = 'palm'; arch = 'savanna'; lm = 'bungalow';
+          sky = ['#0284c7', '#38bdf8', '#cffafe']; ground = '#34995a'; gov = 'Parliamentary Republic';
+          env = 'Endless sapphire Pacific horizon, reef waves & swaying coconut palms';
+          culture = `Ocean voyaging traditions, woven crafts, island dance & warm community`;
+          lmName = `${c.capital} Coastal Pavilion & Reef`;
+        } else if (lat > 58) {
+          biome = 'arctic'; biomeName = 'Nordic / Sub-Arctic Horizon'; tree = 'pine'; arch = 'nordic'; lm = 'fjord_aurora';
+          sky = ['#0f172a', '#0f766e', '#5eead4']; ground = '#b8cbd6'; gov = 'Parliamentary State';
+          env = 'Glowing emerald aurora across starry skies, frosted pines & crisp snow';
+          lmName = `${c.capital} Northern Hall & Aurora`;
+        } else if (sub.includes('western asia') || sub.includes('northern africa')) {
+          biome = 'desert'; biomeName = 'Arid Desert & Oasis'; tree = 'palm'; arch = 'mena'; lm = (h % 2 === 0 ? 'mosque_dome' : 'persian_dome');
+          sky = ['#b45309', '#f59e0b', '#fef3c7']; ground = '#d2b06f'; gov = 'Monarchy / Republic';
+          env = 'Amber golden sunlight sweeping across dunes, domes & palm oases';
+          culture = `Courtyard architecture, spice bazaars, Arabic/Persian arts & hospitality`;
+          lmName = `${c.capital} Grand Dome & Courtyard`;
+        } else if (sub.includes('sub-saharan') || reg.includes('africa')) {
+          biome = 'savanna'; biomeName = 'African Savanna & Highlands'; tree = (h % 2 === 0 ? 'acacia' : 'palm'); arch = 'savanna'; lm = 'savanna_acacia';
+          sky = ['#0369a1', '#fbbf24', '#fef3c7']; ground = (h % 3 === 0 ? '#5c9149' : '#a69648'); gov = 'Republic';
+          env = 'Wide sunlit horizon dotted with acacia silhouettes & warm terracotta earth';
+          culture = `Rhythmic drumming, vibrant textiles, storytelling & community gatherings`;
+          lmName = `${c.capital} Independence Arch & Plaza`;
+        } else if (sub.includes('south-eastern') || sub.includes('southern asia')) {
+          biome = 'tropical'; biomeName = 'Tropical Monsoon Landscape'; tree = 'palm'; arch = 'southasia'; lm = (h % 2 === 0 ? 'wat_spire' : 'shwedagon');
+          sky = ['#0284c7', '#38bdf8', '#fef3c7']; ground = '#38964e'; gov = 'Republic / Constitutional Monarchy';
+          env = 'Vibrant monsoon greens, river breezes & golden temple/dome rooftops';
+          lmName = `${c.capital} Heritage Spire & Riverfront`;
+        } else if (sub.includes('eastern asia')) {
+          biome = 'mountain'; biomeName = 'East Asian Mountains'; tree = 'sakura'; arch = 'eastasia'; lm = 'fuji_pagoda';
+          sky = ['#0369a1', '#7dd3fc', '#fce7f3']; ground = '#4e914e'; gov = 'Republic';
+          env = 'Misty layered mountains, curved roof tiles & serene blossom gardens';
+          lmName = `${c.capital} Tiered Pavilion & Ridge`;
+        } else if (sub.includes('south america') || sub.includes('central america')) {
+          biome = 'tropical'; biomeName = 'Andes & Tropical Highlands'; tree = 'palm'; arch = 'med'; lm = (h % 2 === 0 ? 'maya' : 'corcovado');
+          sky = ['#0284c7', '#38bdf8', '#fed7aa']; ground = '#3e994b'; gov = 'Presidential Republic';
+          env = 'Dramatic emerald mountain silhouettes & warm terracotta plazas';
+          culture = `Vibrant festivals, Latin music, colorful murals & colonial-indigenous heritage`;
+          lmName = `${c.capital} Historic Plaza & Ridge`;
+        } else if (sub.includes('southern europe')) {
+          biome = 'med'; biomeName = 'Mediterranean Coast & Hills'; tree = 'cypress'; arch = 'med'; lm = 'colosseum';
+          sky = ['#0284c7', '#60a5fa', '#fed7aa']; ground = '#789e52'; gov = 'Parliamentary Republic';
+          env = 'Warm sunlit cliffs, terracotta roofs & tall slender cypress trees';
+          lmName = `${c.capital} Ancient Arches & Promenade`;
+        } else if (sub.includes('central asia')) {
+          biome = 'mountain'; biomeName = 'Silk Road Steppe & Peaks'; tree = 'cypress'; arch = 'mena'; lm = 'persian_dome';
+          sky = ['#0369a1', '#60a5fa', '#fef3c7']; ground = '#a89f68'; gov = 'Presidential Republic';
+          env = 'Wide open Silk Road skies framed by rugged turquoise-domed skylines';
+          lmName = `${c.capital} Turquoise Dome Plaza`;
+        }
+
+        // Subtle country-specific political flavor using simple deterministic phrasing
+        const govPool = ['Parliamentary Republic', 'Presidential Republic', 'Federal Republic', 'Constitutional State'];
+        if (gov === 'Republic') gov = govPool[h % govPool.length];
+
+        return {
+          name: c.name, lm, lmName, biome, biomeName, tree, arch, gov, culture, env,
+          geo: `${c.subregion || c.region || 'Regional'} · ${c.landlocked ? 'Landlocked terrain' : 'Coastal access'} · ${fmtInt(c.areaKm2 || 10000)} km²`,
+          sky, ground, accent2: shadeHex(getCountryColor(c.name), -28)
+        };
+      }
+
+
+      // ---------- Full-Screen Interactive 3D Country Explorer & Before/After War Simulator ----------
+      // 100% offline DPR-crisp 3D diorama filling the entire screen (culture, politics, geography & environment!)
       let _v3dRaf = 0;
       let _v3dState = null;
+      let _v3dRootEl = null;
 
       function stopCountry3DView() {
         if (_v3dRaf) { cancelAnimationFrame(_v3dRaf); _v3dRaf = 0; }
+        if (_v3dRootEl) { _v3dRootEl.remove(); _v3dRootEl = null; }
         _v3dState = null;
       }
 
-      // Build deterministic city diorama blueprint seeded by country name & population
-      function buildCityScene(c) {
-        const seed0 = hashStr(c.name + '_3d_v1');
-        let rng = (seed0 >>> 0) || 12345;
+      // Deterministic city blueprint shaped by country culture, architecture, population & geography
+      function buildCityScene(c, cult) {
+        let rng = (hashStr(c.name + '_3d_v2') >>> 0) || 98765;
         const rand = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; };
 
         const popScale = clamp((Math.log10(Math.max(5000, c.population || 1e6)) - 4) / 5.2, 0.25, 1.0);
-        const buildings = [];
-        const basePal = ['#e2e8f0', '#cbd5e1', '#f1f5f9', '#d6d3d1', '#dbeafe', '#fef3c7', '#e0e7ff'];
-        const accentColor = getCountryColor(c.name);
+        const accent = getCountryColor(c.name);
+        const archPals = {
+          southasia: ['#f5e6d3', '#e2d1b8', '#f8fafc', '#fed7aa', '#d6ccc2'],
+          eastasia:  ['#f1f5f9', '#e2e8f0', '#cbd5e1', '#fee2e2', '#fef3c7'],
+          neon:      ['#1e293b', '#334155', '#475569', '#64748b', '#0f172a'],
+          mena:      ['#f5e1be', '#ead1a6', '#e3c48e', '#f8fafc', '#d6b485'],
+          euro:      ['#f1ece1', '#e6dfd3', '#d9d0c1', '#cbd5e1', '#fef3c7'],
+          med:       ['#f8fafc', '#fef3c7', '#ffedd5', '#fee2e2', '#e0f2fe'],
+          nordic:    ['#b91c1c', '#f59e0b', '#e2e8f0', '#0284c7', '#fef3c7'],
+          savanna:   ['#d6bfa3', '#cbb08f', '#e7d5be', '#f1f5f9', '#c9a679'],
+          brutalist: ['#94a3b8', '#64748b', '#cbd5e1', '#a8a29e', '#78716c']
+        };
+        const pal = archPals[cult.arch] || archPals.euro;
+        const isIsland = cult.biome === 'island' || !c.landlocked;
 
-        // 4x4 city blocks flanking a central boulevard (x in [-4.5..4.5], z in [-4.5..4.5])
-        const coords = [];
-        for (let gx = -3; gx <= 3; gx++) {
-          for (let gz = -3; gz <= 3; gz++) {
-            if (Math.abs(gx) === 0 || Math.abs(gz) === 0) continue; // wide cross-boulevards!
-            if (Math.abs(gx) === 1 && Math.abs(gz) === 1) continue; // central monument plaza!
-            coords.push([gx * 1.48, gz * 1.48]);
+        // Expansive 7x7 city block grid around wide cross-boulevards & central landmark plaza
+        const buildings = [];
+        for (let gx = -4; gx <= 4; gx++) {
+          for (let gz = -4; gz <= 4; gz++) {
+            if (Math.abs(gx) === 0 || Math.abs(gz) === 0) continue; // boulevards
+            if (Math.abs(gx) <= 1 && Math.abs(gz) <= 1) continue;   // grand landmark plaza
+            if (isIsland && gz >= 3) continue;                      // open waterfront/riverfront
+            if (Math.hypot(gx, gz) > 5.05) continue;                // rounded organic island city shape
+            const distC = Math.hypot(gx, gz);
+            const isTower = distC < 3.6 && (cult.arch === 'neon' ? rand() < 0.72 : rand() < (0.28 + popScale * 0.5));
+            const h = isTower
+              ? (2.0 + rand() * 3.1) * (0.65 + popScale * 0.65)
+              : (0.65 + rand() * 1.25) * (0.72 + popScale * 0.4);
+            const col = rand() < 0.14 ? shadeHex(accent, cult.arch === 'neon' ? -15 : 42) : pal[(rand() * pal.length) | 0];
+            buildings.push({
+              x: gx * 1.48 + (rand() - 0.5) * 0.18,
+              z: gz * 1.48 + (rand() - 0.5) * 0.18,
+              w: 0.78 + rand() * 0.36,
+              d: 0.78 + rand() * 0.36,
+              h, color: col,
+              roof: (cult.arch === 'med' || cult.arch === 'nordic') ? '#b45309' : cult.arch === 'eastasia' ? '#7f1d1d' : shadeHex(col, -28),
+              pitched: cult.arch === 'med' || cult.arch === 'nordic' || cult.arch === 'eastasia',
+              winRows: Math.max(2, Math.floor(h * 2.8)),
+              ruinRatio: 0.18 + rand() * 0.44,
+              burnsInWar: rand() < 0.5,
+              fireSeed: rand() * 12,
+              glassy: cult.arch === 'neon' && isTower
+            });
           }
         }
-        // Keep coastal strip open on front edge if not landlocked
-        for (const [bx, bz] of coords) {
-          if (!c.landlocked && bz > 3.9) continue;
-          const distCenter = Math.hypot(bx, bz);
-          const isHighRise = distCenter < 3.4 && rand() < (0.35 + popScale * 0.55);
-          const h = isHighRise
-            ? (1.7 + rand() * 2.5) * (0.65 + popScale * 0.65)
-            : (0.65 + rand() * 1.15) * (0.7 + popScale * 0.4);
-          const w = 0.72 + rand() * 0.36;
-          const d = 0.72 + rand() * 0.36;
-          const color = rand() < 0.2 ? shadeHex(accentColor, 48) : basePal[(rand() * basePal.length) | 0];
-          const winRows = Math.max(2, Math.floor(h * 3.1));
-          const ruinRatio = 0.22 + rand() * 0.46; // remaining fraction when destroyed
-          buildings.push({
-            x: bx + (rand() - 0.5) * 0.14,
-            z: bz + (rand() - 0.5) * 0.14,
-            w, d, h, color,
-            roof: shadeHex(color, -26),
-            winRows,
-            ruinRatio,
-            fireSeed: rand() * 10,
-            burnsInWar: rand() < 0.52,
-            tilt: (rand() - 0.5) * 0.16,
-            rubbleSeed: rand()
-          });
-        }
 
-        // Lush park trees (turn charred stumps in war/nuke)
+        // Culturally authentic flora ring around plazas & waterfront
         const trees = [];
-        for (let i = 0; i < 16; i++) {
-          const ang = (i / 16) * Math.PI * 2 + rand() * 0.3;
-          const r = 1.65 + (i % 2 === 0 ? 0.2 : 3.35);
+        for (let i = 0; i < 30; i++) {
+          const ang = (i / 30) * Math.PI * 2 + rand() * 0.25;
+          const r = (i % 3 === 0) ? 2.1 : (4.3 + rand() * 2.3);
           const tx = Math.cos(ang) * r;
           const tz = Math.sin(ang) * r;
-          if (!c.landlocked && tz > 3.6) continue;
-          trees.push({ x: tx, z: tz, h: 0.48 + rand() * 0.34, s: 0.26 + rand() * 0.14 });
+          if (isIsland && tz > 4.0) continue;
+          trees.push({ x: tx, z: tz, h: 0.55 + rand() * 0.45, s: 0.28 + rand() * 0.18, lean: (rand() - 0.5) * 0.28 });
         }
 
-        // Refugee shelter tents (appear during war/nuke aftermath)
-        const tents = [
-          { x: -1.1, z: 0.9 }, { x: 1.0, z: 0.9 }, { x: -1.2, z: -0.95 },
-          { x: 1.1, z: -0.95 }, { x: -2.2, z: 0.25 }, { x: 2.25, z: -0.25 }
-        ];
-
-        // Live countryball citizens strolling along boulevards
-        const citizens = [];
-        for (let i = 0; i < 14; i++) {
-          const onX = i % 2 === 0;
-          citizens.push({
-            onX,
-            pos: -4.2 + rand() * 8.4,
-            lane: (rand() - 0.5) * 0.72,
-            speed: 0.42 + rand() * 0.55,
-            dir: rand() < 0.5 ? 1 : -1,
-            phase: rand() * Math.PI * 2
-          });
-        }
-
-        // Smoke & ash motes
-        const particles = Array.from({ length: 42 }, () => ({
-          x: (rand() - 0.5) * 10,
-          y: rand() * 5,
-          z: (rand() - 0.5) * 10,
-          sp: 0.45 + rand() * 0.9,
-          sz: 1.5 + rand() * 3.0,
-          p: rand() * Math.PI * 2
+        // Tiny vehicles cruising boulevards
+        const cars = Array.from({ length: 10 }, (_, i) => ({
+          onX: i % 2 === 0,
+          pos: -6.5 + rand() * 13,
+          lane: i % 4 < 2 ? 0.34 : -0.34,
+          dir: i % 4 < 2 ? 1 : -1,
+          speed: 1.15 + rand() * 0.85,
+          col: ['#ef4444', '#facc15', '#38bdf8', '#f8fafc', '#22c55e', accent][i % 6]
         }));
 
-        // Country-specific iconic central landmark
-        let landmark = 'capitol';
-        if (c.name === 'Bangladesh') landmark = 'shaheed';
-        else if (c.name === 'Egypt') landmark = 'pyramid';
-        else if (c.name === 'France') landmark = 'tower';
-        else if (c.name === 'India') landmark = 'dome';
-        else if (c.name === 'Japan') landmark = 'pagoda';
-        else if (c.name === 'United States of America') landmark = 'spire';
+        // Harbor / river boats for coastal & delta nations
+        const boats = isIsland ? Array.from({ length: 4 }, (_, i) => ({
+          pos: -6.5 + i * 3.8,
+          z: 5.1 + (i % 2) * 1.15,
+          speed: 0.42 + rand() * 0.3,
+          dir: i % 2 === 0 ? 1 : -1,
+          col: [accent, '#f8fafc', '#f59e0b', '#0284c7'][i % 4]
+        })) : [];
 
-        return { buildings, trees, tents, citizens, particles, landmark, accentColor, isCoastal: !c.landlocked };
+        // Refugee shelter tents (appear in war/nuke aftermath)
+        const tents = [
+          { x: -1.4, z: 1.3 }, { x: 1.4, z: 1.3 }, { x: -1.5, z: -1.3 }, { x: 1.5, z: -1.3 },
+          { x: -2.6, z: 0.2 }, { x: 2.6, z: -0.2 }, { x: -0.8, z: 2.6 }, { x: 0.9, z: 2.6 }
+        ];
+
+        // Strolling countryball citizens
+        const citizens = Array.from({ length: 18 }, (_, i) => ({
+          onX: i % 2 === 0,
+          pos: -6.0 + rand() * 12,
+          lane: (rand() - 0.5) * 0.85,
+          speed: 0.42 + rand() * 0.55,
+          dir: rand() < 0.5 ? 1 : -1,
+          phase: rand() * Math.PI * 2
+        }));
+
+        // Ambient particles (sakura petals in Japan/Korea, snow in Arctic, ash in War/Nuke!)
+        const particles = Array.from({ length: 58 }, () => ({
+          x: (rand() - 0.5) * 15,
+          y: rand() * 7,
+          z: (rand() - 0.5) * 15,
+          sp: 0.4 + rand() * 0.95,
+          sz: 1.6 + rand() * 3.2
+        }));
+
+        // Soaring birds (peaceful mode)
+        const birds = Array.from({ length: 7 }, (_, i) => ({
+          phase: i * 0.9 + rand(),
+          r: 0.16 + rand() * 0.24,
+          y: 0.16 + rand() * 0.22,
+          sp: 0.28 + rand() * 0.2
+        }));
+
+        return { buildings, trees, cars, boats, tents, citizens, particles, birds, accent, isIsland, cult };
       }
 
       function computeSimStats(cid, mode) {
@@ -8494,7 +9078,7 @@
 
         if (mode === 'before') {
           return {
-            tag: 'PEACEFUL BASELINE', tagColor: '#15803d', tagBg: '#dcfce7',
+            tag: 'PEACEFUL BASELINE', tagColor: '#16a34a',
             pop: basePop, deaths: 0, displaced: 0, dev: 0, nuked: false, rad: 0,
             cond: { label: 'Peaceful & Thriving', icon: '🕊️', color: '#15803d', bg: '#dcfce7' },
             isSim: true
@@ -8504,7 +9088,7 @@
           const d = Math.max(liveDeaths, Math.round(basePop * 0.0018));
           const dp = Math.max(liveDisp, Math.round(d * 3.4));
           return {
-            tag: 'SIMULATED WAR', tagColor: '#b45309', tagBg: '#fef3c7',
+            tag: 'SIMULATED WAR', tagColor: '#f59e0b',
             pop: Math.max(0, basePop - d), deaths: d, displaced: dp, dev: 68, nuked: false, rad: 0,
             cond: { label: 'War-Ravaged City', icon: '🔥', color: '#b91c1c', bg: '#fee2e2' },
             isSim: true
@@ -8514,19 +9098,354 @@
           const d = Math.max(liveDeaths, Math.round(basePop * 0.085));
           const dp = Math.max(liveDisp, Math.round(d * 2.3));
           return {
-            tag: 'SIMULATED NUCLEAR', tagColor: '#991b1b', tagBg: '#fee2e2',
+            tag: 'SIMULATED NUCLEAR', tagColor: '#ef4444',
             pop: Math.max(0, basePop - d), deaths: d, displaced: dp, dev: 96, nuked: true, rad: 82,
             cond: { label: 'Irradiated Wasteland', icon: '☢️', color: '#991b1b', bg: '#fef2f2' },
             isSim: true
           };
         }
         return {
-          tag: 'LIVE NATION STATE', tagColor: '#1e40af', tagBg: '#dbeafe',
+          tag: 'LIVE NATION STATE', tagColor: '#38bdf8',
           pop: livePop, deaths: liveDeaths, displaced: liveDisp, dev: liveDev, nuked: liveNuked,
           rad: liveNuked ? Math.max(15, Math.round(G.radiation || 0)) : Math.round((G.radiation || 0) * 0.35),
           cond: getCountryCondition(cid),
           isSim: false
         };
+      }
+
+      // Draw rich geographic horizon tailored to each country's biome (Aurora, Alps/Himalayas, Dunes, Volcano, Ocean!)
+      function drawBiomeHorizon(ctx, W, H, cult, dev, nuked, t) {
+        const horizY = H * 0.56;
+        // Sky gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, horizY + 40);
+        if (nuked) {
+          sky.addColorStop(0, '#09090b'); sky.addColorStop(0.55, '#363b21'); sky.addColorStop(1, '#71713b');
+        } else if (dev >= 0.45) {
+          sky.addColorStop(0, '#18181b'); sky.addColorStop(0.52, '#4c322c'); sky.addColorStop(1, '#b45309');
+        } else if (dev >= 0.14) {
+          sky.addColorStop(0, '#334155'); sky.addColorStop(0.6, '#94a3b8'); sky.addColorStop(1, '#fed7aa');
+        } else {
+          sky.addColorStop(0, cult.sky[0]); sky.addColorStop(0.58, cult.sky[1]); sky.addColorStop(1, cult.sky[2]);
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        // Stars + Aurora Borealis for Nordic/Arctic countries!
+        if (cult.biome === 'arctic' && !nuked && dev < 0.45) {
+          for (let i = 0; i < 42; i++) {
+            const sx = ((i * 97.3) % W);
+            const sy = ((i * 43.1) % (horizY * 0.65));
+            ctx.fillStyle = `rgba(255,255,255,${(0.35 + 0.5 * Math.abs(Math.sin(t + i))).toFixed(2)})`;
+            ctx.fillRect(sx, sy, 2, 2);
+          }
+          ctx.save();
+          for (let band = 0; band < 3; band++) {
+            const ag = ctx.createLinearGradient(0, horizY * 0.12, 0, horizY * 0.68);
+            ag.addColorStop(0, 'rgba(16,185,129,0)');
+            ag.addColorStop(0.5, band === 1 ? 'rgba(56,189,248,0.28)' : 'rgba(52,211,153,0.34)');
+            ag.addColorStop(1, 'rgba(16,185,129,0)');
+            ctx.fillStyle = ag;
+            ctx.beginPath();
+            ctx.moveTo(0, horizY * 0.65);
+            for (let x = 0; x <= W; x += 40) {
+              const wave = Math.sin(x * 0.008 + t * (0.7 + band * 0.25) + band * 2) * 32;
+              ctx.lineTo(x, horizY * (0.28 + band * 0.08) + wave);
+            }
+            ctx.lineTo(W, horizY * 0.72); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Sun / hazy nuclear glow
+        const sunX = W * 0.76, sunY = H * (nuked ? 0.22 : 0.19);
+        const sunG = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, nuked ? 120 : 95);
+        if (nuked) {
+          sunG.addColorStop(0, 'rgba(217,249,157,0.72)'); sunG.addColorStop(0.5, 'rgba(132,204,22,0.2)'); sunG.addColorStop(1, 'rgba(0,0,0,0)');
+        } else if (dev >= 0.45) {
+          sunG.addColorStop(0, 'rgba(251,146,60,0.68)'); sunG.addColorStop(1, 'rgba(0,0,0,0)');
+        } else {
+          sunG.addColorStop(0, 'rgba(254,249,195,0.95)'); sunG.addColorStop(0.45, 'rgba(254,240,138,0.34)'); sunG.addColorStop(1, 'rgba(255,255,255,0)');
+        }
+        ctx.fillStyle = sunG;
+        ctx.beginPath(); ctx.arc(sunX, sunY, 120, 0, Math.PI * 2); ctx.fill();
+
+        // Ocean / atmospheric floor below horizon so screen NEVER looks like empty black void!
+        const floorG = ctx.createLinearGradient(0, horizY - 8, 0, H);
+        if (nuked) {
+          floorG.addColorStop(0, '#30341e'); floorG.addColorStop(1, '#121214');
+        } else if (dev >= 0.45) {
+          floorG.addColorStop(0, '#443832'); floorG.addColorStop(1, '#18181b');
+        } else if (cult.biome === 'desert') {
+          floorG.addColorStop(0, '#e0b76d'); floorG.addColorStop(1, '#9a6b31');
+        } else if (cult.biome === 'arctic') {
+          floorG.addColorStop(0, '#0c4a6e'); floorG.addColorStop(1, '#082f49');
+        } else {
+          floorG.addColorStop(0, '#0284c7'); floorG.addColorStop(0.45, '#0369a1'); floorG.addColorStop(1, '#0c4a6e');
+        }
+        ctx.fillStyle = floorG;
+        ctx.fillRect(0, horizY - 8, W, H - horizY + 8);
+
+        // Distant geographic silhouettes matching country biome
+        if (cult.biome === 'desert') {
+          // Rolling Sahara / Arabian sand dunes
+          ctx.fillStyle = nuked ? '#292524' : dev > 0.45 ? '#574333' : '#d4a65a';
+          ctx.beginPath(); ctx.moveTo(0, horizY + 12);
+          for (let x = 0; x <= W; x += 36) {
+            ctx.lineTo(x, horizY - 22 + Math.sin(x * 0.0065) * 18 + Math.cos(x * 0.013) * 8);
+          }
+          ctx.lineTo(W, horizY + 24); ctx.closePath(); ctx.fill();
+        } else if (cult.biome === 'alpine' || cult.biome === 'mountain' || cult.biome === 'plains_mtn' || cult.biome === 'karst' || cult.biome === 'volcanic') {
+          // Towering mountain peaks or Mt. Fuji volcanic cone!
+          const mCol = nuked ? '#1f2421' : dev > 0.45 ? '#3f3f46' : (cult.biome === 'karst' ? '#365e69' : '#3b5b78');
+          ctx.fillStyle = mCol;
+          ctx.beginPath(); ctx.moveTo(0, horizY + 12);
+          if (cult.biome === 'volcanic') {
+            ctx.lineTo(W * 0.14, horizY - 12);
+            ctx.lineTo(W * 0.28, horizY - H * 0.22);
+            ctx.lineTo(W * 0.34, horizY - H * 0.22);
+            ctx.lineTo(W * 0.48, horizY - 10);
+            ctx.lineTo(W * 0.68, horizY - 46);
+            ctx.lineTo(W * 0.85, horizY - 14);
+            ctx.lineTo(W, horizY - 38);
+          } else {
+            for (let i = 0; i <= 12; i++) {
+              const px = (i / 12) * W;
+              const pk = (i % 2 === 0 ? 18 : 68 + (i * 19) % 44) * (H / 620);
+              ctx.lineTo(px, horizY - pk);
+            }
+          }
+          ctx.lineTo(W, horizY + 24); ctx.closePath(); ctx.fill();
+          // Snow caps!
+          if (!nuked && dev < 0.55) {
+            ctx.fillStyle = 'rgba(248,250,252,0.88)';
+            if (cult.biome === 'volcanic') {
+              ctx.beginPath();
+              ctx.moveTo(W * 0.28, horizY - H * 0.22); ctx.lineTo(W * 0.34, horizY - H * 0.22);
+              ctx.lineTo(W * 0.38, horizY - H * 0.14); ctx.lineTo(W * 0.31, horizY - H * 0.12); ctx.lineTo(W * 0.24, horizY - H * 0.14);
+              ctx.closePath(); ctx.fill();
+            } else {
+              for (let i = 1; i < 12; i += 2) {
+                const px = (i / 12) * W;
+                const pk = (68 + (i * 19) % 44) * (H / 620);
+                ctx.beginPath(); ctx.moveTo(px, horizY - pk); ctx.lineTo(px - 22, horizY - pk + 26); ctx.lineTo(px + 22, horizY - pk + 26); ctx.closePath(); ctx.fill();
+              }
+            }
+          }
+        } else if (cult.biome === 'delta' || cult.biome === 'tropical' || cult.biome === 'savanna') {
+          ctx.fillStyle = nuked ? '#27272a' : dev > 0.45 ? '#44403c' : cult.biome === 'savanna' ? '#7a6f3d' : '#1f6e49';
+          ctx.beginPath(); ctx.moveTo(0, horizY + 12);
+          for (let x = 0; x <= W; x += 48) {
+            ctx.lineTo(x, horizY - 14 - Math.abs(Math.sin(x * 0.0055)) * 26);
+          }
+          ctx.lineTo(W, horizY + 24); ctx.closePath(); ctx.fill();
+        }
+
+        // Drifting fluffy clouds (black soot banks in war/nuke)
+        for (let i = 0; i < 5; i++) {
+          const cx = ((i * (W * 0.28) + t * (dev > 0.4 ? 22 : 12)) % (W + 220)) - 110;
+          const cy = H * (0.1 + (i % 3) * 0.075);
+          ctx.fillStyle = dev > 0.4 ? 'rgba(30,30,34,0.52)' : 'rgba(255,255,255,0.68)';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 56, 17, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx + 32, cy - 8, 34, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw culturally distinctive 3D trees & flora
+      function drawCulturalTree(ctx, kind, p0, p1, k, dev, i) {
+        if (dev >= 0.72) {
+          // Charred leafless stump in severe war/nuke
+          ctx.strokeStyle = '#18181b';
+          ctx.lineWidth = Math.max(1.8, k * 0.11);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+          return;
+        }
+        const trunkCol = dev > 0.35 ? '#292524' : '#713f12';
+        ctx.strokeStyle = trunkCol;
+        ctx.lineWidth = Math.max(1.8, k * 0.1);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+
+        const sc = 1 - dev * 0.45;
+        if (kind === 'palm') {
+          ctx.strokeStyle = dev > 0.35 ? '#44403c' : '#15803d';
+          ctx.lineWidth = Math.max(1.8, k * 0.07);
+          for (let f = 0; f < 5; f++) {
+            const a = (f / 5) * Math.PI * 2 + 0.3;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.quadraticCurveTo(p1.x + Math.cos(a) * k * 0.28 * sc, p1.y - k * 0.16 * sc, p1.x + Math.cos(a) * k * 0.42 * sc, p1.y + k * 0.14 * sc);
+            ctx.stroke();
+          }
+        } else if (kind === 'sakura') {
+          ctx.fillStyle = dev > 0.35 ? '#6b7280' : (i % 2 === 0 ? '#f9a8d4' : '#fbcfe8');
+          ctx.beginPath(); ctx.arc(p1.x, p1.y, k * 0.34 * sc, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === 'pine' || kind === 'cypress') {
+          ctx.fillStyle = dev > 0.35 ? '#44403c' : '#14532d';
+          const cw = kind === 'cypress' ? k * 0.16 * sc : k * 0.34 * sc;
+          const ch = kind === 'cypress' ? k * 0.65 * sc : k * 0.56 * sc;
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y - ch); ctx.lineTo(p1.x - cw, p1.y + k * 0.1); ctx.lineTo(p1.x + cw, p1.y + k * 0.1); ctx.closePath(); ctx.fill();
+        } else if (kind === 'acacia') {
+          ctx.fillStyle = dev > 0.35 ? '#57534e' : '#4d7c0f';
+          ctx.beginPath(); ctx.ellipse(p1.x, p1.y, k * 0.46 * sc, k * 0.13 * sc, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === 'maple') {
+          ctx.fillStyle = dev > 0.35 ? '#57534e' : (i % 2 === 0 ? '#dc2626' : '#ea580c');
+          ctx.beginPath(); ctx.arc(p1.x, p1.y, k * 0.32 * sc, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === 'cactus') {
+          ctx.strokeStyle = dev > 0.35 ? '#44403c' : '#15803d';
+          ctx.lineWidth = Math.max(3, k * 0.12 * sc);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y - k * 0.2 * sc); ctx.stroke();
+        } else {
+          ctx.fillStyle = dev > 0.35 ? '#57534e' : (i % 2 === 0 ? '#16a34a' : '#22c55e');
+          ctx.beginPath(); ctx.arc(p1.x, p1.y, k * 0.34 * sc, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Render 16+ iconic recognizable country landmarks directly in 3D perspective!
+      function drawCountryLandmark3D(ctx, lm, proj, poly, sc, dev, nuked, t) {
+        if (nuked) return; // replaced by scorched glowing crater!
+        const s = 1 - dev * 0.42;
+        const base = dev > 0.38 ? '#78716c' : '#f8fafc';
+        const gold = dev > 0.38 ? '#57534e' : '#eab308';
+        const ac = dev > 0.38 ? '#57534e' : sc.accent;
+        const box = (x, y0, z, w, h, d, col, topCol) => {
+          const hw = w/2, hd = d/2, y1 = y0 + h;
+          poly([[x-hw,y0,z+hd],[x+hw,y0,z+hd],[x+hw,y1,z+hd],[x-hw,y1,z+hd]], col, '#0f172a', 0.8);
+          poly([[x+hw,y0,z-hd],[x+hw,y0,z+hd],[x+hw,y1,z+hd],[x+hw,y1,z-hd]], shadeHex(col, -20), '#0f172a', 0.8);
+          poly([[x-hw,y0,z-hd],[x-hw,y0,z+hd],[x-hw,y1,z+hd],[x-hw,y1,z-hd]], shadeHex(col, -20), '#0f172a', 0.8);
+          poly([[x-hw,y1,z-hd],[x+hw,y1,z-hd],[x+hw,y1,z+hd],[x-hw,y1,z+hd]], topCol || shadeHex(col, 15), '#0f172a', 0.8);
+        };
+
+        if (lm === 'shaheed_sangsad') {
+          // Bangladesh: Jatiya Sangsad concrete block behind Shaheed Minar + iconic red sun disc!
+          box(0, 0, -0.78, 1.9, 1.05 * s, 0.9, dev > 0.4 ? '#57534e' : '#cbd5e1', '#94a3b8');
+          const sun = proj(0, 0.95 * s, 0.25);
+          if (sun) { ctx.fillStyle = dev > 0.4 ? '#7f1d1d' : '#dc2626'; ctx.beginPath(); ctx.arc(sun.x, sun.y, sun.k * 0.5 * s, 0, Math.PI * 2); ctx.fill(); }
+          for (const [ox, ph] of [[-0.62, 1.35], [-0.3, 1.6], [0, 2.05], [0.3, 1.6], [0.62, 1.35]]) {
+            poly([[ox-0.06,0,0.4],[ox+0.06,0,0.4],[ox+0.06,ph*s,0.34],[ox-0.06,ph*s,0.34]], base, '#0f172a', 0.9);
+          }
+          poly([[-0.32,2.0*s,0.34],[0.32,2.0*s,0.34],[0.32,2.12*s,0.34],[-0.32,2.12*s,0.34]], base, '#0f172a', 0.9);
+        } else if (lm === 'taj' || lm === 'mosque_dome' || lm === 'persian_dome' || lm === 'jerusalem_dome') {
+          const dCol = lm === 'persian_dome' ? '#06b6d4' : lm === 'jerusalem_dome' ? '#facc15' : lm === 'mosque_dome' ? '#94a3b8' : base;
+          box(0, 0, 0, 1.75, 0.95 * s, 1.75, lm === 'taj' ? '#fff7ed' : base, '#e2e8f0');
+          const dm = proj(0, 0.95 * s, 0);
+          if (dm) { ctx.fillStyle = dev > 0.4 ? '#57534e' : dCol; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(dm.x, dm.y, dm.k * 0.58 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+          for (const [mx, mz] of [[-1.05,-1.05],[1.05,-1.05],[-1.05,1.05],[1.05,1.05]]) {
+            box(mx, 0, mz, 0.18, 1.95 * s, 0.18, base, dCol);
+          }
+        } else if (lm === 'faisal') {
+          // Islamabad angular white tent roof + 4 needle minarets
+          const tp = proj(0, 1.95 * s, 0);
+          const cs = [[-1.0,0,-1.0],[1.0,0,-1.0],[1.0,0,1.0],[-1.0,0,1.0]].map(v => proj(v[0],v[1],v[2]));
+          if (tp && cs.every(Boolean)) {
+            for (let i = 0; i < 4; i++) {
+              ctx.fillStyle = i % 2 === 0 ? base : '#e2e8f0'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.8;
+              ctx.beginPath(); ctx.moveTo(tp.x, tp.y); ctx.lineTo(cs[i].x, cs[i].y); ctx.lineTo(cs[(i+1)%4].x, cs[(i+1)%4].y); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+          }
+          for (const [mx, mz] of [[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1]]) box(mx, 0, mz, 0.14, 2.35 * s, 0.14, base, '#cbd5e1');
+        } else if (lm === 'pyramids') {
+          for (const [px, pz, pw, ph] of [[-0.25, -0.15, 1.9, 2.2], [1.15, 0.75, 1.15, 1.35]]) {
+            const top = proj(px, ph * s, pz);
+            const c1 = proj(px-pw/2,0,pz+pw/2), c2 = proj(px+pw/2,0,pz+pw/2), c3 = proj(px+pw/2,0,pz-pw/2);
+            if (top && c1 && c2 && c3) {
+              ctx.fillStyle = dev > 0.4 ? '#57534e' : '#eab308'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 0.8;
+              ctx.beginPath(); ctx.moveTo(top.x,top.y); ctx.lineTo(c1.x,c1.y); ctx.lineTo(c2.x,c2.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = dev > 0.4 ? '#44403c' : '#ca8a04';
+              ctx.beginPath(); ctx.moveTo(top.x,top.y); ctx.lineTo(c2.x,c2.y); ctx.lineTo(c3.x,c3.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+          }
+        } else if (lm === 'eiffel' || lm === 'cn_tower' || lm === 'korea_tower' || lm === 'juche_tower') {
+          const topH = (lm === 'eiffel' ? 3.5 : 3.2) * s;
+          const top = proj(0, topH, 0);
+          const legs = [[-0.65,0,0.65],[0.65,0,0.65],[0.65,0,-0.65],[-0.65,0,-0.65]].map(v => proj(v[0],v[1],v[2]));
+          if (top && legs.every(Boolean)) {
+            ctx.strokeStyle = dev > 0.4 ? '#27272a' : (lm === 'eiffel' ? '#78350f' : '#e2e8f0');
+            ctx.lineWidth = lm === 'eiffel' ? 3.2 : 4.2;
+            for (const lg of legs) { ctx.beginPath(); ctx.moveTo(lg.x, lg.y); ctx.lineTo(top.x, top.y); ctx.stroke(); }
+            if (lm !== 'eiffel') {
+              const pod = proj(0, topH * 0.72, 0);
+              if (pod) { ctx.fillStyle = ac; ctx.beginPath(); ctx.ellipse(pod.x, pod.y, pod.k * 0.42, pod.k * 0.16, 0, 0, Math.PI * 2); ctx.fill(); }
+            }
+          }
+        } else if (lm === 'marina_bay') {
+          // Singapore Marina Bay Sands triple tower + iconic Skypark boat deck!
+          for (const ox of [-0.9, 0, 0.9]) box(ox, 0, 0, 0.42, 2.3 * s, 0.48, '#cbd5e1', '#38bdf8');
+          box(0, 2.3 * s, 0, 2.75, 0.24, 0.72, '#0ea5e9', '#34d399');
+        } else if (lm === 'petronas') {
+          box(-0.55, 0, 0, 0.56, 3.05 * s, 0.56, '#cbd5e1', '#e2e8f0');
+          box(0.55, 0, 0, 0.56, 3.05 * s, 0.56, '#cbd5e1', '#e2e8f0');
+          box(0, 1.45 * s, 0, 0.95, 0.16, 0.22, '#94a3b8', '#f8fafc');
+        } else if (lm === 'burj') {
+          box(0, 0, 0, 0.95, 1.15 * s, 0.95, '#64748b', '#94a3b8');
+          box(0, 1.15 * s, 0, 0.62, 1.35 * s, 0.62, '#94a3b8', '#cbd5e1');
+          box(0, 2.5 * s, 0, 0.34, 1.45 * s, 0.34, '#bae6fd', '#e0f2fe');
+          box(0, 3.95 * s, 0, 0.1, 0.9 * s, 0.1, '#f8fafc', '#fff');
+        } else if (lm === 'fuji_pagoda' || lm === 'greatwall') {
+          const tiers = lm === 'greatwall' ? 3 : 5;
+          for (let tr = 0; tr < tiers; tr++) {
+            const w = 1.45 - tr * 0.2;
+            box(0, tr * 0.52 * s, 0, w, 0.44 * s, w, lm === 'greatwall' ? '#b91c1c' : '#dc2626', '#1e293b');
+          }
+        } else if (lm === 'bigben') {
+          box(-0.7, 0, 0, 1.45, 0.9 * s, 0.95, '#d6b485', '#475569');
+          box(0.45, 0, 0, 0.62, 2.9 * s, 0.62, '#d6b485', '#334155');
+          const cl = proj(0.45, 2.35 * s, 0.35);
+          if (cl) { ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(cl.x, cl.y, cl.k * 0.22, 0, Math.PI * 2); ctx.fill(); }
+        } else if (lm === 'liberty') {
+          box(0, 0, 0, 0.9, 1.2 * s, 0.9, '#cbd5e1', '#94a3b8');
+          box(0, 1.2 * s, 0, 0.42, 1.65 * s, 0.42, '#5eead4', '#2dd4bf');
+          const trch = proj(0.18, 3.15 * s, 0);
+          if (trch) { ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(trch.x, trch.y, trch.k * 0.2, 0, Math.PI * 2); ctx.fill(); }
+        } else if (lm === 'opera') {
+          for (const [ox, hh] of [[-0.75, 1.4], [0, 1.9], [0.75, 1.2]]) {
+            const p0 = proj(ox - 0.38, 0, 0), p1 = proj(ox + 0.38, 0, 0), pt = proj(ox + 0.1, hh * s, -0.15);
+            if (p0 && p1 && pt) {
+              ctx.fillStyle = dev > 0.4 ? '#57534e' : '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.8;
+              ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(pt.x - 16, pt.y + 8, pt.x, pt.y); ctx.lineTo(p1.x, p1.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+          }
+        } else if (lm === 'windmill') {
+          box(0, 0, 0, 0.72, 1.85 * s, 0.72, '#b45309', '#78350f');
+          const hub = proj(0, 1.48 * s, 0.42);
+          if (hub) {
+            ctx.save(); ctx.translate(hub.x, hub.y); ctx.rotate(t * (dev > 0.5 ? 0 : 1.1));
+            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4;
+            for (let b = 0; b < 4; b++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -hub.k * 0.95); ctx.stroke(); }
+            ctx.restore();
+          }
+        } else if (lm === 'kremlin') {
+          box(0, 0, 0, 1.4, 1.15 * s, 1.2, '#b91c1c', '#991b1b');
+          for (const [ox, cc] of [[-0.55,'#ef4444'],[0,'#facc15'],[0.55,'#2563eb']]) {
+            box(ox, 1.15*s, 0, 0.34, 0.55*s, 0.34, base, cc);
+            const dm = proj(ox, 1.82 * s, 0);
+            if (dm) { ctx.fillStyle = dev > 0.4 ? '#44403c' : cc; ctx.beginPath(); ctx.arc(dm.x, dm.y, dm.k * 0.25, 0, Math.PI * 2); ctx.fill(); }
+          }
+        } else if (lm === 'colosseum' || lm === 'parthenon' || lm === 'brandenburg') {
+          box(0, 0, 0, 1.9, 1.15 * s, 0.85, lm === 'parthenon' ? '#f8fafc' : '#e7d5be', '#cbd5e1');
+          for (let c = -0.65; c <= 0.66; c += 0.32) {
+            const p0 = proj(c, 0, 0.45), p1 = proj(c, 0.88 * s, 0.45);
+            if (p0 && p1) { ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); }
+          }
+        } else if (lm === 'maya' || lm === 'borobudur' || lm === 'shwedagon' || lm === 'wat_spire' || lm === 'everest_stupa') {
+          for (let tr = 0; tr < 4; tr++) {
+            const w = 1.95 - tr * 0.38;
+            box(0, tr * 0.42 * s, 0, w, 0.4 * s, w, (lm === 'shwedagon' || lm === 'wat_spire') ? gold : '#d6d3d1', gold);
+          }
+          box(0, 1.68 * s, 0, 0.2, 0.85 * s, 0.2, gold, gold);
+        } else if (lm === 'lighthouse' || lm === 'bungalow') {
+          box(0, 0, 0, 0.62, 2.2 * s, 0.62, '#f8fafc', '#dc2626');
+          const lt = proj(0, 2.28 * s, 0);
+          if (lt) { ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(lt.x, lt.y, lt.k * 0.24, 0, Math.PI * 2); ctx.fill(); }
+        } else {
+          // Distinctive Capitol dome colored with national accent
+          box(0, 0, 0, 1.65, 0.9 * s, 1.45, base, '#cbd5e1');
+          const dm = proj(0, 0.92 * s, 0);
+          if (dm) {
+            ctx.fillStyle = dev > 0.4 ? '#57534e' : ac; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(dm.x, dm.y, dm.k * 0.56 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        }
       }
 
       function renderCountry3DFrame(st, t) {
@@ -8535,69 +9454,21 @@
         const ctx = canvas.getContext('2d');
         const W = canvas.width, H = canvas.height;
         const sim = computeSimStats(st.cid, st.mode);
-        const dev = sim.dev / 100; // 0 (thriving) .. 1 (ruined wasteland)
+        const dev = sim.dev / 100;
         const nuked = sim.nuked;
         const sc = st.scene;
+        const cult = sc.cult;
 
-        // Smooth auto-orbit when not dragging
-        if (st.autoOrbit && !st.dragging) st.yaw += 0.0045;
+        if (st.autoOrbit && !st.dragging) st.yaw += 0.0038;
 
-        // 1. Dynamic sky dome (bright peaceful blue -> ash ember war -> radioactive lime-grey nuke!)
-        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.62);
-        if (nuked) {
-          sky.addColorStop(0, '#18181b');
-          sky.addColorStop(0.55, '#3f3f28');
-          sky.addColorStop(1, '#787142');
-        } else if (dev >= 0.45) {
-          sky.addColorStop(0, '#1f2937');
-          sky.addColorStop(0.58, '#4b3b38');
-          sky.addColorStop(1, '#a16244');
-        } else if (dev >= 0.12) {
-          sky.addColorStop(0, '#475569');
-          sky.addColorStop(0.6, '#94a3b8');
-          sky.addColorStop(1, '#fed7aa');
-        } else {
-          sky.addColorStop(0, '#0284c7');
-          sky.addColorStop(0.52, '#38bdf8');
-          sky.addColorStop(1, '#e0f2fe');
-        }
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, H);
+        // 1. Expansive full-screen sky + geographic biome horizon!
+        drawBiomeHorizon(ctx, W, H, cult, dev, nuked, t);
 
-        // Sun / hazy nuclear glow behind skyline
-        const sunX = W * 0.74, sunY = H * (nuked ? 0.25 : 0.2);
-        const sunG = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, nuked ? 75 : 58);
-        if (nuked) {
-          sunG.addColorStop(0, 'rgba(217, 249, 157, 0.75)');
-          sunG.addColorStop(0.5, 'rgba(132, 204, 22, 0.25)');
-          sunG.addColorStop(1, 'rgba(0,0,0,0)');
-        } else if (dev >= 0.45) {
-          sunG.addColorStop(0, 'rgba(251, 146, 60, 0.65)');
-          sunG.addColorStop(1, 'rgba(0,0,0,0)');
-        } else {
-          sunG.addColorStop(0, 'rgba(254, 249, 195, 0.96)');
-          sunG.addColorStop(0.45, 'rgba(254, 240, 138, 0.38)');
-          sunG.addColorStop(1, 'rgba(255,255,255,0)');
-        }
-        ctx.fillStyle = sunG;
-        ctx.beginPath(); ctx.arc(sunX, sunY, 80, 0, Math.PI * 2); ctx.fill();
-
-        // Soft drifting clouds (dark smoke banks in war/nuke)
-        for (let i = 0; i < 4; i++) {
-          const cx = ((i * 150 + t * (dev > 0.4 ? 14 : 9)) % (W + 140)) - 70;
-          const cy = 24 + (i % 2) * 24;
-          ctx.fillStyle = dev > 0.4 ? 'rgba(39,39,42,0.52)' : 'rgba(255,255,255,0.68)';
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, 42, 13, 0, 0, Math.PI * 2);
-          ctx.ellipse(cx + 22, cy - 6, 26, 12, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Camera projection helpers (true perspective 3D!)
+        // True perspective 3D camera scaled generously to fill the viewport!
         const cosY = Math.cos(st.yaw), sinY = Math.sin(st.yaw);
         const cosP = Math.cos(st.pitch), sinP = Math.sin(st.pitch);
         const camD = st.dist;
-        const fov = Math.min(W, H) * 1.15;
+        const fov = Math.min(W, H) * 1.18;
         const ox = W * 0.5, oy = H * 0.59;
 
         const proj = (x, y, z) => {
@@ -8605,7 +9476,7 @@
           const rz = x * sinY + z * cosY;
           const ry = y * cosP - rz * sinP;
           const dz = y * sinP + rz * cosP + camD;
-          if (dz <= 0.6) return null;
+          if (dz <= 0.7) return null;
           const k = fov / dz;
           return { x: ox + rx * k, y: oy - ry * k, z: dz, k };
         };
@@ -8617,416 +9488,378 @@
             if (!p) return;
             ps.push(p);
           }
-          ctx.beginPath();
-          ctx.moveTo(ps[0].x, ps[0].y);
+          ctx.beginPath(); ctx.moveTo(ps[0].x, ps[0].y);
           for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i].x, ps[i].y);
-          ctx.closePath();
-          ctx.fillStyle = fill;
-          ctx.fill();
+          ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
           if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
         };
 
-        // 2. Ground island slab (lush emerald -> dry brown war -> blackened scorched ash nuke!)
-        const groundCol = nuked ? '#27272a' : dev >= 0.5 ? '#574c41' : dev >= 0.15 ? '#6d8259' : '#4fa357';
-        const edgeCol = nuked ? '#09090b' : '#334155';
-        const slab = 5.6;
-        poly([[-slab, -0.35, -slab], [slab, -0.35, -slab], [slab, -0.35, slab], [-slab, -0.35, slab]], '#1e293b');
-        // Vertical earth cliff edge
-        const faces = [
-          [[-slab, 0, slab], [slab, 0, slab], [slab, -0.35, slab], [-slab, -0.35, slab], '#44403c'],
-          [[slab, 0, -slab], [slab, 0, slab], [slab, -0.35, slab], [slab, -0.35, -slab], '#292524'],
-          [[-slab, 0, -slab], [-slab, 0, slab], [-slab, -0.35, slab], [-slab, -0.35, -slab], '#3f3f46'],
-          [[-slab, 0, -slab], [slab, 0, -slab], [slab, -0.35, -slab], [-slab, -0.35, -slab], '#292524']
-        ];
-        faces.sort((a, b) => {
-          const za = proj((a[0][0]+a[2][0])/2, -0.17, (a[0][2]+a[2][2])/2);
-          const zb = proj((b[0][0]+b[2][0])/2, -0.17, (b[0][2]+b[2][2])/2);
-          return (zb ? zb.z : 0) - (za ? za.z : 0);
-        });
-        for (const f of faces) poly([f[0], f[1], f[2], f[3]], f[4], edgeCol, 0.7);
-        poly([[-slab, 0, -slab], [slab, 0, -slab], [slab, 0, slab], [-slab, 0, slab]], groundCol, edgeCol, 1.0);
+        // 2. Vast Island / Landmass Platform (14.8 x 14.8 units!)
+        const slab = 7.4;
+        const gCol = nuked ? '#27272a' : dev >= 0.5 ? '#574c41' : dev >= 0.15 ? '#6d8259' : cult.ground;
+        poly([[-slab, 0, slab], [slab, 0, slab], [slab, -0.55, slab], [-slab, -0.55, slab]], '#44403c', '#0f172a', 0.8);
+        poly([[slab, 0, -slab], [slab, 0, slab], [slab, -0.55, slab], [slab, -0.55, -slab]], '#292524', '#0f172a', 0.8);
+        poly([[-slab, 0, -slab], [-slab, 0, slab], [-slab, -0.55, slab], [-slab, -0.55, -slab]], '#3f3f46', '#0f172a', 0.8);
+        poly([[-slab, 0, -slab], [slab, 0, -slab], [slab, 0, slab], [-slab, 0, slab]], gCol, '#18181b', 1.2);
 
-        // Coastal harbor strip for non-landlocked nations
-        if (sc.isCoastal) {
-          const waterCol = nuked ? '#3f4f32' : dev >= 0.5 ? '#334155' : '#0284c7';
-          poly([[-slab, 0.015, 3.8], [slab, 0.015, 3.8], [slab, 0.015, slab], [-slab, 0.015, slab]], waterCol);
-          // Animated shimmer lines on harbor water
-          ctx.strokeStyle = nuked ? 'rgba(163,230,53,0.28)' : 'rgba(224,242,254,0.45)';
-          ctx.lineWidth = 1.2;
-          for (let w = 0; w < 3; w++) {
-            const p1 = proj(-4.2 + Math.sin(t + w) * 0.4, 0.02, 4.2 + w * 0.45);
-            const p2 = proj(4.0 + Math.cos(t + w) * 0.4, 0.02, 4.2 + w * 0.45);
-            if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
+        // Coastal harbor / delta riverfront water strip + animated boats
+        if (sc.isIsland) {
+          const wCol = nuked ? '#3f4f32' : dev >= 0.5 ? '#334155' : (cult.biome === 'island' ? '#06b6d4' : '#0284c7');
+          poly([[-slab, 0.015, 4.1], [slab, 0.015, 4.1], [slab, 0.015, slab], [-slab, 0.015, slab]], wCol);
+          ctx.strokeStyle = nuked ? 'rgba(163,230,53,0.28)' : 'rgba(224,242,254,0.5)';
+          ctx.lineWidth = 1.4;
+          for (let w = 0; w < 4; w++) {
+            const a = proj(-6.2 + Math.sin(t + w) * 0.5, 0.025, 4.6 + w * 0.65);
+            const b = proj(6.0 + Math.cos(t + w) * 0.5, 0.025, 4.6 + w * 0.65);
+            if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
           }
         }
 
-        // Cross-boulevards & central plaza
-        const roadCol = nuked ? '#18181b' : dev >= 0.5 ? '#374151' : '#475569';
-        poly([[-slab, 0.01, -0.58], [slab, 0.01, -0.58], [slab, 0.01, 0.58], [-slab, 0.01, 0.58]], roadCol);
-        poly([[-0.58, 0.01, -slab], [0.58, 0.01, -slab], [0.58, 0.01, sc.isCoastal ? 3.8 : slab], [-0.58, 0.01, sc.isCoastal ? 3.8 : slab]], roadCol);
-        // White road center dashes
-        ctx.strokeStyle = dev > 0.6 ? 'rgba(148,163,184,0.25)' : 'rgba(248,250,252,0.72)';
-        ctx.lineWidth = 1.1;
-        for (let k = -4.6; k <= 4.4; k += 1.0) {
-          if (Math.abs(k) < 0.7) continue;
-          const a = proj(k, 0.02, 0), b = proj(k + 0.48, 0.02, 0);
+        // Cross boulevards + road dashes
+        const rCol = nuked ? '#18181b' : dev >= 0.5 ? '#374151' : '#475569';
+        poly([[-slab, 0.012, -0.68], [slab, 0.012, -0.68], [slab, 0.012, 0.68], [-slab, 0.012, 0.68]], rCol);
+        poly([[-0.68, 0.012, -slab], [0.68, 0.012, -slab], [0.68, 0.012, sc.isIsland ? 4.1 : slab], [-0.68, 0.012, sc.isIsland ? 4.1 : slab]], rCol);
+        ctx.strokeStyle = dev > 0.6 ? 'rgba(148,163,184,0.2)' : 'rgba(248,250,252,0.75)';
+        ctx.lineWidth = 1.3;
+        for (let k = -6.4; k <= 6.2; k += 1.2) {
+          if (Math.abs(k) < 1.2) continue;
+          const a = proj(k, 0.02, 0), b = proj(k + 0.55, 0.02, 0);
           if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-          if (!sc.isCoastal || k < 3.2) {
-            const c1 = proj(0, 0.02, k), c2 = proj(0, 0.02, k + 0.48);
+          if (!sc.isIsland || k < 3.4) {
+            const c1 = proj(0, 0.02, k), c2 = proj(0, 0.02, k + 0.55);
             if (c1 && c2) { ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke(); }
           }
         }
 
         // Central plaza or nuclear crater!
         if (nuked) {
-          const cp = proj(0, 0.02, 0);
+          const cp = proj(0, 0.025, 0);
           if (cp) {
-            const crR = cp.k * 1.45;
-            const cg = ctx.createRadialGradient(cp.x, cp.y, crR * 0.1, cp.x, cp.y, crR);
-            cg.addColorStop(0, 'rgba(249,115,22,0.85)');
-            cg.addColorStop(0.32, 'rgba(24,24,27,0.96)');
-            cg.addColorStop(0.75, 'rgba(63,63,70,0.65)');
-            cg.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = cg;
-            ctx.beginPath(); ctx.ellipse(cp.x, cp.y, crR, crR * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+            const crR = cp.k * 2.1;
+            const cg = ctx.createRadialGradient(cp.x, cp.y, crR * 0.08, cp.x, cp.y, crR);
+            cg.addColorStop(0, 'rgba(249,115,22,0.9)'); cg.addColorStop(0.32, 'rgba(24,24,27,0.96)'); cg.addColorStop(0.75, 'rgba(63,63,70,0.68)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(cp.x, cp.y, crR, crR * 0.48, 0, 0, Math.PI * 2); ctx.fill();
           }
         } else {
-          poly([[-1.15, 0.015, -1.15], [1.15, 0.015, -1.15], [1.15, 0.015, 1.15], [-1.15, 0.015, 1.15]], dev >= 0.45 ? '#57534e' : '#e2e8f0', '#334155', 0.8);
+          poly([[-1.65, 0.016, -1.65], [1.65, 0.016, -1.65], [1.65, 0.016, 1.65], [-1.65, 0.016, 1.65]], dev >= 0.45 ? '#57534e' : '#e2e8f0', '#334155', 0.9);
         }
 
-        // 3. Collect all depth-sorted 3D drawables (buildings, landmark, trees, tents, citizens)
+        // 3. Depth-sorted 3D objects
         const items = [];
-        const addBox = (x, y0, z, w, h, d, sideCol, topCol, isBuilding = false, bRef = null) => {
-          const cp = proj(x, y0 + h * 0.4, z);
-          if (!cp) return;
+        for (let i = 0; i < sc.buildings.length; i++) {
+          const b = sc.buildings[i];
+          const h = Math.max(0.2, b.h * (1 - dev * (1 - b.ruinRatio)));
+          const cp = proj(b.x, h * 0.4, b.z);
+          if (!cp) continue;
           items.push({ z: cp.z, draw: () => {
-            const hw = w * 0.5, hd = d * 0.5, y1 = y0 + h;
-            const cA = isBuilding && dev > 0.2 ? shadeHex(sideCol, -Math.round(dev * 58)) : sideCol;
+            const hw = b.w/2, hd = b.d/2;
+            const cA = dev > 0.2 ? shadeHex(b.color, -Math.round(dev * 56)) : b.color;
             const cB = shadeHex(cA, -22);
-            const cT = isBuilding && dev > 0.2 ? shadeHex(topCol, -Math.round(dev * 62)) : topCol;
+            const cT = dev > 0.2 ? shadeHex(b.roof, -Math.round(dev * 56)) : b.roof;
             const q = [
-              [[x-hw,y0,z+hd],[x+hw,y0,z+hd],[x+hw,y1,z+hd],[x-hw,y1,z+hd], cA],
-              [[x+hw,y0,z-hd],[x+hw,y0,z+hd],[x+hw,y1,z+hd],[x+hw,y1,z-hd], cB],
-              [[x-hw,y0,z-hd],[x-hw,y0,z+hd],[x-hw,y1,z+hd],[x-hw,y1,z-hd], cB],
-              [[x-hw,y0,z-hd],[x+hw,y0,z-hd],[x+hw,y1,z-hd],[x-hw,y1,z-hd], cA]
+              [[b.x-hw,0,b.z+hd],[b.x+hw,0,b.z+hd],[b.x+hw,h,b.z+hd],[b.x-hw,h,b.z+hd], cA],
+              [[b.x+hw,0,b.z-hd],[b.x+hw,0,b.z+hd],[b.x+hw,h,b.z+hd],[b.x+hw,h,b.z-hd], cB],
+              [[b.x-hw,0,b.z-hd],[b.x-hw,0,b.z+hd],[b.x-hw,h,b.z+hd],[b.x-hw,h,b.z-hd], cB],
+              [[b.x-hw,0,b.z-hd],[b.x+hw,0,b.z-hd],[b.x+hw,h,b.z-hd],[b.x-hw,h,b.z-hd], cA]
             ];
-            q.sort((a, b) => {
-              const za = proj((a[0][0]+a[2][0])/2, y0+h*0.5, (a[0][2]+a[2][2])/2);
-              const zb = proj((b[0][0]+b[2][0])/2, y0+h*0.5, (b[0][2]+b[2][2])/2);
+            q.sort((a, b2) => {
+              const za = proj((a[0][0]+a[2][0])/2, h*0.5, (a[0][2]+a[2][2])/2);
+              const zb = proj((b2[0][0]+b2[2][0])/2, h*0.5, (b2[0][2]+b2[2][2])/2);
               return (zb ? zb.z : 0) - (za ? za.z : 0);
             });
             for (let fi = 2; fi < 4; fi++) {
               const f = q[fi];
-              poly([f[0], f[1], f[2], f[3]], f[4], '#0f172a', 0.7);
-              // Illuminated warm windows when thriving, dark shattered frames when ruined
-              if (isBuilding && bRef && h > 0.55) {
-                const rows = Math.min(bRef.winRows, Math.max(1, Math.floor(h * 2.6)));
+              poly([f[0], f[1], f[2], f[3]], f[4], '#0f172a', 0.65);
+              if (h > 0.55) {
+                const rows = Math.min(b.winRows, Math.max(1, Math.floor(h * 2.4)));
                 for (let r = 0; r < rows; r++) {
-                  const wy0 = y0 + (r + 0.3) * (h / rows);
-                  const wy1 = wy0 + (h / rows) * 0.48;
-                  const wxA = f[0][0] + (f[1][0] - f[0][0]) * 0.22;
-                  const wzA = f[0][2] + (f[1][2] - f[0][2]) * 0.22;
-                  const wxB = f[0][0] + (f[1][0] - f[0][0]) * 0.78;
-                  const wzB = f[0][2] + (f[1][2] - f[0][2]) * 0.78;
-                  const lit = dev < 0.25 ? ((r + Math.floor(bRef.fireSeed * 3)) % 2 === 0 ? '#fef08a' : '#7dd3fc') : (dev > 0.55 ? '#09090b' : '#334155');
-                  poly([[wxA,wy0,wzA],[wxB,wy0,wzB],[wxB,wy1,wzB],[wxA,wy1,wzA]], lit);
+                  const wy0 = (r + 0.3) * (h / rows), wy1 = wy0 + (h / rows) * 0.45;
+                  const lit = dev < 0.25 ? (b.glassy ? '#38bdf8' : ((r + Math.floor(b.fireSeed * 3)) % 2 === 0 ? '#fef08a' : '#7dd3fc')) : (dev > 0.55 ? '#09090b' : '#334155');
+                  poly([[f[0][0]+(f[1][0]-f[0][0])*0.2,wy0,f[0][2]+(f[1][2]-f[0][2])*0.2],[f[0][0]+(f[1][0]-f[0][0])*0.8,wy0,f[0][2]+(f[1][2]-f[0][2])*0.8],[f[0][0]+(f[1][0]-f[0][0])*0.8,wy1,f[0][2]+(f[1][2]-f[0][2])*0.8],[f[0][0]+(f[1][0]-f[0][0])*0.2,wy1,f[0][2]+(f[1][2]-f[0][2])*0.2]], lit);
                 }
               }
             }
-            poly([[x-hw,y1,z-hd],[x+hw,y1,z-hd],[x+hw,y1,z+hd],[x-hw,y1,z+hd]], cT, '#0f172a', 0.7);
-
-            // Flickering roof fires & billowing smoke on damaged buildings!
-            if (isBuilding && bRef && dev > 0.28 && (bRef.burnsInWar || nuked)) {
-              const fp = proj(x, y1 + 0.08, z);
+            poly([[b.x-hw,h,b.z-hd],[b.x+hw,h,b.z-hd],[b.x+hw,h,b.z+hd],[b.x-hw,h,b.z+hd]], cT, '#0f172a', 0.7);
+            if (b.pitched && dev < 0.35) {
+              const pk = proj(b.x, h + 0.36, b.z);
+              const e1 = proj(b.x-hw,h,b.z+hd), e2 = proj(b.x+hw,h,b.z+hd);
+              if (pk && e1 && e2) { ctx.fillStyle = cT; ctx.beginPath(); ctx.moveTo(pk.x,pk.y); ctx.lineTo(e1.x,e1.y); ctx.lineTo(e2.x,e2.y); ctx.closePath(); ctx.fill(); }
+            }
+            if (dev > 0.28 && (b.burnsInWar || nuked)) {
+              const fp = proj(b.x, h + 0.08, b.z);
               if (fp) {
-                const flick = 0.75 + 0.35 * Math.sin(t * 14 + bRef.fireSeed);
-                const fr = (6 + dev * 7) * (fp.k / 58) * flick;
-                ctx.fillStyle = `rgba(249, 115, 22, 0.85)`;
-                ctx.beginPath(); ctx.arc(fp.x, fp.y - fr * 0.4, fr, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = `rgba(253, 224, 71, 0.9)`;
-                ctx.beginPath(); ctx.arc(fp.x, fp.y - fr * 0.25, fr * 0.5, 0, Math.PI * 2); ctx.fill();
-                // Rising dark smoke puffs
+                const fl = 0.75 + 0.3 * Math.sin(t * 14 + b.fireSeed);
+                const fr = (7 + dev * 9) * (fp.k / 62) * fl;
+                ctx.fillStyle = 'rgba(249,115,22,0.85)'; ctx.beginPath(); ctx.arc(fp.x, fp.y - fr * 0.4, fr, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(253,224,71,0.9)'; ctx.beginPath(); ctx.arc(fp.x, fp.y - fr * 0.25, fr * 0.48, 0, Math.PI * 2); ctx.fill();
                 for (let sp = 0; sp < 3; sp++) {
-                  const rise = ((t * 0.9 + sp * 0.7 + bRef.fireSeed) % 2.1);
-                  const smP = proj(x + Math.sin(t + sp) * 0.14, y1 + 0.2 + rise * 0.85, z);
-                  if (smP) {
-                    ctx.fillStyle = `rgba(30, 30, 34, ${(0.52 * (1 - rise / 2.2)).toFixed(2)})`;
-                    ctx.beginPath(); ctx.arc(smP.x, smP.y, (5 + rise * 8) * (smP.k / 60), 0, Math.PI * 2); ctx.fill();
-                  }
+                  const rise = ((t * 0.9 + sp * 0.75 + b.fireSeed) % 2.4);
+                  const smP = proj(b.x + Math.sin(t + sp) * 0.16, h + 0.2 + rise * 0.95, b.z);
+                  if (smP) { ctx.fillStyle = `rgba(28,28,32,${(0.5 * (1 - rise / 2.5)).toFixed(2)})`; ctx.beginPath(); ctx.arc(smP.x, smP.y, (6 + rise * 10) * (smP.k / 62), 0, Math.PI * 2); ctx.fill(); }
                 }
               }
             }
           }});
-        };
-
-        // Add city buildings scaled by destruction
-        for (let i = 0; i < sc.buildings.length; i++) {
-          const b = sc.buildings[i];
-          const curH = b.h * (1 - dev * (1 - b.ruinRatio));
-          addBox(b.x, 0, b.z, b.w, Math.max(0.18, curH), b.d, b.color, b.roof, true, b);
         }
 
-        // Country-specific iconic central landmark (collapsed / cracked when nuked!)
-        if (!nuked) {
-          const lp = proj(0, 0.8, 0);
-          if (lp) {
-            items.push({ z: lp.z, draw: () => {
-              const lmScale = 1 - dev * 0.45;
-              const col = dev > 0.35 ? '#78716c' : '#f8fafc';
-              if (sc.landmark === 'shaheed') {
-                // Bangladesh Shaheed Minar inspired triple pillars + red sun disk!
-                const sun = proj(0, 0.95 * lmScale, -0.15);
-                if (sun) {
-                  ctx.fillStyle = dev > 0.4 ? '#7f1d1d' : '#dc2626';
-                  ctx.beginPath(); ctx.arc(sun.x, sun.y, sun.k * 0.48 * lmScale, 0, Math.PI * 2); ctx.fill();
-                }
-                for (const oxP of [-0.55, 0, 0.55]) {
-                  const ph = (oxP === 0 ? 1.8 : 1.35) * lmScale;
-                  poly([[oxP-0.08,0,0],[oxP+0.08,0,0],[oxP+0.08,ph,0],[oxP-0.08,ph,0]], col, '#0f172a', 0.9);
-                }
-              } else if (sc.landmark === 'pyramid') {
-                const top = proj(0, 1.95 * lmScale, 0);
-                const c1 = proj(-0.95, 0, -0.95), c2 = proj(0.95, 0, -0.95), c3 = proj(0.95, 0, 0.95), c4 = proj(-0.95, 0, 0.95);
-                if (top && c1 && c2 && c3 && c4) {
-                  ctx.fillStyle = dev > 0.4 ? '#78716c' : '#eab308';
-                  ctx.strokeStyle = '#451a03'; ctx.lineWidth = 0.8;
-                  for (const [a, b, sh] of [[c4, c3, '#fde047'], [c3, c2, '#ca8a04'], [c1, c4, '#a16207']]) {
-                    ctx.fillStyle = dev > 0.4 ? '#57534e' : sh;
-                    ctx.beginPath(); ctx.moveTo(top.x, top.y); ctx.lineTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.closePath(); ctx.fill(); ctx.stroke();
-                  }
-                }
-              } else if (sc.landmark === 'tower') {
-                const top = proj(0, 2.75 * lmScale, 0);
-                const a = proj(-0.55, 0, 0.55), b = proj(0.55, 0, 0.55), c2 = proj(0, 0, -0.55);
-                if (top && a && b && c2) {
-                  ctx.strokeStyle = dev > 0.4 ? '#27272a' : '#78350f';
-                  ctx.lineWidth = 3.2;
-                  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(top.x, top.y); ctx.lineTo(b.x, b.y); ctx.moveTo(c2.x, c2.y); ctx.lineTo(top.x, top.y); ctx.stroke();
-                }
-              } else {
-                // Capitol dome / monument hall (drawn directly inside z-sorted pass)
-                const ch = 0.72 * lmScale, hw = 0.66, hd = 0.66;
-                poly([[-hw,0,hd],[hw,0,hd],[hw,ch,hd],[-hw,ch,hd]], col, '#0f172a', 0.8);
-                poly([[hw,0,-hd],[hw,0,hd],[hw,ch,hd],[hw,ch,-hd]], shadeHex(col, -20), '#0f172a', 0.8);
-                poly([[-hw,0,-hd],[-hw,0,hd],[-hw,ch,hd],[-hw,ch,-hd]], shadeHex(col, -20), '#0f172a', 0.8);
-                poly([[-hw,0,-hd],[hw,0,-hd],[hw,ch,-hd],[-hw,ch,-hd]], col, '#0f172a', 0.8);
-                poly([[-hw,ch,-hd],[hw,ch,-hd],[hw,ch,hd],[-hw,ch,hd]], '#cbd5e1', '#0f172a', 0.8);
-                const dm = proj(0, ch + 0.04, 0);
-                if (dm) {
-                  ctx.fillStyle = dev > 0.4 ? '#57534e' : sc.accentColor;
-                  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.9;
-                  ctx.beginPath(); ctx.arc(dm.x, dm.y, dm.k * 0.46 * lmScale, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-                }
-              }
-            }});
-          }
-        }
+        // Iconic country landmark at center!
+        const lp = proj(0, 0.9, 0);
+        if (lp) items.push({ z: lp.z, draw: () => drawCountryLandmark3D(ctx, cult.lm, proj, poly, sc, dev, nuked, t) });
 
-        // Flagpole flying the real country flag banner!
-        const fpBase = proj(-0.92, 0, 0.92), fpTop = proj(-0.92, 2.25 * (1 - dev * 0.28), 0.92);
-        if (fpBase && fpTop) {
-          items.push({ z: fpBase.z, draw: () => {
-            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.0;
-            ctx.beginPath(); ctx.moveTo(fpBase.x, fpBase.y); ctx.lineTo(fpTop.x, fpTop.y); ctx.stroke();
-            const fw = 22 * (fpTop.k / 58), fh = 13 * (fpTop.k / 58);
-            const wave = Math.sin(t * 5) * 2.5;
-            ctx.fillStyle = sc.accentColor;
-            ctx.strokeStyle = '#09121a'; ctx.lineWidth = 1.0;
-            ctx.beginPath();
-            ctx.moveTo(fpTop.x, fpTop.y);
-            ctx.lineTo(fpTop.x + fw, fpTop.y + wave);
-            ctx.lineTo(fpTop.x + fw, fpTop.y + fh + wave);
-            ctx.lineTo(fpTop.x, fpTop.y + fh);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Waving national flagpole!
+        const f0 = proj(-1.35, 0, 1.35), f1 = proj(-1.35, 2.75 * (1 - dev * 0.28), 1.35);
+        if (f0 && f1) {
+          items.push({ z: f0.z, draw: () => {
+            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(f0.x, f0.y); ctx.lineTo(f1.x, f1.y); ctx.stroke();
+            const fw = 30 * (f1.k / 65), fh = 18 * (f1.k / 65), wv = Math.sin(t * 5) * 3;
+            ctx.fillStyle = sc.accent; ctx.strokeStyle = '#09121a'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(f1.x, f1.y); ctx.lineTo(f1.x + fw, f1.y + wv); ctx.lineTo(f1.x + fw, f1.y + fh + wv); ctx.lineTo(f1.x, f1.y + fh); ctx.closePath(); ctx.fill(); ctx.stroke();
           }});
         }
 
-        // Trees (lush green crowns in peace -> blackened charred stumps in war/nuke!)
+        // Cultural trees
         for (let i = 0; i < sc.trees.length; i++) {
           const tr = sc.trees[i];
-          const p0 = proj(tr.x, 0, tr.z), p1 = proj(tr.x, tr.h * (1 - dev * 0.45), tr.z);
-          if (!p0 || !p1) continue;
-          items.push({ z: p0.z, draw: () => {
-            ctx.strokeStyle = dev > 0.35 ? '#1c1917' : '#713f12';
-            ctx.lineWidth = Math.max(1.4, p0.k * 0.09);
-            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-            if (dev < 0.65) {
-              ctx.fillStyle = dev > 0.3 ? '#6b724b' : (i % 2 === 0 ? '#16a34a' : '#22c55e');
-              ctx.beginPath(); ctx.arc(p1.x, p1.y, p1.k * tr.s * (1 - dev * 0.5), 0, Math.PI * 2); ctx.fill();
-            }
-          }});
+          const p0 = proj(tr.x, 0, tr.z), p1 = proj(tr.x + tr.lean, tr.h * (1 - dev * 0.42), tr.z);
+          if (p0 && p1) items.push({ z: p0.z, draw: () => drawCulturalTree(ctx, cult.tree, p0, p1, p0.k, dev, i) });
         }
 
-        // Refugee shelter tents during war/nuclear aftermath
-        if (dev >= 0.28) {
-          const tentCnt = Math.min(sc.tents.length, Math.ceil(dev * sc.tents.length));
-          for (let i = 0; i < tentCnt; i++) {
-            const te = sc.tents[i];
-            const tp = proj(te.x, 0.14, te.z);
-            if (!tp) continue;
-            items.push({ z: tp.z, draw: () => {
-              const s = tp.k * 0.24;
-              ctx.fillStyle = i % 2 === 0 ? '#e0f2fe' : '#fef3c7';
-              ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.8;
-              ctx.beginPath(); ctx.moveTo(tp.x, tp.y - s); ctx.lineTo(tp.x - s * 1.2, tp.y + s * 0.5); ctx.lineTo(tp.x + s * 1.2, tp.y + s * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Animated cars (only in peaceful/minor damage)
+        if (dev < 0.55) {
+          for (let i = 0; i < sc.cars.length; i++) {
+            const cr = sc.cars[i];
+            const pv = (((cr.pos + t * cr.speed * cr.dir) + 6.8) % 13.6 + 13.6) % 13.6 - 6.8;
+            const cx = cr.onX ? pv : cr.lane, cz = cr.onX ? cr.lane : pv;
+            const cp = proj(cx, 0.12, cz);
+            if (cp) items.push({ z: cp.z, draw: () => {
+              ctx.fillStyle = cr.col; ctx.strokeStyle = '#09121a'; ctx.lineWidth = 0.8;
+              ctx.fillRect(cp.x - cp.k * 0.12, cp.y - cp.k * 0.07, cp.k * 0.24, cp.k * 0.13);
+              ctx.strokeRect(cp.x - cp.k * 0.12, cp.y - cp.k * 0.07, cp.k * 0.24, cp.k * 0.13);
             }});
           }
         }
 
-        // Live strolling countryball citizens (happy & bustling before war, fewer/subdued after war!)
-        const cCount = Math.max(3, Math.round(sc.citizens.length * (1 - dev * 0.65)));
-        const countryNm = countryById[st.cid].name;
-        for (let i = 0; i < cCount; i++) {
-          const cz = sc.citizens[i];
-          const pVal = (((cz.pos + t * cz.speed * cz.dir * (dev > 0.4 ? 0.45 : 1) + 4.4) % 8.8) + 8.8) % 8.8 - 4.4;
-          const x = cz.onX ? pVal : cz.lane;
-          const z = cz.onX ? cz.lane : pVal;
-          const bounce = Math.abs(Math.sin(t * 6 + cz.phase)) * (dev > 0.45 ? 0.04 : 0.12);
-          const cp = proj(x, 0.14 + bounce, z);
-          if (!cp) continue;
-          items.push({ z: cp.z, draw: () => {
-            const r = clamp(cp.k * 0.18, 4.5, 14);
-            ctx.fillStyle = 'rgba(0,0,0,0.32)';
-            ctx.beginPath(); ctx.ellipse(cp.x, cp.y + r * 0.9, r * 0.9, r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
-            drawCachedCountryball(ctx, countryNm, cp.x, cp.y, r, { gear: dev > 0.6 ? 'rebel' : 'none' });
+        // Animated coastal/delta boats!
+        for (let i = 0; i < sc.boats.length; i++) {
+          const bt = sc.boats[i];
+          const bx = (((bt.pos + t * bt.speed * bt.dir) + 6.8) % 13.6 + 13.6) % 13.6 - 6.8;
+          const bp = proj(bx, 0.1, bt.z);
+          if (bp) items.push({ z: bp.z, draw: () => {
+            const sz = bp.k * 0.26;
+            ctx.fillStyle = dev > 0.5 ? '#44403c' : bt.col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.9;
+            ctx.beginPath(); ctx.moveTo(bp.x - sz, bp.y); ctx.lineTo(bp.x + sz, bp.y); ctx.lineTo(bp.x + sz * 0.65, bp.y + sz * 0.42); ctx.lineTo(bp.x - sz * 0.65, bp.y + sz * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
+            if (dev < 0.6) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bp.x, bp.y - sz * 0.9); ctx.lineTo(bp.x + sz * 0.55 * bt.dir, bp.y - sz * 0.1); ctx.lineTo(bp.x, bp.y - sz * 0.1); ctx.closePath(); ctx.fill(); }
           }});
         }
 
-        // Sort far-to-near and paint!
+        // Refugee shelter tents in war/nuke
+        if (dev >= 0.25) {
+          const cnt = Math.min(sc.tents.length, Math.ceil(dev * sc.tents.length));
+          for (let i = 0; i < cnt; i++) {
+            const te = sc.tents[i];
+            const tp = proj(te.x, 0.18, te.z);
+            if (tp) items.push({ z: tp.z, draw: () => {
+              const s = tp.k * 0.28;
+              ctx.fillStyle = i % 2 === 0 ? '#e0f2fe' : '#fef3c7'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.9;
+              ctx.beginPath(); ctx.moveTo(tp.x, tp.y - s); ctx.lineTo(tp.x - s * 1.25, tp.y + s * 0.52); ctx.lineTo(tp.x + s * 1.25, tp.y + s * 0.52); ctx.closePath(); ctx.fill(); ctx.stroke();
+            }});
+          }
+        }
+
+        // Strolling countryball citizens
+        const cCount = Math.max(4, Math.round(sc.citizens.length * (1 - dev * 0.62)));
+        const nm = countryById[st.cid].name;
+        for (let i = 0; i < cCount; i++) {
+          const cz = sc.citizens[i];
+          const pv = (((cz.pos + t * cz.speed * cz.dir * (dev > 0.4 ? 0.42 : 1) + 6.4) % 12.8) + 12.8) % 12.8 - 6.4;
+          const x = cz.onX ? pv : cz.lane, z = cz.onX ? cz.lane : pv;
+          const bounce = Math.abs(Math.sin(t * 5.8 + cz.phase)) * (dev > 0.45 ? 0.04 : 0.14);
+          const cp = proj(x, 0.16 + bounce, z);
+          if (cp) items.push({ z: cp.z, draw: () => {
+            const r = clamp(cp.k * 0.21, 6, 18);
+            ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(cp.x, cp.y + r * 0.9, r * 0.9, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+            drawCachedCountryball(ctx, nm, cp.x, cp.y, r, { gear: dev > 0.62 ? 'rebel' : 'none' });
+          }});
+        }
+
         items.sort((a, b) => b.z - a.z);
         for (let i = 0; i < items.length; i++) items[i].draw();
 
-        // 4. Drifting ash / radioactive motes during war/nuke!
-        if (dev >= 0.25) {
-          const mCount = Math.round(sc.particles.length * dev);
+        // Ambient particles: sakura petals (Japan/Korea), snow (Arctic), glowing ash (War/Nuke)!
+        if (dev >= 0.25 || cult.tree === 'sakura' || cult.biome === 'arctic') {
+          const mCount = dev >= 0.25 ? Math.round(sc.particles.length * dev) : 26;
           for (let i = 0; i < mCount; i++) {
             const pt = sc.particles[i];
-            const px = ((pt.x + t * 0.9 + 5) % 10) - 5;
-            const py = 5 - (((pt.y + t * pt.sp) % 5) + 5) % 5;
+            const px = ((pt.x + t * 1.1 + 7.5) % 15) - 7.5;
+            const py = 7 - (((pt.y + t * pt.sp) % 7) + 7) % 7;
             const sp = proj(px, py, pt.z);
             if (!sp) continue;
-            ctx.fillStyle = nuked && i % 3 === 0 ? 'rgba(190,242,100,0.72)' : 'rgba(226,232,240,0.52)';
+            ctx.fillStyle = dev >= 0.25
+              ? (nuked && i % 3 === 0 ? 'rgba(190,242,100,0.75)' : 'rgba(226,232,240,0.55)')
+              : (cult.tree === 'sakura' ? 'rgba(249,168,212,0.85)' : 'rgba(255,255,255,0.72)');
             ctx.beginPath(); ctx.arc(sp.x, sp.y, pt.sz * (sp.k / 65), 0, Math.PI * 2); ctx.fill();
           }
         }
 
-        // Crisp subtle vignette + floating status badge in top corner
-        ctx.fillStyle = 'rgba(9,18,26,0.72)';
-        ctx.fillRect(8, 8, 134, 21);
-        ctx.strokeStyle = sim.tagColor;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(8, 8, 134, 21);
-        ctx.fillStyle = '#fff';
-        ctx.font = '900 10px ui-rounded, system-ui, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(sim.tag, 15, 22);
+        // Soaring birds in peaceful skies!
+        if (dev < 0.25 && !nuked) {
+          ctx.strokeStyle = 'rgba(15,23,42,0.68)'; ctx.lineWidth = 1.6;
+          for (let i = 0; i < sc.birds.length; i++) {
+            const bd = sc.birds[i];
+            const bx = W * (0.5 + Math.cos(t * bd.sp + bd.phase) * bd.r);
+            const by = H * (bd.y + Math.sin(t * bd.sp * 2 + bd.phase) * 0.025);
+            const flap = Math.sin(t * 7 + bd.phase) * 4;
+            ctx.beginPath(); ctx.moveTo(bx - 7, by + flap); ctx.quadraticCurveTo(bx - 3, by - 3, bx, by); ctx.quadraticCurveTo(bx + 3, by - 3, bx + 7, by + flap); ctx.stroke();
+          }
+        }
       }
 
       function openCountry3DView(cid, initialMode = 'live') {
         const c = countryById[cid];
         if (!c) return;
         stopCountry3DView();
+        if (!modalBackdrop.classList.contains('hidden')) closeModal();
 
+        const cult = getCountryCulture(c);
+        const scene = buildCityScene(c, cult);
         const isMine = G && G.owners[cid] === G.playerId;
-        const devNow = getDevastation(cid);
-        const mode = initialMode || 'live';
-        const scene = buildCityScene(c);
+        const blocs = typeof getCountryAlliances === 'function' ? getCountryAlliances(c.name) : [];
+        const sectors = getCountrySectors(c).slice(0, 4);
 
-        const html = `
-          <div class="modal-title" style="margin-bottom:2px;">🏙️ ${c.name} — 3D View</div>
-          <div class="modal-sub" style="margin-bottom:6px;">${c.capital} · Drag to rotate 360° · Compare Before &amp; After War</div>
+        const root = document.createElement('div');
+        root.id = 'country3dOverlay';
+        root.className = 'v3d-fs';
+        root.innerHTML = `
+          <canvas id="country3dCanvas"></canvas>
 
-          <div class="v3d-tabs">
-            <button class="v3d-tab ${mode === 'before' ? 'active' : ''}" data-m="before" type="button">🕊️ Before War</button>
-            <button class="v3d-tab ${mode === 'live' ? 'active' : ''}" data-m="live" type="button">📍 Live</button>
-            <button class="v3d-tab ${mode === 'war' ? 'active' : ''}" data-m="war" type="button">⚔️ After War</button>
-            <button class="v3d-tab ${mode === 'nuke' ? 'active' : ''}" data-m="nuke" type="button">☢️ After Nuke</button>
-          </div>
-
-          <div class="v3d-wrap">
-            <canvas id="country3dCanvas" width="440" height="255"></canvas>
-            <div class="v3d-ctrls">
-              <button id="v3dRotBtn" type="button" title="Toggle Auto-Rotate">🔄</button>
-              <button id="v3dZoomIn" type="button" title="Zoom In">+</button>
-              <button id="v3dZoomOut" type="button" title="Zoom Out">−</button>
+          <div class="v3d-topbar">
+            <div class="v3d-id">
+              <img src="${getBallDataUrl(c.name, 'none', 64)}" alt="${c.name}" />
+              <div>
+                <div class="v3d-name">${c.name} <span id="v3dModeTag" class="v3d-tag">LIVE</span></div>
+                <div class="v3d-sub">📍 ${cult.lmName} · ${cult.biomeName}</div>
+              </div>
+            </div>
+            <div class="v3d-top-acts">
+              <button id="v3dInfoToggle" class="v3d-icon-btn" type="button">ℹ️ Info</button>
+              <button id="v3dCloseBtn" class="v3d-icon-btn close" type="button" title="Exit 3D View">×</button>
             </div>
           </div>
 
-          <div id="v3dStatsBox" class="v3d-stats"></div>
+          <div id="v3dDrawer" class="v3d-drawer">
+            <div id="v3dStatsBox"></div>
+            <div class="v3d-meta">
+              <div><strong>🏛️ Politics:</strong> ${cult.gov}${blocs.length ? ` · ${blocs.map(b => `${b.icon} ${b.name}`).join(', ')}` : ''}</div>
+              <div><strong>🎭 Culture:</strong> ${cult.culture}</div>
+              <div><strong>🌍 Geography:</strong> ${cult.geo}</div>
+              <div><strong>🌤️ Environment:</strong> ${cult.env}</div>
+              <div><strong>🏭 Industries:</strong> ${sectors.map(s => `${s.icon} ${s.name}`).join(' · ')}</div>
+            </div>
+          </div>
 
-          <div class="act-grid" style="margin-top:8px;">
-            ${isMine && devNow > 0 ? `<button id="v3dRebuildBtn" class="act-btn green full" type="button">🛠️ Rebuild City (-35% Damage · ${fmtInt(Math.max(80, devNow * 12))}g)</button>` : ''}
-            <button id="v3dBackBtn" class="act-btn dark full" type="button">← Back to ${c.name}</button>
+          <div class="v3d-bottom">
+            <div class="v3d-tabs">
+              <button class="v3d-tab ${initialMode === 'before' ? 'active' : ''}" data-m="before" type="button">🕊️ Before War</button>
+              <button class="v3d-tab ${initialMode === 'live' ? 'active' : ''}" data-m="live" type="button">📍 Live State</button>
+              <button class="v3d-tab ${initialMode === 'war' ? 'active' : ''}" data-m="war" type="button">⚔️ After War</button>
+              <button class="v3d-tab ${initialMode === 'nuke' ? 'active' : ''}" data-m="nuke" type="button">☢️ After Nuke</button>
+            </div>
+            <div class="v3d-bctrl">
+              <button id="v3dRotBtn" class="v3d-mini" type="button">🔄 Orbit</button>
+              <button id="v3dZoomIn" class="v3d-mini" type="button">＋</button>
+              <button id="v3dZoomOut" class="v3d-mini" type="button">－</button>
+              ${isMine && getDevastation(cid) > 0 ? `<button id="v3dRebuildBtn" class="v3d-mini rebuild" type="button">🛠️ Rebuild (${fmtInt(Math.max(80, getDevastation(cid) * 12))}g)</button>` : ''}
+            </div>
           </div>
         `;
-        showModal('navy', html, { type: 'view3d', cid });
+        document.body.appendChild(root);
+        _v3dRootEl = root;
 
-        const canvas = document.getElementById('country3dCanvas');
-        const statsBox = document.getElementById('v3dStatsBox');
+        const canvas = root.querySelector('#country3dCanvas');
+        const resize3d = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+          canvas.width = Math.max(320, Math.round(window.innerWidth * dpr));
+          canvas.height = Math.max(320, Math.round(window.innerHeight * dpr));
+          canvas.style.width = window.innerWidth + 'px';
+          canvas.style.height = window.innerHeight + 'px';
+        };
+        resize3d();
 
         _v3dState = {
-          cid, mode, scene, canvas, statsBox,
-          yaw: 0.62, pitch: 0.44, dist: 12.6,
+          cid, mode: initialMode || 'live', scene, canvas,
+          yaw: 0.62, pitch: 0.36, dist: 16.5,
           dragging: false, lastX: 0, lastY: 0, autoOrbit: true
         };
 
         const refreshStats = () => {
-          if (!_v3dState || !_v3dState.statsBox) return;
+          if (!_v3dState) return;
           const s = computeSimStats(cid, _v3dState.mode);
+          const tagEl = root.querySelector('#v3dModeTag');
+          if (tagEl) { tagEl.textContent = s.tag; tagEl.style.background = s.tagColor; }
           const radTxt = s.rad > 0
-            ? `${s.rad}%${(!s.isSim && (G.radTimerSec || 0) > 0) ? ` (⏱ ${fmtTimerMMSS(G.radTimerSec)})` : ' (~30+ real yrs)'}`
+            ? `${s.rad}%${(!s.isSim && (G.radTimerSec || 0) > 0) ? ` (⏱ ${fmtTimerMMSS(G.radTimerSec)})` : ' (~30+ yrs)'}`
             : '0% (Clean)';
-          _v3dState.statsBox.innerHTML = `
+          root.querySelector('#v3dStatsBox').innerHTML = `
             <div class="cond-pill" style="background:${s.cond.bg};color:${s.cond.color};border-color:${s.cond.color};margin-bottom:6px;">
               ${s.cond.icon} ${s.cond.label}${s.isSim ? ' (Simulated)' : ''}
             </div>
             <div class="v3d-sgrid">
               <div><span>👥 Living Pop</span><strong>${fmtExactPop(s.pop)}</strong></div>
-              <div><span>🕊️ Civilians Killed</span><strong style="color:${s.deaths > 0 ? '#fca5a5' : '#86efac'};">${fmtExactPop(s.deaths)}</strong></div>
+              <div><span>🕊️ Civ. Killed</span><strong style="color:${s.deaths > 0 ? '#fca5a5' : '#86efac'};">${fmtExactPop(s.deaths)}</strong></div>
               <div><span>🏕️ Displaced</span><strong style="color:${s.displaced > 0 ? '#fde047' : '#e2e8f0'};">${fmtExactPop(s.displaced)}</strong></div>
-              <div><span>🏚️ City Destroyed</span><strong style="color:${s.dev >= 40 ? '#fca5a5' : '#e2e8f0'};">${s.dev}%</strong></div>
+              <div><span>🏚️ Destroyed</span><strong style="color:${s.dev >= 40 ? '#fca5a5' : '#e2e8f0'};">${s.dev}%</strong></div>
             </div>
-            <div style="font-size:10.5px;font-weight:800;color:#d9f99d;text-align:center;margin-top:5px;">
-              ☢️ Radiation Exposure: ${radTxt}
-            </div>
+            <div style="font-size:10.5px;font-weight:800;color:#d9f99d;text-align:center;margin-top:4px;">☢️ Radiation: ${radTxt}</div>
           `;
         };
         refreshStats();
 
-        modalContent.querySelectorAll('[data-m]').forEach(btn => {
+        const drawer = root.querySelector('#v3dDrawer');
+        // On wide laptop screens keep info drawer nicely visible right away; on mobile collapse cleanly so 3D city shines!
+        if (window.innerWidth < 800) drawer.classList.add('collapsed');
+        root.querySelector('#v3dInfoToggle').addEventListener('click', () => drawer.classList.toggle('collapsed'));
+        root.querySelector('#v3dCloseBtn').addEventListener('click', () => {
+          stopCountry3DView();
+          if (G && G.owners[cid] === G.playerId) openProductionModal(cid);
+          else openCountryModal(cid);
+        });
+
+        root.querySelectorAll('[data-m]').forEach(btn => {
           btn.addEventListener('click', () => {
             if (!_v3dState) return;
             sfx.buy();
             _v3dState.mode = btn.dataset.m;
-            modalContent.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('active', b.dataset.m === _v3dState.mode));
+            root.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('active', b.dataset.m === _v3dState.mode));
             refreshStats();
           });
         });
 
-        // Orbit drag (mouse & touch!)
+        // Orbit drag + wheel zoom!
         canvas.addEventListener('pointerdown', e => {
           if (!_v3dState) return;
-          _v3dState.dragging = true;
-          _v3dState.lastX = e.clientX; _v3dState.lastY = e.clientY;
+          _v3dState.dragging = true; _v3dState.lastX = e.clientX; _v3dState.lastY = e.clientY;
           try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         });
         canvas.addEventListener('pointermove', e => {
           if (!_v3dState || !_v3dState.dragging) return;
-          const dx = e.clientX - _v3dState.lastX;
-          const dy = e.clientY - _v3dState.lastY;
+          _v3dState.yaw += (e.clientX - _v3dState.lastX) * 0.008;
+          _v3dState.pitch = clamp(_v3dState.pitch + (e.clientY - _v3dState.lastY) * 0.006, 0.14, 0.85);
           _v3dState.lastX = e.clientX; _v3dState.lastY = e.clientY;
-          _v3dState.yaw += dx * 0.011;
-          _v3dState.pitch = clamp(_v3dState.pitch + dy * 0.008, 0.2, 0.92);
         });
         const stopDrag = () => { if (_v3dState) _v3dState.dragging = false; };
         canvas.addEventListener('pointerup', stopDrag);
         canvas.addEventListener('pointercancel', stopDrag);
+        canvas.addEventListener('wheel', e => {
+          if (!_v3dState) return;
+          e.preventDefault();
+          _v3dState.dist = clamp(_v3dState.dist + (e.deltaY > 0 ? 1.2 : -1.2), 9.0, 26.0);
+        }, { passive: false });
 
-        document.getElementById('v3dRotBtn').addEventListener('click', () => { if (_v3dState) _v3dState.autoOrbit = !_v3dState.autoOrbit; });
-        document.getElementById('v3dZoomIn').addEventListener('click', () => { if (_v3dState) _v3dState.dist = Math.max(7.2, _v3dState.dist - 1.6); });
-        document.getElementById('v3dZoomOut').addEventListener('click', () => { if (_v3dState) _v3dState.dist = Math.min(20.0, _v3dState.dist + 1.6); });
-
-        const rb = document.getElementById('v3dRebuildBtn');
+        root.querySelector('#v3dRotBtn').addEventListener('click', () => { if (_v3dState) _v3dState.autoOrbit = !_v3dState.autoOrbit; });
+        root.querySelector('#v3dZoomIn').addEventListener('click', () => { if (_v3dState) _v3dState.dist = Math.max(9.0, _v3dState.dist - 2.0); });
+        root.querySelector('#v3dZoomOut').addEventListener('click', () => { if (_v3dState) _v3dState.dist = Math.min(26.0, _v3dState.dist + 2.0); });
+        const rb = root.querySelector('#v3dRebuildBtn');
         if (rb) rb.addEventListener('click', () => {
           const cost = Math.max(80, getDevastation(cid) * 12);
           if (G.gold < cost) { sfx.error(); showToast(`Need ${fmtInt(cost)}g to rebuild!`, true); return; }
@@ -9034,26 +9867,19 @@
           G.warDamage[cid] = Math.max(0, (G.warDamage[cid] || 0) - 35);
           if (G.warDamage[cid] <= 1) delete G.warDamage[cid];
           G.stability[cid] = Math.min(100, (G.stability[cid] ?? 75) + 15);
-          sfx.winBattle();
-          saveGame(true);
-          updateHud(true);
+          sfx.winBattle(); saveGame(true); updateHud(true);
           showToast(`🛠️ Rebuilt ${c.name}! Damage reduced.`);
           openCountry3DView(cid, 'live');
         });
-        document.getElementById('v3dBackBtn').addEventListener('click', () => {
-          stopCountry3DView();
-          if (G && G.owners[cid] === G.playerId) openProductionModal(cid);
-          else openCountryModal(cid);
-        });
 
         let lastStatTick = 0;
+        const onWinResize = () => { if (_v3dState) resize3d(); };
+        window.addEventListener('resize', onWinResize);
+        const origStop = stopCountry3DView;
         const loop3d = (now) => {
-          if (!_v3dState) return;
+          if (!_v3dState || !canvas.isConnected) { window.removeEventListener('resize', onWinResize); return; }
           renderCountry3DFrame(_v3dState, now * 0.001);
-          if (_v3dState.mode === 'live' && now - lastStatTick > 1000) {
-            lastStatTick = now;
-            refreshStats();
-          }
+          if (_v3dState.mode === 'live' && now - lastStatTick > 1000) { lastStatTick = now; refreshStats(); }
           _v3dRaf = requestAnimationFrame(loop3d);
         };
         _v3dRaf = requestAnimationFrame(loop3d);
