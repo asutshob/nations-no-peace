@@ -4007,7 +4007,7 @@
       function ensureExileFields() {
         if (!G) return;
         if (typeof G.homelandThreatTimer !== 'number') {
-          G.homelandThreatTimer = G.difficulty === 'hard' ? 70 : 120;
+          G.homelandThreatTimer = G.difficulty === 'hard' ? 240 : 360;
         }
         if (G.homelandThreat === undefined) G.homelandThreat = null;
         if (G.exile === undefined) G.exile = null;
@@ -4070,23 +4070,23 @@
           return;
         }
         const myPow = getBranchPower('army') + getBranchPower('navy') + getBranchPower('air');
-        // Enemy assault scales strong enough to be a genuine existential danger!
-        const atkPow = Math.max(85, Math.round(myPow * (1.05 + Math.random() * 0.35) + (atk.isSuper ? 35 : 15)));
+        // Enemy assault scales fairly so strong armies can hold their homeland, while superpowers remain dangerous.
+        const atkPow = Math.max(60, Math.round(myPow * (0.72 + Math.random() * 0.42) + (atk.isSuper ? 22 : 8)));
 
         G.homelandThreat = {
           targetId: victimId,
           attackerId: atk.id,
-          timeLeft: 45,
-          maxTime: 45,
+          timeLeft: 55,
+          maxTime: 55,
           atkPow,
           myPowAtIntel: myPow
         };
-        G.homelandThreatTimer = G.difficulty === 'hard' ? 110 : 165;
+        G.homelandThreatTimer = G.difficulty === 'hard' ? 300 : 420;
 
         sfx.alert();
         if (typeof playNukeSiren === 'function') playNukeSiren();
-        addMessage('alert', `🕵️ INTEL: ${atk.name} Targeting ${vc.name}!`, `Secret intelligence intercepted invasion plans against your main country ${vc.name}! Defend or escape to exile within 45s!`, victimId);
-        showToast(`🚨 INTEL ALERT: ${atk.name} attacking ${vc.name} in 45s!`, true);
+        addMessage('alert', `🕵️ INTEL: ${atk.name} Targeting ${vc.name}!`, `Secret intelligence intercepted invasion plans against your main country ${vc.name}! Defend or escape to exile within 55s!`, victimId);
+        showToast(`🚨 INTEL ALERT: ${atk.name} attacking ${vc.name} in 55s!`, true);
         updateExileHud();
         openIntelThreatModal();
         saveGame(true);
@@ -4390,7 +4390,7 @@
           G.stability[hc.id] = 76;
           G.worldRebels = (G.worldRebels || []).filter(id => id !== hc.id);
           G.exile = null;
-          G.homelandThreatTimer = 140;
+          G.homelandThreatTimer = 360;
           G.gold += 180; G.totalGoldEarned += 180;
           G.battlesWon = (G.battlesWon || 0) + 1;
           G.rebelsCrushed = (G.rebelsCrushed || 0) + 1;
@@ -4459,9 +4459,9 @@
           return;
         }
 
-        // Only trigger periodic homeland threat after player has played a bit & isn't mid-battle
-        if (!activeBattles.length && G.timePlayed > 45) {
-          G.homelandThreatTimer -= simDt;
+        // Only trigger periodic homeland threat after player has established themselves & no alert/battle is active
+        if (!activeBattles.length && G.alerts.length === 0 && G.timePlayed > 180) {
+          G.homelandThreatTimer -= dt;
           if (G.homelandThreatTimer <= 0) {
             triggerHomelandIntelThreat(false);
           }
@@ -5120,8 +5120,11 @@
         if (typeof G.tradesDone !== 'number') G.tradesDone = 0;
         if (typeof G.nukes !== 'number') G.nukes = 0;
         if (typeof G.nukesFired !== 'number') G.nukesFired = 0;
-        if (typeof G.worldRebelTimer !== 'number') G.worldRebelTimer = 38;
-        if (typeof G.nextEventTimer !== 'number') G.nextEventTimer = 55;
+        if (typeof G.worldRebelTimer !== 'number') G.worldRebelTimer = 120;
+        else G.worldRebelTimer = Math.max(G.worldRebelTimer, 90);
+        if (typeof G.nextEventTimer !== 'number') G.nextEventTimer = G.difficulty === 'hard' ? 180 : 270;
+        else G.nextEventTimer = Math.max(G.nextEventTimer, 150);
+        if (typeof G.rebelCooldown !== 'number') G.rebelCooldown = G.difficulty === 'hard' ? 90 : 140;
         if (typeof G.nextAlertId !== 'number') G.nextAlertId = 1;
         if (typeof G.nextMsgId !== 'number') G.nextMsgId = 2;
       }
@@ -5209,8 +5212,9 @@
           expelledBlocs: [],
           radiation: 0,
           falloutZones: [],
-          worldRebelTimer: 40,
-          nextEventTimer: 60,
+          worldRebelTimer: 120,
+          nextEventTimer: difficulty === 'hard' ? 180 : 270,
+          rebelCooldown: difficulty === 'hard' ? 120 : 180,
           nextAlertId: 1,
           nextMsgId: 2,
           units,
@@ -5821,7 +5825,8 @@
         G.gold -= cost;
         G.alerts.splice(idx, 1);
         G.rebelsCrushed += 1;
-        G.stability[al.countryId] = 92;
+        G.stability[al.countryId] = 94;
+        G.rebelCooldown = Math.max(G.rebelCooldown || 0, G.difficulty === 'hard' ? 120 : 180);
         sfx.winBattle();
         showToast(`Crushed ${al.kind === 'rebel' ? 'rebels' : 'invaders'} in ${c.name}!`);
         openMsgModal();
@@ -7176,7 +7181,7 @@
               else if (m.kind === 'counter') {
                 const vc = countryById[m.targetId];
                 if (vc && G.owners[m.targetId] === G.playerId) {
-                  G.alerts.push({ id: G.nextAlertId++, kind: 'invasion', countryId: m.targetId, timeLeft: 65, maxTime: 65, blocName: m.blocName, allyName: m.allyName });
+                  G.alerts.push({ id: G.nextAlertId++, kind: 'invasion', countryId: m.targetId, timeLeft: 90, maxTime: 90, blocName: m.blocName, allyName: m.allyName });
                   effects.push({ kind: 'explosion', x: vc.cx, y: vc.cy, t: 0, dur: 0.7 });
                   mapShake = Math.max(mapShake, 5);
                   sfx.alert();
@@ -7214,52 +7219,57 @@
             }
           }
 
-          // Gentle colony stability & rebel uprising cycle
+          // Calm real-time colony stability & rebel uprising cycle (unaffected by 2x/4x speed)
+          G.rebelCooldown = Math.max(0, (G.rebelCooldown || 0) - dt);
+          const maxAlerts = G.difficulty === 'hard' ? 2 : 1;
           const owned = getOwnedIds();
-          if (owned.length >= 2) {
+          if (owned.length >= 3) {
             for (const id of owned) {
               if (id === G.playerId) continue;
               const cur = G.stability[id] ?? 90;
-              if (cur > 25) G.stability[id] = Math.max(25, cur - simDt * 0.14);
-              if (G.stability[id] < 40 && G.alerts.length < 3 && !G.alerts.some(a => a.countryId === id)) {
+              if (cur > 25) G.stability[id] = Math.max(25, cur - dt * 0.045);
+              if (G.stability[id] < 32 && G.rebelCooldown <= 0 && G.alerts.length < maxAlerts && !G.alerts.some(a => a.countryId === id)) {
                 const tc = countryById[id];
-                G.stability[id] = 50;
-                G.alerts.push({ id: G.nextAlertId++, kind: 'rebel', countryId: id, timeLeft: 60, maxTime: 60 });
+                G.stability[id] = 78;
+                G.rebelCooldown = G.difficulty === 'hard' ? 120 : 180;
+                G.alerts.push({ id: G.nextAlertId++, kind: 'rebel', countryId: id, timeLeft: 90, maxTime: 90 });
                 sfx.alert();
                 showToast(`⚠️ Rebels in ${tc.name}! Check ✉️`, true);
               }
             }
           }
-          if (owned.length >= 3 && G.alerts.length < 3) {
-            G.nextEventTimer -= simDt;
+          if (owned.length >= 3 && G.alerts.length < maxAlerts && G.rebelCooldown <= 0) {
+            G.nextEventTimer -= dt;
             if (G.nextEventTimer <= 0) {
-              G.nextEventTimer = G.difficulty === 'hard' ? 40 : 62;
+              G.nextEventTimer = G.difficulty === 'hard' ? 180 : 270;
               const cands = owned.filter(id => id !== G.playerId && !G.alerts.some(a => a.countryId === id));
               if (cands.length) {
                 const tid = cands[(Math.random() * cands.length) | 0];
-                const kind = Math.random() < 0.7 ? 'rebel' : 'invasion';
-                G.alerts.push({ id: G.nextAlertId++, kind, countryId: tid, timeLeft: 60, maxTime: 60 });
+                const kind = Math.random() < 0.55 ? 'rebel' : 'invasion';
+                G.rebelCooldown = G.difficulty === 'hard' ? 120 : 180;
+                G.alerts.push({ id: G.nextAlertId++, kind, countryId: tid, timeLeft: 90, maxTime: 90 });
                 sfx.alert();
                 showToast(`⚠️ ${kind === 'rebel' ? 'Rebels' : 'Invasion'} in ${countryById[tid].name}!`, true);
               }
             }
           }
           for (let i = G.alerts.length - 1; i >= 0; i--) {
-            G.alerts[i].timeLeft -= simDt;
+            G.alerts[i].timeLeft -= dt;
             if (G.alerts[i].timeLeft <= 0) {
               const al = G.alerts[i];
               G.owners[al.countryId] = al.countryId;
               G.defs[al.countryId] = { army: 20, navy: 14, air: 12 };
               G.stability[al.countryId] = 100;
+              G.rebelCooldown = Math.max(G.rebelCooldown || 0, G.difficulty === 'hard' ? 90 : 150);
               G.alerts.splice(i, 1);
               showToast(`Lost control of ${countryById[al.countryId].name}!`, true);
             }
           }
 
-          G.worldRebelTimer -= simDt;
+          G.worldRebelTimer -= dt;
           if (G.worldRebelTimer <= 0) {
-            G.worldRebelTimer = 42;
-            if (G.worldRebels.length < 6) {
+            G.worldRebelTimer = 120;
+            if (G.worldRebels.length < 4) {
               const pool = countries.filter(c => G.owners[c.id] !== G.playerId && !G.worldRebels.includes(c.id) && c.area > 220);
               if (pool.length) {
                 const rc = pool[(Math.random() * pool.length) | 0];
