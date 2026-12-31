@@ -177,7 +177,7 @@
 
     /* ---------- Toast Banner ---------- */
     .toast-bar {
-      position: fixed; top: 84px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: max(56px, calc(env(safe-area-inset-bottom) + 46px)); left: 50%; transform: translateX(-50%);
       z-index: 110; pointer-events: none;
       max-width: min(92vw, 420px);
       background: #102a3a; color: #fff;
@@ -610,6 +610,62 @@
     }
     .mini-stat .l { font-size: 10.5px; font-weight: 800; color: #555; }
     .mini-stat .v { font-size: 15px; font-weight: 900; }
+
+    /* ---------- One-Click Upgrade All Bars ---------- */
+    .upgrade-all-row { display: flex; gap: 6px; margin-bottom: 9px; }
+    .btn-upg-all {
+      flex: 1; border: 2.5px solid var(--ink); border-radius: 10px;
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #1c1917; padding: 8px 8px;
+      font-family: var(--font); font-size: 12.5px; font-weight: 900;
+      cursor: pointer; text-align: center; line-height: 1.22;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.28);
+    }
+    .btn-upg-all.emerald {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+    }
+    .btn-upg-all.sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff;
+    }
+    .btn-upg-all small { display: block; font-size: 10.5px; font-weight: 800; opacity: 0.92; margin-top: 1px; }
+    .btn-upg-all:active { transform: translateY(1px); }
+    .btn-upg-all:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ---------- War Report Ratio Bar ---------- */
+    .war-bar {
+      height: 8px; border-radius: 99px; background: #ef4444;
+      border: 1.5px solid rgba(255,255,255,0.45); overflow: hidden; margin: 4px 0 5px;
+    }
+    .war-bar > span { display: block; height: 100%; background: #4ade80; border-radius: 99px; }
+
+    /* ---------- Live On-Map Battle Phase HUD ---------- */
+    .battle-hud {
+      position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+      z-index: 42; width: min(94vw, 390px);
+      background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+      border: 2.5px solid #fde047; border-radius: 14px;
+      padding: 8px 10px 7px;
+      box-shadow: 0 5px 16px rgba(0,0,0,0.42);
+    }
+    .battle-hud.hidden { display: none; }
+    .bh-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .bh-title { font-size: 13px; font-weight: 900; color: #fde047; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bh-skip {
+      border: 1.5px solid #fff; border-radius: 99px; background: #334155; color: #fff;
+      padding: 3px 9px; font-family: var(--font); font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    }
+    .bh-phases { display: flex; gap: 5px; margin-bottom: 4px; }
+    .bh-pill {
+      flex: 1; text-align: center; padding: 3px 4px; border-radius: 99px;
+      font-size: 11px; font-weight: 900; background: #1e293b; color: #94a3b8;
+      border: 1.5px solid #475569;
+    }
+    .bh-pill.active { background: #f59e0b; color: #1c1917; border-color: #fef08a; }
+    .bh-pill.won { background: #15803d; color: #fff; border-color: #86efac; }
+    .bh-pill.lost { background: #991b1b; color: #fff; border-color: #fca5a5; }
+    .bh-sub { font-size: 11px; font-weight: 800; color: #e2e8f0; text-align: center; }
   </style>
 </head>
 <body>
@@ -1422,8 +1478,229 @@
         Salt: 14, Dye: 26, Rubber: 36, Grain: 16, Coal: 30, Jute: 20, Textiles: 38,
         Gems: 130, Uranium: 155, Copper: 52, Sugar: 19, Vehicles: 105
       };
-            // ---------- PAPER NATION Economy, Units & Territory Colors ----------
+            // ---------- National Flag-Matched Cartographic Colors (All 176 Countries) ----------
+      const COUNTRY_COLORS = {
+        // South Asia
+        'Bangladesh': '#2a9c6e',   // Emerald flag green
+        'India': '#f4993c',        // Tricolor saffron orange
+        'Pakistan': '#3a8c57',     // Dark crescent green
+        'Sri Lanka': '#b8505f',    // Maroon lion banner
+        'Nepal': '#d45a6b',        // Crimson double-pennant
+        'Bhutan': '#f0b13a',       // Thunder-dragon saffron gold
+        'Afghanistan': '#c95c54',  // Red-green-black softened crimson
+
+        // East Asia
+        'China': '#dc6359',        // Imperial flag red
+        'Taiwan': '#d96168',       // Crimson-blue emblem
+        'Japan': '#f2b8bf',        // White & hinomaru sakura blush
+        'South Korea': '#c4dcf5',  // Crisp white-taegeuk sky
+        'North Korea': '#c95d6f',  // Deep crimson-blue
+        'Mongolia': '#5690cc',     // Eternal blue sky stripe
+
+        // Southeast Asia
+        'Myanmar': '#e0c146',      // Yellow-green-red top gold
+        'Thailand': '#7877b8',     // Royal indigo band
+        'Vietnam': '#df5b4d',      // Golden-star red
+        'Laos': '#5678b5',         // Mekong deep blue
+        'Cambodia': '#5273b8',     // Royal blue stripes
+        'Malaysia': '#e8c455',     // Star-crescent gold
+        'Indonesia': '#df6f67',    // Red-white crimson tint
+        'Philippines': '#5f92d6',  // Royal blue half
+        'Brunei': '#f2d95c',       // Sultanate yellow
+        'Timor-Leste': '#d66253',  // Scarlet triangle field
+
+        // Central Asia
+        'Kazakhstan': '#47b6c7',   // Iconic sky turquoise
+        'Uzbekistan': '#5ab8cf',   // Azure-emerald band
+        'Turkmenistan': '#4aa870', // Carpet emerald green
+        'Kyrgyzstan': '#df5f61',   // Solar yurt red
+        'Tajikistan': '#d97268',   // Red-white-green crest
+
+        // Middle East & Gulf
+        'Saudi Arabia': '#349460', // Banner emerald green
+        'Iran': '#6eb372',         // Tricolor top green
+        'Iraq': '#d46d68',         // Crimson-white-black
+        'Syria': '#c96c6a',        // Red band softened
+        'Jordan': '#78b087',       // Pan-Arab sage green
+        'Lebanon': '#e68c8c',      // Cedar red-white
+        'Israel': '#7da8e0',       // Star of David blue
+        'Palestine': '#5ba373',    // Green-black-white
+        'Kuwait': '#52a375',       // Flag green stripe
+        'Qatar': '#9e4762',        // Iconic maroon serrated
+        'United Arab Emirates': '#5ca377', // Gulf emerald
+        'Oman': '#d9696b',         // Omani crimson
+        'Yemen': '#d16a6a',        // Yemeni red band
+        'Turkey': '#db585a',       // Crescent crimson red
+        'Cyprus': '#e6b873',       // Copper island gold
+        'N. Cyprus': '#edd2c7',    // White-crimson tint
+        'Armenia': '#e88b55',      // Apricot band
+        'Azerbaijan': '#4fb4d6',   // Caspian sky blue
+        'Georgia': '#e89ba0',      // St. George cross blush
+
+        // Europe
+        'Russia': '#6d92c4',       // Steel-blue tricolor contrast
+        'Ukraine': '#f0d24a',      // Sunflower wheat gold
+        'Belarus': '#5aa86e',      // Emerald lower band
+        'Poland': '#e8929c',       // White-red soft rose
+        'Germany': '#e8bc4a',      // Gold stripe (distinct vs neighbors)
+        'France': '#578ad4',       // Classic French blue
+        'United Kingdom': '#5273b3', // Union Jack royal navy
+        'Ireland': '#4eb578',      // Shamrock emerald
+        'Italy': '#56ad74',        // Tricolor cypress green
+        'Spain': '#e8a53c',        // Spanish ochre gold
+        'Portugal': '#3d8f61',     // Atlantic forest green
+        'Netherlands': '#ed8f52',  // Iconic House of Orange
+        'Belgium': '#ebd059',      // Tricolor gold center
+        'Switzerland': '#d95757',  // Alpine Swiss red
+        'Austria': '#df6f73',      // Bindenschild red
+        'Sweden': '#f0d04d',       // Nordic cross gold
+        'Norway': '#cf5d69',       // Fjord crimson
+        'Finland': '#a3c8eb',      // Snow & lake blue
+        'Denmark': '#d9626a',      // Dannebrog red
+        'Iceland': '#5889c7',      // Atlantic cobalt
+        'Greece': '#69a5e3',       // Aegean blue
+        'Romania': '#e8c448',      // Center tricolor gold
+        'Hungary': '#6aa876',      // Bottom flag green
+        'Czechia': '#7ba1d6',      // Bohemian blue wedge
+        'Slovakia': '#6893cc',     // Tatra blue band
+        'Bulgaria': '#65ad86',     // Green center band
+        'Serbia': '#c96f7b',       // Serbian crimson-blue
+        'Croatia': '#e07a7a',      // Chequy red tint
+        'Slovenia': '#78a6d9',     // Triglav blue
+        'Bosnia and Herz.': '#5b82c7', // Bosnian blue-gold
+        'Montenegro': '#cc6b5c',   // Crimson-gold banner
+        'Albania': '#c94c4c',      // Double-eagle crimson
+        'Macedonia': '#e06753',    // Sun-burst red-gold
+        'Kosovo': '#5989cc',       // Golden-map blue
+        'Moldova': '#e6cb5c',      // Moldovan gold
+        'Estonia': '#5da2db',      // Cornflower sky blue
+        'Latvia': '#a84c59',       // Carmine red stripe
+        'Lithuania': '#e6be4c',    // Amber-yellow stripe
+        'Luxembourg': '#70bde6',   // Pale azure stripe
+        'Greenland': '#e6d8da',    // Arctic frost & red disk tint
+
+        // North America & Caribbean
+        'United States of America': '#5684c4', // Star-spangled blue
+        'Canada': '#df6b6b',       // Maple leaf crimson
+        'Mexico': '#4ba373',       // Eagle-cactus green
+        'Guatemala': '#7cb8de',    // Quetzal sky blue
+        'Belize': '#567ec2',       // Belize royal blue
+        'Honduras': '#67b0e0',     // Turquoise-azure stripes
+        'El Salvador': '#5b8fd4',  // Cobalt Pacific blue
+        'Nicaragua': '#69a6db',    // Twin blue bands
+        'Costa Rica': '#cf6770',   // Scarlet center band
+        'Panama': '#d97e88',       // Divided red-blue tint
+        'Cuba': '#5b83c7',         // Antilles blue stripes
+        'Jamaica': '#4da662',      // Emerald-gold saltire
+        'Haiti': '#637ec4',        // Indigo-red top half
+        'Dominican Rep.': '#cc6873', // Quartered red-blue
+        'Bahamas': '#48b8c9',      // Aquamarine reef
+        'Puerto Rico': '#d4666e',  // Crimson stripes
+        'Trinidad and Tobago': '#cf595e', // Scarlet banner
+
+        // South America
+        'Brazil': '#4cb866',       // Iconic jungle green
+        'Argentina': '#85c3ed',    // Celeste sky blue
+        'Chile': '#d66567',        // Andean red lower half
+        'Colombia': '#f2d04e',     // Golden top half
+        'Venezuela': '#e8ba42',    // Tricolor top gold
+        'Ecuador': '#edd053',      // Equatorial yellow
+        'Peru': '#d96666',         // Vertical crimson
+        'Bolivia': '#e0c74a',      // Altiplano gold band
+        'Paraguay': '#d6787e',     // Softened crimson band
+        'Uruguay': '#82b6e3',      // Sun-of-May blue stripes
+        'Guyana': '#50b072',       // Green field
+        'Suriname': '#529e69',     // Emerald border bands
+        'Falkland Is.': '#6689ba', // South Atlantic blue
+
+        // North Africa
+        'Egypt': '#dfbe68',        // Desert gold eagle
+        'Libya': '#61a373',        // Green band accent
+        'Tunisia': '#d96266',      // Crimson crescent field
+        'Algeria': '#48a16b',      // Hoist emerald half
+        'Morocco': '#c95759',      // Deep crimson star
+        'W. Sahara': '#c9b48a',    // Warm Saharan sand
+        'Sudan': '#d46d6d',        // Upper red stripe
+        'S. Sudan': '#508c62',     // Lower green stripe
+
+        // West Africa
+        'Nigeria': '#3ea66b',      // Iconic green-white-green
+        'Ghana': '#ebb844',        // Gold Coast center
+        'Senegal': '#5aa86e',      // Hoist green stripe
+        'Mali': '#e8cb52',         // Golden center band
+        'Niger': '#e88b48',        // Sahel orange band
+        'Burkina Faso': '#d96e68', // Upper red band
+        'Guinea': '#e0a952',       // Gold-red-green blend
+        'Guinea-Bissau': '#e6c24c',// Upper gold stripe
+        'Sierra Leone': '#5fb878', // Green top stripe
+        'Liberia': '#cf6d75',      // Crimson-blue stripes
+        'Côte d\'Ivoire': '#f09648', // Iconic orange stripe
+        'Togo': '#529e6e',         // Alternating green bands
+        'Benin': '#d6be4e',        // Upper gold stripe
+        'Gambia': '#5982ba',       // River blue center
+        'Mauritania': '#4aa36c',   // Emerald crescent field
+
+        // Central & East Africa
+        'Cameroon': '#499e75',     // Forest green hoist
+        'Chad': '#5c82bd',         // Deep blue hoist
+        'Central African Rep.': '#8c99cf', // Blue-white-gold tint
+        'Dem. Rep. Congo': '#539ee0', // Iconic sky blue diagonal
+        'Congo': '#53ad72',        // Diagonal green
+        'Gabon': '#52ad7e',        // Equatorial green
+        'Eq. Guinea': '#68ad80',   // Green top stripe
+        'Ethiopia': '#79b85c',     // Green-gold-red top
+        'Eritrea': '#5ba3cf',      // Sea blue lower field
+        'Djibouti': '#6bb8de',     // Light blue band
+        'Somalia': '#68a4e0',      // Starry sky blue
+        'Somaliland': '#5aa873',   // Green top band
+        'Kenya': '#688c66',        // Maasai green-black-red
+        'Uganda': '#edd04e',       // Crane gold band
+        'Tanzania': '#44b57f',     // Green-teal diagonal
+        'Rwanda': '#66b2e0',       // Sky blue upper half
+        'Burundi': '#d67872',      // Crimson saltire triangles
+        'Madagascar': '#e07a6d',   // Red-green horizontal
+
+        // Southern Africa
+        'South Africa': '#429e80', // Iconic green Y-pall
+        'Angola': '#cc585e',       // Crimson upper half
+        'Namibia': '#527cb8',      // Atlantic blue triangle
+        'Botswana': '#80bae0',     // Kalahari sky blue
+        'Zambia': '#4da152',       // Emerald field
+        'Zimbabwe': '#6eb358',     // Green stripes
+        'Mozambique': '#429c8e',   // Teal-green upper band
+        'Malawi': '#c96b63',       // Rising-sun red band
+        'Lesotho': '#5e8fd1',      // Mountain blue stripe
+        'eSwatini': '#698bc2',     // Shield blue border
+
+        // Oceania & Sub-Antarctic
+        'Australia': '#4f82bd',    // Southern Cross navy-blue
+        'New Zealand': '#466ca6',  // Kiwi deep blue
+        'Papua New Guinea': '#c95c5c', // Bird-of-paradise red
+        'Fiji': '#6dbce0',         // Pacific sky blue
+        'Solomon Is.': '#4ea168',  // Green-blue diagonal
+        'Vanuatu': '#4d9e64',      // Forest green lower half
+        'New Caledonia': '#6e8ec4',// Blue-red-green band
+        'Fr. S. Antarctic Lands': '#5a7fb0' // French naval blue
+      };
+
+      function shadeHex(hex, amt) {
+        const h = hex.replace('#', '');
+        const r = clamp(parseInt(h.slice(0, 2), 16) + amt, 0, 255);
+        const g = clamp(parseInt(h.slice(2, 4), 16) + amt, 0, 255);
+        const b = clamp(parseInt(h.slice(4, 6), 16) + amt, 0, 255);
+        return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      }
+
+      function getCountryColor(name) {
+        if (COUNTRY_COLORS[name]) return COUNTRY_COLORS[name];
+        const sp = getFlagSpec(name);
+        if (sp && sp[1] && /^#[0-9a-f]{6}$/i.test(sp[1])) return sp[1];
+        return '#d9ccb2';
+      }
+
+      // ---------- PAPER NATION Economy, Units & Territory Colors ----------
       const TERRITORY_COLORS = [
+        { name: 'Flag Color',  isFlag: true, fill: '#2a9c6e', base: '#1e7a55', edge: '#0a3324' },
         { name: 'Sky Blue',    fill: '#7dc9ff', base: '#5ab4f5', edge: '#0c3b66' },
         { name: 'Mint Green',  fill: '#a8f0a4', base: '#7ee07a', edge: '#18541b' },
         { name: 'Warm Peach',  fill: '#ffc79e', base: '#f7aa74', edge: '#693412' },
@@ -1432,8 +1709,7 @@
         { name: 'Coral Rose',  fill: '#ffb3c4', base: '#f58ea7', edge: '#6b1c30' },
         { name: 'Aqua Teal',   fill: '#90ede2', base: '#5cd9ca', edge: '#0d4d46' },
         { name: 'Soft Sage',   fill: '#c3e0b8', base: '#9ed18c', edge: '#2a4d22' },
-        { name: 'Periwinkle',  fill: '#b0cbff', base: '#85adfa', edge: '#19356e' },
-        { name: 'Parchment',   fill: '#e8d7a8', base: '#d9c07e', edge: '#544112' }
+        { name: 'Periwinkle',  fill: '#b0cbff', base: '#85adfa', edge: '#19356e' }
       ];
 
       const BRANCH_UNITS = {
@@ -1550,8 +1826,15 @@
         return u;
       }
 
-      function getMyColor() {
-        return TERRITORY_COLORS[(G && typeof G.colorIdx === 'number' ? G.colorIdx : startColorIdx) % TERRITORY_COLORS.length];
+      function getMyColor(nameOverride = null, idxOverride = null) {
+        const idx = (idxOverride !== null ? idxOverride : (G && typeof G.colorIdx === 'number' ? G.colorIdx : startColorIdx)) % TERRITORY_COLORS.length;
+        const pal = TERRITORY_COLORS[idx] || TERRITORY_COLORS[0];
+        if (pal.isFlag) {
+          const nm = nameOverride || ((G && countryById[G.playerId]) ? countryById[G.playerId].name : startPickName);
+          const fill = getCountryColor(nm);
+          return { name: `Flag Color (${nm})`, isFlag: true, fill, base: shadeHex(fill, -26), edge: shadeHex(fill, -72) };
+        }
+        return pal;
       }
 
       function getOwnedIds() {
@@ -1635,6 +1918,7 @@
         if (!G.stability) G.stability = {};
         if (!G.prods) G.prods = {};
         for (const c of countries) {
+          G.explored[c.id] = true; // Incognito/explore mode off: all nations revealed by default
           if (typeof G.stability[c.id] !== 'number') G.stability[c.id] = G.owners[c.id] === G.playerId ? 92 : 100;
           if (!G.prods[c.id]) G.prods[c.id] = { mine: 0, infra: 0, tech: 0, tax: 0, farm: 0, port: 0 };
         }
@@ -1690,8 +1974,8 @@
           };
           prods[c.id] = { mine: 0, infra: 0, tech: 0, tax: 0, farm: 0, port: 0 };
           stability[c.id] = 100;
+          explored[c.id] = true; // All nations revealed immediately from game start
         }
-        explored[pc.id] = true;
 
         const units = makeEmptyUnits();
         if (difficulty === 'sandbox') {
@@ -1752,7 +2036,7 @@
             id: 1,
             kind: 'info',
             title: `Welcome to ${pc.name}!`,
-            body: `Capital: ${pc.capital}. Tap any grey country to send an expedition & explore it, tap your own country to upgrade Production, and tap passing planes for bonus gold!`,
+            body: `Capital: ${pc.capital}. All 176 countries are visible with their national colors & full intel! Tap any country to inspect, colonize, or launch an animated war, and use Upgrade All in Industries/Military!`,
             countryId: pc.id,
             read: false
           }]
@@ -1763,6 +2047,9 @@
         speedMult = 1;
         selectedCountryId = pc.id;
         missions.length = 0;
+        activeBattles.length = 0;
+        camGoal = null;
+        if (battleHudEl) battleHudEl.classList.add('hidden');
         crashing.length = 0;
         smoke.length = 0;
         debris.length = 0;
@@ -1779,7 +2066,7 @@
         updateHud(true);
         saveGame(true);
         sfx.winBattle();
-        showToast(`${pc.name} founded! Tap any country to send an expedition!`);
+        showToast(`${pc.name} founded! All 176 nations ready — tap any country to act!`);
       }
 
       // ---------- Canvas & Camera ----------
@@ -1890,6 +2177,7 @@
 
       canvas.addEventListener('pointerdown', e => {
         sfx.unlock();
+        camGoal = null;
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (activePtrs.size === 1) {
@@ -2185,7 +2473,7 @@
         const tc = countryById[targetId];
         if (!fc || !tc) return;
         const dist = Math.hypot(tc.cx - fc.cx, tc.cy - fc.cy);
-        const dur = clamp(0.85 + dist / 480, 0.95, 2.25);
+        const dur = kind === 'attack' ? clamp(0.55 + dist / 650, 0.65, 1.35) : clamp(0.85 + dist / 480, 0.95, 2.25);
         missions.push({
           kind, // 'explore' | 'attack' | 'nuke'
           fromId, targetId,
@@ -2250,38 +2538,8 @@
           loot: 0
         };
 
-        if (overallWin) {
-          const loot = Math.round(60 + tc.baseDef * 3 + tc.baseIncome * 35);
-          report.loot = loot;
-          G.owners[targetId] = G.playerId;
-          G.explored[targetId] = true;
-          G.stability[targetId] = 74;
-          G.worldRebels = (G.worldRebels || []).filter(id => id !== targetId);
-          G.gold += loot;
-          G.totalGoldEarned += loot;
-          G.battlesWon += 1;
-          effects.push({ kind: 'ring', x: tc.cx, y: tc.cy, color: getMyColor().fill, t: 0, dur: 0.9 });
-          addPopup(tc.cx, tc.cy, `+${fmtInt(loot)}`, '#ffdf36', true);
-          mapShake = 6;
-          sfx.winBattle();
-          addMessage('win', `Annexed ${tc.name}!`, `Victory from ${fc.name}! Looted +${fmtInt(loot)} gold.`, targetId);
-          showToast(`Victory! ${tc.name} annexed (+${fmtInt(loot)}g)!`);
-          if (getOwnedIds().length >= countries.length && !G.victoryShown) {
-            G.victoryShown = true;
-            openWarReportModal(report, true);
-            return;
-          }
-        } else {
-          // Small attritional softening on enemy so retries feel rewarding!
-          td.army = Math.max(8, td.army - Math.round(myA * 0.14));
-          td.navy = Math.max(6, td.navy - Math.round(myN * 0.14));
-          td.air = Math.max(6, td.air - Math.round(myF * 0.14));
-          effects.push({ kind: 'puff', x: tc.cx, y: tc.cy, t: 0, dur: 0.55 });
-          sfx.error();
-        }
-        updateHud(true);
-        saveGame(true);
-        openWarReportModal(report, false);
+        // Play live multi-phase shrinking-border & Army/Navy/Air clash before showing War Report!
+        startBattleAnimation(report, false);
       }
 
       function colonizeCountry(fromId, targetId) {
@@ -2300,7 +2558,7 @@
         G.stability[targetId] = 88;
         G.colonizedCount = (G.colonizedCount || 0) + 1;
         G.worldRebels = (G.worldRebels || []).filter(id => id !== targetId);
-        launchMission('explore', fromId || getNearestOwnedId(targetId), targetId);
+        launchMission('colonize', fromId || getNearestOwnedId(targetId), targetId);
         effects.push({ kind: 'ring', x: tc.cx, y: tc.cy, color: getMyColor().fill, t: 0, dur: 0.9 });
         sfx.winBattle();
         showToast(`🏴 ${tc.name} colonized! You now rule ${tc.name}.`);
@@ -2432,8 +2690,6 @@
         if (!G) return;
         if (G.owners[cid] === G.playerId) {
           openProductionModal(cid);
-        } else if (!G.explored[cid]) {
-          openExploreAskModal(cid);
         } else {
           openCountryModal(cid);
         }
@@ -2624,6 +2880,7 @@
               <strong>VS</strong>
               <div class="war-vs-unit"><img src="${getBallDataUrl(tc.name, 'army', 64, true)}" alt="Enemy">${r.enA}</div>
             </div>
+            <div class="war-bar"><span style="width:${Math.round(((r.myA + (r.rebelBonus || 0)) / Math.max(1, r.myA + (r.rebelBonus || 0) + r.enA)) * 100)}%;"></span></div>
             <div>(${r.myA}${r.rebelBonus ? `+${r.rebelBonus}` : ''}) ${r.aWin ? '≥' : '<'} (${r.enA})</div>
           </div>
 
@@ -2634,6 +2891,7 @@
               <strong>VS</strong>
               <div class="war-vs-unit"><img src="${getBallDataUrl(tc.name, 'navy', 64)}" alt="Enemy">${r.enN}</div>
             </div>
+            <div class="war-bar"><span style="width:${Math.round((r.myN / Math.max(1, r.myN + r.enN)) * 100)}%;"></span></div>
             <div>(${r.myN}) ${r.nWin ? '≥' : '<'} (${r.enN})</div>
           </div>
 
@@ -2644,25 +2902,76 @@
               <strong>VS</strong>
               <div class="war-vs-unit"><img src="${getBallDataUrl(tc.name, 'air', 64)}" alt="Enemy">${r.enF}</div>
             </div>
+            <div class="war-bar"><span style="width:${Math.round((r.myF / Math.max(1, r.myF + r.enF)) * 100)}%;"></span></div>
             <div>(${r.myF}) ${r.fWin ? '≥' : '<'} (${r.enF})</div>
           </div>
 
-          <button id="warOkBtn" class="act-btn green full" type="button" style="margin-top:6px;">${triggerVictory ? 'Celebrate Victory!' : 'OK'}</button>
+          <div class="act-grid" style="margin-top:6px;">
+            <button id="warReplayBtn" class="act-btn blue" type="button">🔁 Replay</button>
+            <button id="warOkBtn" class="act-btn green" type="button">${triggerVictory ? 'Victory!' : 'OK'}</button>
+          </div>
         `;
         showModal('indigo', html, { type: 'war' });
+        document.getElementById('warReplayBtn').addEventListener('click', () => {
+          startBattleAnimation({ ...r, _resolved: true }, false);
+        });
         document.getElementById('warOkBtn').addEventListener('click', () => {
           if (triggerVictory) openVictoryModal();
           else closeModal();
         });
       }
 
-      // 4. Steel-Blue Production Panel (exact match to sheet_3 frames 7-8!)
+      // 4. Steel-Blue Production Panel with One-Click Upgrade All!
+      function planProdUpgradeAll(cids) {
+        let goldLeft = Math.floor(G.gold);
+        const simLv = {};
+        let totalLv = 0, totalCost = 0, anyRemaining = false;
+        for (const id of cids) {
+          simLv[id] = { ...(G.prods[id] || {}) };
+        }
+        while (true) {
+          let best = null;
+          for (const id of cids) {
+            for (const s of PROD_SECTORS) {
+              const lv = simLv[id][s.key] || 0;
+              if (lv >= s.maxLv) continue;
+              anyRemaining = true;
+              const cost = getProdCost(s, lv);
+              if (cost <= goldLeft && (!best || cost < best.cost)) {
+                best = { id, key: s.key, cost };
+              }
+            }
+          }
+          if (!best) break;
+          goldLeft -= best.cost;
+          simLv[best.id][best.key] = (simLv[best.id][best.key] || 0) + 1;
+          totalLv += 1;
+          totalCost += best.cost;
+        }
+        return { totalLv, totalCost, simLv, anyRemaining };
+      }
+
+      function applyProdUpgradeAll(cid, cids, label) {
+        const plan = planProdUpgradeAll(cids);
+        if (plan.totalLv <= 0) { sfx.error(); showToast('Not enough gold or all sectors maxed!', true); return; }
+        G.gold -= plan.totalCost;
+        for (const id of cids) G.prods[id] = plan.simLv[id];
+        sfx.winBattle();
+        saveGame(true);
+        updateHud(true);
+        showToast(`⚡ Upgraded +${plan.totalLv} ${label} sector(s) (-${fmtInt(plan.totalCost)}g)!`);
+        openProductionModal(cid);
+      }
+
       function openProductionModal(cid) {
         const c = countryById[cid];
         const p = G.prods[cid];
+        const owned = getOwnedIds();
         const stab = Math.round(G.stability[cid] ?? 100);
         const inc = getCountryIncome(cid);
         const sectors = getCountrySectors(c);
+        const planOne = planProdUpgradeAll([cid]);
+        const planAll = owned.length > 1 ? planProdUpgradeAll(owned) : null;
 
         let html = `
           <div class="modal-title">Industries : ${c.name}</div>
@@ -2670,6 +2979,18 @@
           <div class="stab-wrap">
             <div class="stab-label"><span>Colony Stability</span><span>${stab}%</span></div>
             <div class="stab-bar"><span style="width:${stab}%;background:${stab < 45 ? '#ef4444' : stab < 75 ? '#f59e0b' : '#4ade80'};"></span></div>
+          </div>
+          <div class="upgrade-all-row">
+            <button id="prUpgAllBtn" class="btn-upg-all" type="button" ${planOne.totalLv > 0 ? '' : 'disabled'}>
+              ${planOne.anyRemaining ? `⚡ Upgrade All (+${planOne.totalLv} lv)` : '✅ All Maxed (5/5)'}
+              <small>${planOne.totalLv > 0 ? `🪙 ${fmtInt(planOne.totalCost)} · auto-balances sectors` : planOne.anyRemaining ? 'Need more gold' : 'Every sector at max'}</small>
+            </button>
+            ${planAll ? `
+              <button id="prUpgEmpBtn" class="btn-upg-all emerald" type="button" ${planAll.totalLv > 0 ? '' : 'disabled'}>
+                🌐 All ${owned.length} Nations (+${planAll.totalLv})
+                <small>${planAll.totalLv > 0 ? `🪙 ${fmtInt(planAll.totalCost)}` : planAll.anyRemaining ? 'Need more gold' : 'Empire maxed'}</small>
+              </button>
+            ` : ''}
           </div>
         `;
         for (const s of sectors) {
@@ -2706,6 +3027,10 @@
             openProductionModal(cid);
           });
         });
+        const ua = document.getElementById('prUpgAllBtn');
+        if (ua) ua.addEventListener('click', () => applyProdUpgradeAll(cid, [cid], c.name));
+        const ue = document.getElementById('prUpgEmpBtn');
+        if (ue) ue.addEventListener('click', () => applyProdUpgradeAll(cid, owned, 'empire'));
         const pb = document.getElementById('prPacifyBtn');
         if (pb) pb.addEventListener('click', () => pacifyCountry(cid));
         const bb = document.getElementById('prBaseBtn');
@@ -2717,17 +3042,77 @@
         });
       }
 
-      // 5. Royal Military Panel (Deep Royal Purple + < > arrows matching hi_45!)
+      // 5. Royal Military Panel with Balanced One-Click Upgrade All (Branch & All 3 Branches!)
+      function planMilUpgradeAll(branches) {
+        let goldLeft = Math.floor(G.gold);
+        const adds = {};
+        let totalUnits = 0, totalCost = 0, anyRemaining = false;
+        const entries = [];
+        for (const br of branches) {
+          adds[br] = {};
+          for (const it of BRANCH_UNITS[br]) {
+            const cur = G.units[br][it.key] || 0;
+            const cap = getUnitMax(it);
+            const rem = Math.max(0, cap - cur);
+            if (rem > 0) anyRemaining = true;
+            adds[br][it.key] = 0;
+            entries.push({ br, it, rem });
+          }
+        }
+        // Chunked balanced round-robin so every unit upgrades cleanly in 1 click (instant even at 250k gold!)
+        let guard = 0;
+        while (guard++ < 4000) {
+          const pool = entries.filter(e => e.rem > 0 && e.it.cost <= goldLeft);
+          if (!pool.length) break;
+          let bought = false;
+          const share = Math.max(1, goldLeft / pool.length);
+          for (const e of pool) {
+            if (e.rem <= 0 || e.it.cost > goldLeft) continue;
+            const maxByShare = Math.max(1, Math.floor((share * 0.65) / e.it.cost));
+            const take = Math.min(e.rem, maxByShare, Math.floor(goldLeft / e.it.cost));
+            if (take <= 0) continue;
+            e.rem -= take;
+            const cost = take * e.it.cost;
+            goldLeft -= cost;
+            adds[e.br][e.it.key] += take;
+            totalUnits += take;
+            totalCost += cost;
+            bought = true;
+          }
+          if (!bought) break;
+        }
+        return { totalUnits, totalCost, adds, anyRemaining };
+      }
+
+      function applyMilUpgradeAll(branches, activeBranch, label) {
+        const plan = planMilUpgradeAll(branches);
+        if (plan.totalUnits <= 0) { sfx.error(); showToast('Not enough gold or units maxed!', true); return; }
+        G.gold -= plan.totalCost;
+        for (const br of branches) {
+          for (const k of Object.keys(plan.adds[br])) {
+            G.units[br][k] = (G.units[br][k] || 0) + plan.adds[br][k];
+          }
+        }
+        sfx.winBattle();
+        saveGame(true);
+        updateHud(true);
+        showToast(`⚡ Upgraded +${fmtInt(plan.totalUnits)} ${label} units (-${fmtInt(plan.totalCost)}g)!`);
+        openMilitaryModal(activeBranch);
+      }
+
       let lastMilBranch = 'army';
       function openMilitaryModal(branch = lastMilBranch) {
         lastMilBranch = branch;
         const order = ['army', 'navy', 'air'];
         const bi = order.indexOf(branch);
         const titles = { army: 'Royal Army', navy: 'Royal Navy', air: 'Royal Air Force' };
+        const shortTitles = { army: 'Army', navy: 'Navy', air: 'Air' };
         const labels = { army: 'Army Strength', navy: 'Navy Strength', air: 'Air Force Strength' };
         const home = countryById[G.baseId] || countryById[G.playerId];
         const str = getBranchPower(branch);
         const maxStr = getBranchMax(branch);
+        const pBranch = planMilUpgradeAll([branch]);
+        const pAll3 = planMilUpgradeAll(['army', 'navy', 'air']);
 
         let html = `
           <div style="text-align:center;font-size:15px;font-weight:800;opacity:0.95;">${home.name} ${titles[branch]}</div>
@@ -2738,6 +3123,16 @@
           </div>
           <div class="mil-stars">${renderStars(getBranchStars(str))}</div>
           <button id="milChgBaseBtn" class="mil-base-btn" type="button">Change Military Base ? (${home.name})</button>
+          <div class="upgrade-all-row">
+            <button id="milUpgBranchBtn" class="btn-upg-all" type="button" ${pBranch.totalUnits > 0 ? '' : 'disabled'}>
+              ${pBranch.anyRemaining ? `⚡ Upgrade All ${shortTitles[branch]} (+${fmtInt(pBranch.totalUnits)})` : `✅ ${shortTitles[branch]} Maxed`}
+              <small>${pBranch.totalUnits > 0 ? `🪙 ${fmtInt(pBranch.totalCost)} · all 5 units` : pBranch.anyRemaining ? 'Need more gold' : 'At max cap'}</small>
+            </button>
+            <button id="milUpgAll3Btn" class="btn-upg-all sky" type="button" ${pAll3.totalUnits > 0 ? '' : 'disabled'}>
+              ${pAll3.anyRemaining ? `⚔️ All 3 Branches (+${fmtInt(pAll3.totalUnits)})` : '✅ All Forces Maxed'}
+              <small>${pAll3.totalUnits > 0 ? `🪙 ${fmtInt(pAll3.totalCost)} · Army+Navy+Air` : pAll3.anyRemaining ? 'Need more gold' : 'At max cap'}</small>
+            </button>
+          </div>
         `;
 
         for (const it of BRANCH_UNITS[branch]) {
@@ -2766,6 +3161,10 @@
         document.getElementById('milPrevBtn').addEventListener('click', () => openMilitaryModal(order[(bi + 2) % 3]));
         document.getElementById('milNextBtn').addEventListener('click', () => openMilitaryModal(order[(bi + 1) % 3]));
         document.getElementById('milChgBaseBtn').addEventListener('click', () => openEmpireModal('list'));
+        const ub = document.getElementById('milUpgBranchBtn');
+        if (ub) ub.addEventListener('click', () => applyMilUpgradeAll([branch], branch, shortTitles[branch]));
+        const u3 = document.getElementById('milUpgAll3Btn');
+        if (u3) u3.addEventListener('click', () => applyMilUpgradeAll(['army', 'navy', 'air'], branch, 'total'));
         modalContent.querySelectorAll('[data-buy]').forEach(btn => {
           btn.addEventListener('click', () => buyUnit(branch, btn.dataset.buy, 1));
         });
@@ -2989,7 +3388,7 @@
           G = p;
           ensureFields();
           started = true; paused = false;
-          missions.length = 0; crashing.length = 0; smoke.length = 0; debris.length = 0; craters.length = 0;
+          missions.length = 0; activeBattles.length = 0; camGoal = null; if (battleHudEl) battleHudEl.classList.add('hidden'); crashing.length = 0; smoke.length = 0; debris.length = 0; craters.length = 0;
           planeSpawnTimer = 2.0;
           const pc = countryById[G.playerId] || countries[0];
           document.getElementById('hudAvatar').src = getBallDataUrl(pc.name, 'army', 72);
@@ -3045,9 +3444,9 @@
         const html = `
           <div class="modal-title">? PAPER NATION</div>
           <div class="modal-sub">Draw Your Borders. Rule the World.</div>
-          <div class="list-row"><div><div class="lr-title">1. Tap Any Country or Icon</div><div class="lr-sub">Tap any map, flag, grey smiling ball, or label to view its real Capital, Population, Area, Currency, Languages &amp; top Industries immediately! Send an Expedition for exact troop intel &amp; bonus gold.</div></div></div>
-          <div class="list-row"><div><div class="lr-title">2. Attack or Colonize</div><div class="lr-sub">Launch attacks with animated dot trails &amp; War Report, or peacefully Colonize small/rebel-weakened nations!</div></div></div>
-          <div class="list-row"><div><div class="lr-title">3. Country-Specific Industries</div><div class="lr-sub">Tap any country you rule to upgrade its real industries (like Garments &amp; Jute in Bangladesh, Robotics &amp; Auto in Japan, Oil &amp; Solar in Saudi Arabia)!</div></div></div>
+          <div class="list-row"><div><div class="lr-title">1. Flag-Colored World Map (No Fog!)</div><div class="lr-sub">Every single one of the 176 countries starts visible with its national flag color (e.g. saffron India, emerald Bangladesh) and full Capital, Population, Industries &amp; Military intel!</div></div></div>
+          <div class="list-row"><div><div class="lr-title">2. Animated Wars &amp; Shrinking Borders</div><div class="lr-sub">Attack any nation to watch its borders burn &amp; shrink across live Tank/Army battles, Warship Navy broadsides, and Fighter Jet Air dogfights!</div></div></div>
+          <div class="list-row"><div><div class="lr-title">3. One-Click Upgrade All</div><div class="lr-sub">Use ⚡ Upgrade All inside Industries (one nation or entire empire) and Military (one branch or all 3 branches: Army + Navy + Air) to upgrade everything in one tap!</div></div></div>
           <div class="list-row"><div><div class="lr-title">4. Realistic Aircraft &amp; Crashes</div><div class="lr-sub">Airliners, Cargo turboprops, Fighter jets &amp; Bombers fly across the sky! Tap one to knock it out in a smoky spiral crash (fireball &amp; crater on land, splash on ocean) for gold!</div></div></div>
           <div class="list-row"><div><div class="lr-title">5. Menu, Profile Photo &amp; Offline Save</div><div class="lr-sub">Tap your avatar (top-left) or status pill (bottom-left) to open the Menu, sign in with Google/Email, pick or upload a profile photo, and sync saves across devices. Works offline &amp; auto-saves when you quit!</div></div></div>
         `;
@@ -3122,9 +3521,9 @@
 
       function drawColorPreview() {
         const c = countryByName[startPickName] || countries[0];
-        const pal = TERRITORY_COLORS[startColorIdx % TERRITORY_COLORS.length];
+        const pal = getMyColor(c.name, startColorIdx);
         document.getElementById('colorSwatch').style.background = pal.fill;
-        document.getElementById('colorCountryTitle').textContent = `${c.name} (${pal.name})`;
+        document.getElementById('colorCountryTitle').textContent = `${c.name} (${pal.isFlag ? 'Flag Color' : pal.name})`;
 
         const cw = colorPreviewCanvas.width;
         const ch = colorPreviewCanvas.height;
@@ -3215,6 +3614,7 @@
           popups[i].t += dt;
           if (popups[i].t >= popups[i].dur) popups.splice(i, 1);
         }
+        if (activeBattles.length || camGoal) updateBattles(dt);
 
         // Always animate crash debris/smoke cleanly even briefly while finishing
         for (let i = smoke.length - 1; i >= 0; i--) {
@@ -3603,28 +4003,38 @@
           ctx.stroke(c.path);
         }
 
-        // Pass 2: Clean warm-paper land fills & crisp charcoal ink borders
+        // Pass 2: Vibrant flag-matched national colors & player empire borders!
+        const battleByTarget = {};
+        for (let i = 0; i < activeBattles.length; i++) battleByTarget[activeBattles[i].targetId] = activeBattles[i];
+
         for (let i = 0; i < countries.length; i++) {
           const c = countries[i];
           if (c.maxX < visL || c.minX > visR || c.maxY < visT || c.minY > visB) continue;
+          const ab = battleByTarget[c.id];
+          const isOwned = !!(G && G.owners[c.id] === G.playerId);
 
-          if (G && alertSet.has(c.id)) ctx.fillStyle = pulse > 0.5 ? '#ff9ea3' : '#f07178';
-          else if (G && G.owners[c.id] === G.playerId) ctx.fillStyle = c.id === G.baseId ? pal.base : pal.fill;
-          else if (G && G.explored[c.id]) ctx.fillStyle = '#ffffff';
-          else ctx.fillStyle = '#f5f6ee';
+          if (ab) ctx.fillStyle = ab.defColor;
+          else if (G && alertSet.has(c.id)) ctx.fillStyle = pulse > 0.5 ? '#ff9ea3' : '#f07178';
+          else if (isOwned) ctx.fillStyle = c.id === G.baseId ? pal.base : pal.fill;
+          else ctx.fillStyle = getCountryColor(c.name);
 
           ctx.fill(c.path);
-          ctx.strokeStyle = (c.id === selectedCountryId && started) ? '#0e4c80' : '#1b2b38';
-          ctx.lineWidth = (c.id === selectedCountryId && started) ? lineW * 1.55 : lineW;
+          ctx.strokeStyle = (c.id === selectedCountryId && started) ? '#0e4c80' : isOwned ? pal.edge : '#1b2b38';
+          ctx.lineWidth = (c.id === selectedCountryId && started) ? lineW * 1.65 : isOwned ? lineW * 1.25 : lineW;
           ctx.stroke(c.path);
         }
 
-        // Animated country-to-country expedition / attack dot trails (exact look from video!)
+        // Live shrinking border overlays clipped cleanly inside each contested defender country!
+        for (let i = 0; i < activeBattles.length; i++) {
+          drawBattleTerritory(ctx, activeBattles[i]);
+        }
+
+        // Animated country-to-country expedition / colonize / attack dot trails
         for (let i = 0; i < missions.length; i++) {
           const m = missions[i];
           const p = clamp(m.t / m.dur, 0, 1);
           const dots = 12;
-          const color = m.kind === 'attack' ? '#d92626' : m.kind === 'nuke' ? '#ff6d00' : '#1424e8';
+          const color = m.kind === 'attack' ? '#d92626' : m.kind === 'colonize' ? '#16a34a' : m.kind === 'nuke' ? '#ff6d00' : '#1424e8';
           for (let d = 0; d <= dots; d++) {
             const dp = d / dots;
             if (dp > p) break;
@@ -3695,61 +4105,81 @@
               continue;
             }
 
-            // Explored or Owned country!
-            const r = isBase ? 11.2 / cam.zoom : 8.4 / cam.zoom;
-            if (isAlert) {
-              drawCountryball(ctx, c.name, c.cx, c.cy, r * 1.1, { gear: 'rebel' });
-              addCircleHit(c.id, c.cx, c.cy, r * 1.1, 6, 15);
-            } else if (isBase) {
-              drawCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'crown' });
-              addCircleHit(c.id, c.cx, c.cy, r, 6, 16);
-              if (cam.zoom >= 1.8) {
-                const mr = 6.8 / cam.zoom;
-                const ax = c.cx - 17 / cam.zoom, ay = c.cy + 15 / cam.zoom;
-                const fx = c.cx + 17 / cam.zoom, fy = c.cy + 15 / cam.zoom;
-                drawCountryball(ctx, home.name, ax, ay, mr, { gear: 'army', withWeapon: true });
-                drawCountryball(ctx, home.name, fx, fy, mr, { gear: 'air' });
-                addCircleHit(c.id, ax, ay, mr, 4, 12);
-                addCircleHit(c.id, fx, fy, mr, 4, 12);
-              }
-            } else if (isOwned) {
-              drawCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'army' });
-              addCircleHit(c.id, c.cx, c.cy, r, 5, 14);
-            } else {
-              // Explored neutral/enemy: flag ball centered, mini troop balls arranged neatly ABOVE/SIDES (zero label overlap!)
-              drawCountryball(ctx, c.name, c.cx, c.cy, r, { gear: 'none' });
-              addCircleHit(c.id, c.cx, c.cy, r, 6, 15);
-              if (cam.zoom >= 1.65) {
-                const mr = 6.6 / cam.zoom;
-                const ax = c.cx - 17 / cam.zoom, ay = c.cy - 10 / cam.zoom;
-                const fx = c.cx + 17 / cam.zoom, fy = c.cy - 10 / cam.zoom;
-                drawCountryball(ctx, c.name, ax, ay, mr, { gear: 'army', withWeapon: true });
-                drawCountryball(ctx, c.name, fx, fy, mr, { gear: 'air' });
-                addCircleHit(c.id, ax, ay, mr, 4, 12);
-                addCircleHit(c.id, fx, fy, mr, 4, 12);
-                if (hasRebel) {
-                  const rx = c.cx - 25 / cam.zoom, ry = c.cy + 4 / cam.zoom, rr = 6.4 / cam.zoom;
-                  drawCountryball(ctx, c.name, rx, ry, rr, { gear: 'rebel' });
-                  addCircleHit(c.id, rx, ry, rr, 4, 12);
+            // Zoom-aware LOD so all 176 pre-explored flag-colored nations look super crisp at EVERY zoom level!
+            const isSel = c.id === selectedCountryId && started;
+            const showBall = isBase || isAlert || isOwned || isSel ||
+              (cam.zoom < 1.15 ? (c.area > 4200 || (hasRebel && c.area > 1200))
+               : cam.zoom < 1.85 ? (c.area > 680 || hasRebel)
+               : cam.zoom < 2.65 ? c.area > 140
+               : true);
+            if (!showBall) continue;
+            // Hide static flag ball temporarily while epic battle tanks/ships/jets fight over this country
+            const inBattle = !!battleByTarget[c.id];
+            const ballScale = cam.zoom < 1.15 ? 0.72 : cam.zoom < 1.85 ? 0.88 : 1.0;
+            const r = (isBase ? 11.2 : 8.4) * ballScale / cam.zoom;
+            if (!inBattle) {
+              if (isAlert) {
+                drawCountryball(ctx, c.name, c.cx, c.cy, r * 1.1, { gear: 'rebel' });
+                addCircleHit(c.id, c.cx, c.cy, r * 1.1, 6, 15);
+              } else if (isBase) {
+                drawCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'crown' });
+                addCircleHit(c.id, c.cx, c.cy, r, 6, 16);
+                if (cam.zoom >= 2.1) {
+                  const mr = 6.6 / cam.zoom;
+                  const ax = c.cx - 17 / cam.zoom, ay = c.cy + 15 / cam.zoom;
+                  const fx = c.cx + 17 / cam.zoom, fy = c.cy + 15 / cam.zoom;
+                  drawCountryball(ctx, home.name, ax, ay, mr, { gear: 'army', withWeapon: true });
+                  drawCountryball(ctx, home.name, fx, fy, mr, { gear: 'air' });
+                  addCircleHit(c.id, ax, ay, mr, 4, 12);
+                  addCircleHit(c.id, fx, fy, mr, 4, 12);
                 }
-                if (!c.landlocked) {
-                  const nx = c.cx + 25 / cam.zoom, ny = c.cy + 4 / cam.zoom, nr = 6.2 / cam.zoom;
-                  drawCountryball(ctx, c.name, nx, ny, nr, { gear: 'navy' });
-                  addCircleHit(c.id, nx, ny, nr, 4, 12);
+              } else if (isOwned) {
+                drawCountryball(ctx, home.name, c.cx, c.cy, r, { gear: 'army' });
+                addCircleHit(c.id, c.cx, c.cy, r, 5, 14);
+              } else {
+                drawCountryball(ctx, c.name, c.cx, c.cy, r, { gear: 'none' });
+                addCircleHit(c.id, c.cx, c.cy, r, 6, 14);
+                if (cam.zoom >= 2.45) {
+                  const mr = 6.2 / cam.zoom;
+                  const ax = c.cx - 16 / cam.zoom, ay = c.cy - 10 / cam.zoom;
+                  const fx = c.cx + 16 / cam.zoom, fy = c.cy - 10 / cam.zoom;
+                  drawCountryball(ctx, c.name, ax, ay, mr, { gear: 'army', withWeapon: true });
+                  drawCountryball(ctx, c.name, fx, fy, mr, { gear: 'air' });
+                  addCircleHit(c.id, ax, ay, mr, 4, 12);
+                  addCircleHit(c.id, fx, fy, mr, 4, 12);
+                  if (hasRebel) {
+                    const rx = c.cx - 24 / cam.zoom, ry = c.cy + 4 / cam.zoom, rr = 6.0 / cam.zoom;
+                    drawCountryball(ctx, c.name, rx, ry, rr, { gear: 'rebel' });
+                    addCircleHit(c.id, rx, ry, rr, 4, 12);
+                  }
+                  if (!c.landlocked) {
+                    const nx = c.cx + 24 / cam.zoom, ny = c.cy + 4 / cam.zoom, nr = 5.9 / cam.zoom;
+                    drawCountryball(ctx, c.name, nx, ny, nr, { gear: 'navy' });
+                    addCircleHit(c.id, nx, ny, nr, 4, 12);
+                  }
+                } else if (hasRebel && cam.zoom >= 1.5) {
+                  const rx = c.cx + 11 / cam.zoom, ry = c.cy - 8 / cam.zoom, rr = 5.2 / cam.zoom;
+                  drawCountryball(ctx, c.name, rx, ry, rr, { gear: 'rebel' });
+                  addCircleHit(c.id, rx, ry, rr, 4, 11);
                 }
               }
             }
 
-            // Clean bold navy-blue country name (above crown on HQ, cleanly below center flag on explored nations!)
-            if (isBase || isAlert || isExplored || cam.zoom >= 1.9) {
-              const fontPx = clamp(11.5, 9, 13);
-              const labelY = isBase ? (c.cy - r - 17 / cam.zoom) : (c.cy + r + 13 / cam.zoom);
+            // Crisp readable labels matched to zoom LOD
+            const showLabel = isBase || isAlert || isSel || inBattle ||
+              (cam.zoom < 1.15 ? c.area > 11000
+               : cam.zoom < 1.85 ? c.area > 2000
+               : cam.zoom < 2.65 ? c.area > 420
+               : true);
+            if (showLabel) {
+              const fontPx = cam.zoom < 1.15 ? 9.5 : 11.2;
+              const labelY = isBase ? (c.cy - r - 15 / cam.zoom) : (c.cy + r + 12 / cam.zoom);
               ctx.font = `800 ${fontPx / cam.zoom}px ui-rounded, "Trebuchet MS", system-ui, sans-serif`;
               ctx.textAlign = 'center';
-              ctx.lineWidth = 2.8 / cam.zoom;
+              ctx.lineWidth = 2.9 / cam.zoom;
               ctx.strokeStyle = 'rgba(255,255,255,0.92)';
               ctx.strokeText(c.name, c.cx, labelY);
-              ctx.fillStyle = isAlert ? '#8e0000' : '#0f3082';
+              ctx.fillStyle = isAlert ? '#8e0000' : '#091f4a';
               ctx.fillText(c.name, c.cx, labelY);
               addLabelHit(c.id, c.cx, labelY, c.name, fontPx);
             }
@@ -3813,6 +4243,9 @@
           ctx.fillRect(-d.sz, -d.sz * 0.45, d.sz * 2, d.sz * 0.9);
           ctx.restore();
         }
+
+        // Active live battle skirmish units (Army tanks, Navy warships, Air Force dogfights!)
+        for (let i = 0; i < activeBattles.length; i++) drawBattleUnits(ctx, activeBattles[i]);
 
         // Spiraling crashing aircraft & live cruising aircraft
         for (let i = 0; i < crashing.length; i++) drawRealisticPlane(ctx, crashing[i], crashing[i].alt, true);
@@ -3887,6 +4320,702 @@
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
+
+      // ---------- Epic Live Battle Animation Engine (Shrinking Borders + Army/Navy/Air Clashes) ----------
+      const activeBattles = [];
+      let camGoal = null;
+      let battleHudEl = null;
+
+      function ensureBattleHud() {
+        if (battleHudEl) return battleHudEl;
+        const el = document.createElement('div');
+        el.id = 'battleHud';
+        el.className = 'battle-hud hidden';
+        el.innerHTML = `
+          <div class="bh-top">
+            <span id="bhTitle" class="bh-title">⚔️ Battle</span>
+            <button id="bhSkipBtn" class="bh-skip" type="button">Skip ▶</button>
+          </div>
+          <div class="bh-phases">
+            <span id="bhP0" class="bh-pill">🪖 Army</span>
+            <span id="bhP1" class="bh-pill">⚓ Navy</span>
+            <span id="bhP2" class="bh-pill">✈️ Air</span>
+          </div>
+          <div id="bhSub" class="bh-sub">Assaulting border...</div>
+        `;
+        document.body.appendChild(el);
+        el.querySelector('#bhSkipBtn').addEventListener('click', () => {
+          while (activeBattles.length) {
+            const b = activeBattles.shift();
+            finishBattle(b, true);
+          }
+          el.classList.add('hidden');
+        });
+        battleHudEl = el;
+        return el;
+      }
+
+      function findNavalClashPoint(fc, tc, ux, uy, nx, ny) {
+        // Probe near defender coastline so BOTH warship fleets fight cleanly on real blue ocean whenever possible!
+        const defR = Math.max(12, Math.hypot(tc.maxX - tc.minX, tc.maxY - tc.minY) * 0.48);
+        const midX = (fc.cx * 0.35 + tc.cx * 0.65);
+        const midY = (fc.cy * 0.35 + tc.cy * 0.65);
+        const shipSpread = Math.max(14, defR * 0.32);
+        const candidates = [];
+        for (const mult of [0.75, 1.05, 1.35, 1.65]) {
+          candidates.push([tc.cx + nx * defR * mult, tc.cy + ny * defR * mult]);
+          candidates.push([tc.cx - nx * defR * mult, tc.cy - ny * defR * mult]);
+          candidates.push([midX + nx * defR * mult * 0.8, midY + ny * defR * mult * 0.8]);
+          candidates.push([midX - nx * defR * mult * 0.8, midY - ny * defR * mult * 0.8]);
+          // Also probe straight south/east coastal bay offsets
+          candidates.push([tc.cx + ux * defR * mult * 0.9, tc.cy + uy * defR * mult * 0.9]);
+          candidates.push([tc.cx - ux * defR * mult * 0.9, tc.cy - uy * defR * mult * 0.9]);
+        }
+        // Pass 1: BOTH sides over open water
+        for (const [x, y] of candidates) {
+          if (x < 30 || x > WORLD_W - 30 || y < 30 || y > WORLD_H - 30) continue;
+          if (!isPointOverLand(x, y) &&
+              !isPointOverLand(x - ux * shipSpread, y - uy * shipSpread) &&
+              !isPointOverLand(x + ux * shipSpread, y + uy * shipSpread)) {
+            return { x, y, onWater: true };
+          }
+        }
+        // Pass 2: Center point over water
+        for (const [x, y] of candidates) {
+          if (x < 25 || x > WORLD_W - 25 || y < 25 || y > WORLD_H - 25) continue;
+          if (!isPointOverLand(x, y)) return { x, y, onWater: true };
+        }
+        // Landlocked fallback: neat flank right next to the contested border with coastal badge ring
+        const fl = clamp(defR * 0.42, 10, 42);
+        return { x: tc.cx + nx * fl, y: tc.cy + ny * fl, onWater: false };
+      }
+
+      function startBattleAnimation(report, triggerVictory) {
+        const fc = countryById[report.fromId] || countryById[G.baseId];
+        const tc = countryById[report.targetId];
+        if (!fc || !tc) { openWarReportModal(report, triggerVictory); return; }
+
+        // If this is a replay or normal battle, close modals so player sees the full map spectacle!
+        closeModal();
+
+        let dx = tc.cx - fc.cx;
+        let dy = tc.cy - fc.cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.01) { dx = 1; dy = 0; }
+        const ux = dx / Math.max(0.01, dist);
+        const uy = dy / Math.max(0.01, dist);
+        const nx = -uy;
+        const ny = ux;
+
+        // Exact projection of defender bounding box onto invasion axis (ux, uy)
+        const corners = [
+          [tc.minX, tc.minY], [tc.maxX, tc.minY],
+          [tc.minX, tc.maxY], [tc.maxX, tc.maxY]
+        ];
+        let pMin = Infinity, pMax = -Infinity, nMin = Infinity, nMax = -Infinity;
+        for (const [cx, cy] of corners) {
+          const p = cx * ux + cy * uy;
+          const n = cx * nx + cy * ny;
+          if (p < pMin) pMin = p; if (p > pMax) pMax = p;
+          if (n < nMin) nMin = n; if (n > nMax) nMax = n;
+        }
+        const spanHalf = Math.max(12, (nMax - nMin) * 0.55);
+        const nMid = (nMin + nMax) * 0.5;
+        const seaPt = findNavalClashPoint(fc, tc, ux, uy, nx, ny);
+        const pal = getMyColor();
+
+        const b = {
+          fromId: fc.id, targetId: tc.id,
+          fc, tc,
+          report,
+          triggerVictory: !!triggerVictory,
+          alreadyResolved: !!report._resolved,
+          t: 0,
+          dur: 4.5, // 0..1.5s Army | 1.5..3.0s Navy | 3.0..4.5s Air
+          phase: 0,
+          ux, uy, nx, ny,
+          pMin, pMax, nMid, spanHalf,
+          inv: 0.02,
+          defColor: getCountryColor(tc.name),
+          atkColor: pal.fill,
+          atkEdge: pal.edge,
+          seaPt,
+          shots: [],
+          flaks: [],
+          battlePlanes: [],
+          crashedFlags: { a: false, n: false, f: false },
+          shotCd: 0.05,
+          soundCd: 0.0,
+          seed: Math.random() * 100
+        };
+
+        // Pre-seed curving aerial fighter dogfight squadrons (4 attacker vs 4 defender)
+        for (let side = 0; side < 2; side++) {
+          const isAtk = side === 0;
+          for (let i = 0; i < 4; i++) {
+            b.battlePlanes.push({
+              side,
+              isAtk,
+              kind: i === 3 ? 'bomber' : 'fighter',
+              lane: (i - 1.5) * 0.58,
+              phase: i * 1.45 + side * 0.9,
+              speed: 1.55 + (i % 3) * 0.25,
+              alive: true,
+              crashT: 0,
+              wx: tc.cx, wy: tc.cy, ang: 0
+            });
+          }
+        }
+
+        // Remove any stale animation on same target
+        for (let i = activeBattles.length - 1; i >= 0; i--) {
+          if (activeBattles[i].targetId === tc.id) activeBattles.splice(i, 1);
+        }
+        activeBattles.push(b);
+
+        // Smooth camera pan & frame so defender + frontline + sea flank fit beautifully!
+        const bw = Math.max(18, tc.maxX - tc.minX);
+        const bh = Math.max(18, tc.maxY - tc.minY);
+        const fitZoom = Math.min((viewW * 0.54) / bw, ((viewH - topBarH) * 0.48) / bh);
+        const tz = clamp(fitZoom, Math.max(minZoom, 1.35), 4.2);
+        const targetCx = tc.cx * 0.85 + seaPt.x * 0.15;
+        const targetCy = tc.cy * 0.85 + seaPt.y * 0.15;
+        camGoal = { x: targetCx, y: targetCy, zoom: tz, t: 0, dur: 0.55 };
+
+        ensureBattleHud().classList.remove('hidden');
+        updateBattleHud(b);
+        sfx.horn();
+      }
+
+      function updateBattleHud(b) {
+        const el = ensureBattleHud();
+        const r = b.report;
+        el.querySelector('#bhTitle').textContent = `⚔️ ${b.fc.name} vs ${b.tc.name}`;
+        const pct = Math.round(clamp(b.inv, 0, 1) * 100);
+        const pLabels = [
+          `Army advancing — border falling ${pct}%`,
+          `Navy broadside battle — ${b.seaPt.onWater ? 'naval clash' : 'coastal strike'}!`,
+          `Air Force dogfight — ${r.overallWin ? 'closing in!' : 'defender countering!'}`
+        ];
+        el.querySelector('#bhSub').textContent = pLabels[b.phase] || '';
+        const wins = [r.aWin, r.nWin, r.fWin];
+        const icons = ['🪖 Army', '⚓ Navy', '✈️ Air'];
+        for (let i = 0; i < 3; i++) {
+          const pe = el.querySelector(`#bhP${i}`);
+          pe.className = 'bh-pill' + (i === b.phase ? ' active' : i < b.phase ? (wins[i] ? ' won' : ' lost') : '');
+          pe.textContent = i < b.phase ? `${icons[i]} ${wins[i] ? '✓' : '✗'}` : icons[i];
+        }
+      }
+
+      function finishBattle(b, skipped = false) {
+        const tc = b.tc;
+        const r = b.report;
+        if (!b.alreadyResolved) {
+          b.alreadyResolved = true;
+          r._resolved = true;
+          if (r.overallWin) {
+            const loot = Math.round(60 + tc.baseDef * 3 + tc.baseIncome * 35);
+            r.loot = loot;
+            G.owners[tc.id] = G.playerId;
+            G.explored[tc.id] = true;
+            G.stability[tc.id] = 74;
+            G.worldRebels = (G.worldRebels || []).filter(id => id !== tc.id);
+            G.gold += loot;
+            G.totalGoldEarned += loot;
+            G.battlesWon += 1;
+            effects.push({ kind: 'ring', x: tc.cx, y: tc.cy, color: b.atkColor, t: 0, dur: 1.0 });
+            addPopup(tc.cx, tc.cy, `+${fmtInt(loot)}`, '#ffdf36', true);
+            mapShake = Math.max(mapShake, 7);
+            sfx.winBattle();
+            addMessage('win', `Annexed ${tc.name}!`, `Victory from ${b.fc.name}! Looted +${fmtInt(loot)} gold.`, tc.id);
+            showToast(`Victory! ${tc.name} annexed (+${fmtInt(loot)}g)!`);
+            b.triggerVictory = getOwnedIds().length >= countries.length && !G.victoryShown;
+            if (b.triggerVictory) G.victoryShown = true;
+          } else {
+            const td = G.defs[tc.id];
+            if (td) {
+              td.army = Math.max(8, td.army - Math.round(r.myA * 0.14));
+              td.navy = Math.max(6, td.navy - Math.round(r.myN * 0.14));
+              td.air = Math.max(6, td.air - Math.round(r.myF * 0.14));
+            }
+            effects.push({ kind: 'puff', x: tc.cx, y: tc.cy, t: 0, dur: 0.65 });
+            sfx.error();
+            showToast(`${tc.name} held its borders! Upgrade units and try again.`, true);
+          }
+          updateHud(true);
+          saveGame(true);
+        }
+        if (activeBattles.length === 0 && battleHudEl) {
+          battleHudEl.classList.add('hidden');
+        }
+        openWarReportModal(r, b.triggerVictory);
+      }
+
+      function computeInvasionTarget(r, phase, phaseP) {
+        const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const e = ease(clamp(phaseP, 0, 1));
+        const aEnd = r.aWin ? 0.36 : 0.11;
+        const nDelta = r.nWin ? 0.30 : -0.04;
+        const nEnd = clamp(aEnd + nDelta, 0.08, 0.72);
+        if (phase === 0) {
+          return r.aWin ? e * aEnd : (phaseP < 0.55 ? (phaseP / 0.55) * 0.22 : 0.22 - ((phaseP - 0.55) / 0.45) * 0.11);
+        }
+        if (phase === 1) {
+          return aEnd + (nEnd - aEnd) * e;
+        }
+        // Air phase: surge to 100% on overall victory, push back to 0% on defeat!
+        if (r.overallWin) return nEnd + (1.0 - nEnd) * e;
+        return phaseP < 0.42 ? nEnd + (phaseP / 0.42) * 0.12 : (nEnd + 0.12) * (1 - ((phaseP - 0.42) / 0.58));
+      }
+
+      function updateBattles(dt) {
+        // Gentle camera framing lerp
+        if (camGoal) {
+          camGoal.t += dt;
+          const k = Math.min(1, dt * 5.2);
+          cam.x += (camGoal.x - cam.x) * k;
+          cam.y += (camGoal.y - cam.y) * k;
+          cam.zoom += (camGoal.zoom - cam.zoom) * k;
+          clampCam();
+          if (camGoal.t >= 0.9 || Math.hypot(camGoal.x - cam.x, camGoal.y - cam.y) < 0.6) camGoal = null;
+        }
+
+        for (let i = activeBattles.length - 1; i >= 0; i--) {
+          const b = activeBattles[i];
+          b.t += dt;
+          const r = b.report;
+          const p = clamp(b.t / b.dur, 0, 1);
+          const newPhase = p < 1 / 3 ? 0 : p < 2 / 3 ? 1 : 2;
+          const phaseP = clamp((p - newPhase / 3) * 3, 0, 1);
+
+          if (newPhase !== b.phase) {
+            b.phase = newPhase;
+            b.shotCd = 0.03;
+            mapShake = Math.max(mapShake, 3.0);
+            if (newPhase === 1) sfx.tone(175, 72, 0.24, 'triangle', 0.15);
+            else if (newPhase === 2) sfx.tone(520, 180, 0.22, 'sawtooth', 0.10);
+          }
+
+          b.inv = clamp(computeInvasionTarget(r, b.phase, phaseP), 0, 1);
+          updateBattleHud(b);
+
+          // Frontline center coordinate in world space
+          const cutP = b.pMin + (b.pMax - b.pMin) * b.inv;
+          const fx = b.ux * cutP + b.nx * b.nMid;
+          const fy = b.uy * cutP + b.ny * b.nMid;
+
+          // Sound pulse (soft, throttled!)
+          b.soundCd -= dt;
+          if (b.soundCd <= 0) {
+            if (b.phase === 0) { sfx.tone(120 + Math.random() * 50, 42, 0.11, 'square', 0.06); b.soundCd = 0.28; }
+            else if (b.phase === 1) { sfx.tone(150 + Math.random() * 40, 38, 0.16, 'triangle', 0.09); b.soundCd = 0.34; }
+            else { sfx.tone(420 + Math.random() * 240, 140, 0.09, 'sawtooth', 0.05); b.soundCd = 0.18; }
+          }
+
+          // Spawn branch-specific projectiles, flashes, smoke & crashes!
+          b.shotCd -= dt;
+          if (b.shotCd <= 0) {
+            if (b.phase === 0) {
+              // Artillery shells + rifle tracers crossing frontline
+              b.shotCd = 0.11;
+              const lane = (Math.random() - 0.5) * b.spanHalf * 1.15;
+              const fromAtk = Math.random() < (r.aWin ? 0.68 : 0.36);
+              const offBack = (16 + Math.random() * 14) / cam.zoom;
+              const sx = fx + b.nx * lane + (fromAtk ? -b.ux : b.ux) * offBack;
+              const sy = fy + b.ny * lane + (fromAtk ? -b.uy : b.uy) * offBack;
+              const tx = fx + b.nx * (lane + (Math.random() - 0.5) * 14 / cam.zoom) + (fromAtk ? b.ux : -b.ux) * (6 + Math.random() * 10) / cam.zoom;
+              const ty = fy + b.ny * (lane + (Math.random() - 0.5) * 14 / cam.zoom) + (fromAtk ? b.uy : -b.uy) * (6 + Math.random() * 10) / cam.zoom;
+              b.shots.push({
+                kind: Math.random() < 0.48 ? 'shell' : 'tracer',
+                x1: sx, y1: sy, x2: tx, y2: ty,
+                t: 0, dur: Math.random() < 0.48 ? 0.34 : 0.16,
+                color: fromAtk ? '#fde047' : '#ff9800',
+                arc: 14 / cam.zoom
+              });
+              if (Math.random() < 0.55) spawnSmokePuff(fx + b.nx * lane, fy + b.ny * lane, 'smoke', 0.55);
+            } else if (b.phase === 1) {
+              // Naval broadside cannon fire & torpedo streaks!
+              b.shotCd = 0.14;
+              const fromAtk = Math.random() < (r.nWin ? 0.68 : 0.36);
+              const sideDist = 28 / cam.zoom;
+              const shipOff = (Math.random() - 0.5) * 28 / cam.zoom;
+              const sx = b.seaPt.x + (fromAtk ? -b.ux : b.ux) * sideDist + b.nx * shipOff;
+              const sy = b.seaPt.y + (fromAtk ? -b.uy : b.uy) * sideDist + b.ny * shipOff;
+              const tx = b.seaPt.x + (fromAtk ? b.ux : -b.ux) * sideDist * (0.75 + Math.random() * 0.4) + b.nx * ((Math.random() - 0.5) * 26 / cam.zoom);
+              const ty = b.seaPt.y + (fromAtk ? b.uy : -b.uy) * sideDist * (0.75 + Math.random() * 0.4) + b.ny * ((Math.random() - 0.5) * 26 / cam.zoom);
+              const isTorp = Math.random() < 0.36;
+              b.shots.push({
+                kind: isTorp ? 'torpedo' : 'shell',
+                x1: sx, y1: sy, x2: tx, y2: ty,
+                t: 0, dur: isTorp ? 0.42 : 0.28,
+                color: isTorp ? '#7dd3fc' : '#fef08a',
+                arc: isTorp ? 0 : 12 / cam.zoom
+              });
+            } else {
+              // Air Force vs Air Force tracers, curving missiles & flak!
+              b.shotCd = 0.08;
+              const atkAlive = b.battlePlanes.filter(pl => pl.isAtk && pl.alive);
+              const defAlive = b.battlePlanes.filter(pl => !pl.isAtk && pl.alive);
+              if (atkAlive.length && defAlive.length) {
+                const shootAtk = Math.random() < (r.fWin ? 0.68 : 0.35);
+                const shooter = shootAtk ? atkAlive[(Math.random() * atkAlive.length) | 0] : defAlive[(Math.random() * defAlive.length) | 0];
+                const target = shootAtk ? defAlive[(Math.random() * defAlive.length) | 0] : atkAlive[(Math.random() * atkAlive.length) | 0];
+                b.shots.push({
+                  kind: Math.random() < 0.35 ? 'missile' : 'tracer',
+                  x1: shooter.wx, y1: shooter.wy,
+                  x2: target.wx + (Math.random() - 0.5) * 14 / cam.zoom,
+                  y2: target.wy + (Math.random() - 0.5) * 14 / cam.zoom,
+                  t: 0, dur: 0.20,
+                  color: shootAtk ? '#fef08a' : '#fb923c',
+                  arc: (Math.random() - 0.5) * 16 / cam.zoom
+                });
+              }
+              if (Math.random() < 0.5) {
+                b.flaks.push({
+                  x: b.tc.cx + (Math.random() - 0.5) * 58 / cam.zoom,
+                  y: b.tc.cy + (Math.random() - 0.5) * 44 / cam.zoom,
+                  t: 0, dur: 0.42
+                });
+              }
+            }
+          }
+
+          // Update aerial squadron dogfight curving orbits during Air phase
+          if (b.phase === 2) {
+            const orbitR = clamp(Math.max(b.tc.maxX - b.tc.minX, b.tc.maxY - b.tc.minY) * 0.42, 22 / cam.zoom, 60 / cam.zoom);
+            for (let j = 0; j < b.battlePlanes.length; j++) {
+              const pl = b.battlePlanes[j];
+              if (!pl.alive) {
+                pl.crashT += dt;
+                pl.ang += (pl.isAtk ? 4.2 : -4.2) * dt;
+                pl.wx += Math.cos(pl.ang) * (10 / cam.zoom) * dt;
+                pl.wy += (16 / cam.zoom) * dt;
+                if (Math.random() < dt * 16) spawnSmokePuff(pl.wx, pl.wy, 'smoke', 0.65);
+                if (Math.random() < dt * 12) spawnSmokePuff(pl.wx, pl.wy, 'fire', 0.45);
+                continue;
+              }
+              // Shoot down 2 jets on the losing side dramatically mid-phase!
+              if (!b.crashedFlags.f && phaseP > 0.45) {
+                b.crashedFlags.f = true;
+                const losers = b.battlePlanes.filter(x => x.isAtk !== r.fWin && x.alive);
+                for (let k = 0; k < Math.min(2, losers.length); k++) {
+                  losers[k].alive = false;
+                  effects.push({ kind: 'explosion', x: losers[k].wx, y: losers[k].wy, t: 0, dur: 0.6 });
+                  mapShake = Math.max(mapShake, 4.5);
+                }
+              }
+              const theta = (pl.isAtk ? 0 : Math.PI) + phaseP * Math.PI * 2.1 * pl.speed + pl.phase * 0.6;
+              const swirl = Math.sin(theta * 1.8 + pl.phase) * orbitR * 0.32;
+              const prevX = pl.wx, prevY = pl.wy;
+              const cxOff = (pl.isAtk ? -1 : 1) * (1 - phaseP) * orbitR * 0.5;
+              pl.wx = b.tc.cx + cxOff + Math.cos(theta) * (orbitR + swirl * 0.4) + b.nx * pl.lane * (14 / cam.zoom);
+              pl.wy = b.tc.cy + Math.sin(theta) * (orbitR * 0.72 + swirl * 0.35) + b.ny * pl.lane * (10 / cam.zoom);
+              const mx = pl.wx - prevX, my = pl.wy - prevY;
+              if (mx * mx + my * my > 0.00001) pl.ang = Math.atan2(my, mx);
+              if (Math.random() < dt * 9) spawnSmokePuff(pl.wx - Math.cos(pl.ang) * 9 / cam.zoom, pl.wy - Math.sin(pl.ang) * 9 / cam.zoom, 'contrail', 0.55);
+            }
+          }
+
+          // Update shots
+          for (let j = b.shots.length - 1; j >= 0; j--) {
+            const sh = b.shots[j];
+            sh.t += dt;
+            if (sh.t >= sh.dur) {
+              b.shots.splice(j, 1);
+              if (sh.kind === 'shell') {
+                if (b.phase === 1 && b.seaPt.onWater) {
+                  effects.push({ kind: 'splash', x: sh.x2, y: sh.y2, t: 0, dur: 0.45 });
+                  spawnSmokePuff(sh.x2, sh.y2, 'splash', 0.65);
+                } else {
+                  effects.push({ kind: 'hit', x: sh.x2, y: sh.y2, t: 0, dur: 0.25 });
+                  spawnSmokePuff(sh.x2, sh.y2, Math.random() < 0.55 ? 'fire' : 'smoke', 0.55);
+                }
+              } else if (sh.kind === 'torpedo') {
+                effects.push({ kind: 'splash', x: sh.x2, y: sh.y2, t: 0, dur: 0.55 });
+                spawnSmokePuff(sh.x2, sh.y2, 'splash', 0.85);
+              } else if (sh.kind === 'missile') {
+                effects.push({ kind: 'hit', x: sh.x2, y: sh.y2, t: 0, dur: 0.28 });
+                spawnSmokePuff(sh.x2, sh.y2, 'fire', 0.55);
+              }
+            }
+          }
+          for (let j = b.flaks.length - 1; j >= 0; j--) {
+            b.flaks[j].t += dt;
+            if (b.flaks[j].t >= b.flaks[j].dur) b.flaks.splice(j, 1);
+          }
+
+          if (b.t >= b.dur) {
+            activeBattles.splice(i, 1);
+            finishBattle(b, false);
+          }
+        }
+      }
+
+      // Draw shrinking animated border overlay strictly clipped inside defender's polygon!
+      function drawBattleTerritory(c, b) {
+        if (b.inv <= 0.005) return;
+        const cut = b.pMin + (b.pMax - b.pMin) * b.inv;
+        const backP = b.pMin - 160;
+        const R = b.spanHalf + 140;
+        const wobbleAmp = clamp(Math.min((b.pMax - b.pMin) * 0.06, 9 / cam.zoom), 1.5 / cam.zoom, 9 / cam.zoom);
+
+        // Build jagged organic frontline points
+        const steps = 16;
+        const frontPts = [];
+        for (let i = 0; i <= steps; i++) {
+          const frac = i / steps;
+          const nv = b.nMid - R + frac * (R * 2);
+          const wob = (Math.sin(frac * 22 + animTime * 8 + b.seed) * 0.65 + Math.cos(frac * 37 - animTime * 6) * 0.35) * wobbleAmp;
+          const pv = cut + wob;
+          frontPts.push([b.ux * pv + b.nx * nv, b.uy * pv + b.ny * nv]);
+        }
+
+        c.save();
+        c.clip(b.tc.path);
+
+        // Captured creeping region in attacker's empire color
+        c.beginPath();
+        c.moveTo(b.ux * backP + b.nx * (b.nMid - R), b.uy * backP + b.ny * (b.nMid - R));
+        for (let i = 0; i < frontPts.length; i++) c.lineTo(frontPts[i][0], frontPts[i][1]);
+        c.lineTo(b.ux * backP + b.nx * (b.nMid + R), b.uy * backP + b.ny * (b.nMid + R));
+        c.closePath();
+        c.fillStyle = b.atkColor;
+        c.fill();
+
+        // Warm tactical glow along advancing/contested frontline
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        c.beginPath();
+        for (let i = 0; i < frontPts.length; i++) {
+          if (i === 0) c.moveTo(frontPts[i][0], frontPts[i][1]);
+          else c.lineTo(frontPts[i][0], frontPts[i][1]);
+        }
+        c.strokeStyle = 'rgba(255, 72, 0, 0.68)';
+        c.lineWidth = clamp(10 / cam.zoom, 2.5, 11);
+        c.stroke();
+
+        c.strokeStyle = '#fef08a';
+        c.lineWidth = clamp(3.0 / cam.zoom, 0.9, 3.2);
+        c.stroke();
+
+        c.strokeStyle = '#991b1b';
+        c.lineWidth = clamp(1.3 / cam.zoom, 0.4, 1.4);
+        c.setLineDash([4 / cam.zoom, 3 / cam.zoom]);
+        c.lineDashOffset = -animTime * (16 / cam.zoom);
+        c.stroke();
+        c.setLineDash([]);
+
+        c.restore();
+
+        // Pulsing shrinking outer border outline around remaining defender country
+        c.save();
+        c.strokeStyle = b.phase === 2 && b.report.overallWin ? '#fde047' : '#ff4d4d';
+        c.lineWidth = clamp(2.4 / cam.zoom, 0.7, 2.6);
+        c.globalAlpha = 0.65 + 0.3 * Math.sin(animTime * 11);
+        c.stroke(b.tc.path);
+        c.restore();
+      }
+
+      // Realistic top-down Armored Tank sprite
+      function drawBattleTank(c, x, y, ang, color, recoil = 0) {
+        const s = (viewW < 640 ? 9.5 : 10.5) / cam.zoom;
+        const lw = Math.max(0.2 / cam.zoom, s * 0.11);
+        c.save();
+        c.translate(x, y);
+        c.rotate(ang);
+        // Shadow
+        c.fillStyle = 'rgba(0,0,0,0.32)';
+        c.fillRect(-s * 0.95 + s * 0.12, -s * 0.6 + s * 0.18, s * 1.9, s * 1.2);
+        // Treads
+        c.fillStyle = '#1f2937';
+        c.fillRect(-s * 0.95, -s * 0.62, s * 1.9, s * 0.28);
+        c.fillRect(-s * 0.95, s * 0.34, s * 1.9, s * 0.28);
+        // Armored hull
+        c.fillStyle = color;
+        c.strokeStyle = '#09121a';
+        c.lineWidth = lw;
+        c.fillRect(-s * 0.85, -s * 0.42, s * 1.7, s * 0.84);
+        c.strokeRect(-s * 0.85, -s * 0.42, s * 1.7, s * 0.84);
+        // Gun barrel (with recoil kick!)
+        c.fillStyle = '#334155';
+        c.fillRect(s * 0.1 - recoil * s * 0.25, -s * 0.1, s * 1.22, s * 0.2);
+        c.strokeRect(s * 0.1 - recoil * s * 0.25, -s * 0.1, s * 1.22, s * 0.2);
+        // Turret dome
+        c.fillStyle = shadeHex(color, -26);
+        c.beginPath(); c.arc(-s * 0.05, 0, s * 0.38, 0, Math.PI * 2); c.fill(); c.stroke();
+        // Muzzle flash on recoil
+        if (recoil > 0.45) {
+          c.fillStyle = '#fef08a';
+          c.beginPath(); c.arc(s * 1.38, 0, s * 0.34 * recoil, 0, Math.PI * 2); c.fill();
+        }
+        c.restore();
+      }
+
+      // Realistic top-down Naval Warship / Cruiser sprite with foaming wake!
+      function drawBattleShip(c, x, y, ang, color, firing = false) {
+        const s = (viewW < 640 ? 11.5 : 13.0) / cam.zoom;
+        const lw = Math.max(0.2 / cam.zoom, s * 0.09);
+        c.save();
+        c.translate(x, y);
+        c.rotate(ang);
+        // White V-wake trailing behind stern
+        c.strokeStyle = 'rgba(224, 247, 255, 0.75)';
+        c.lineWidth = lw * 1.6;
+        c.beginPath();
+        c.moveTo(-s * 0.9, -s * 0.16); c.lineTo(-s * 2.0, -s * 0.65);
+        c.moveTo(-s * 0.9, s * 0.16);  c.lineTo(-s * 2.0, s * 0.65);
+        c.stroke();
+        // Hull shadow
+        c.fillStyle = 'rgba(0, 18, 38, 0.36)';
+        c.beginPath();
+        c.moveTo(s * 1.45, s * 0.14);
+        c.lineTo(s * 0.65, -s * 0.28); c.lineTo(-s * 1.25, -s * 0.24);
+        c.lineTo(-s * 1.25, s * 0.46); c.lineTo(s * 0.65, s * 0.5);
+        c.closePath(); c.fill();
+        // Steel warship hull
+        c.fillStyle = '#475569';
+        c.strokeStyle = '#09121a';
+        c.lineWidth = lw;
+        c.beginPath();
+        c.moveTo(s * 1.4, 0);
+        c.quadraticCurveTo(s * 0.85, -s * 0.38, -s * 0.2, -s * 0.36);
+        c.lineTo(-s * 1.28, -s * 0.3); c.lineTo(-s * 1.28, s * 0.3);
+        c.lineTo(-s * 0.2, s * 0.36);
+        c.quadraticCurveTo(s * 0.85, s * 0.38, s * 1.4, 0);
+        c.closePath(); c.fill(); c.stroke();
+        // Deck national identification stripe
+        c.fillStyle = color;
+        c.fillRect(-s * 0.75, -s * 0.21, s * 1.2, s * 0.42);
+        // Superstructure & bridge
+        c.fillStyle = '#e2e8f0';
+        c.fillRect(-s * 0.32, -s * 0.17, s * 0.68, s * 0.34);
+        c.strokeRect(-s * 0.32, -s * 0.17, s * 0.68, s * 0.34);
+        // Twin front & rear gun turrets
+        c.fillStyle = '#1e293b';
+        c.beginPath(); c.arc(s * 0.68, 0, s * 0.16, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(-s * 0.78, 0, s * 0.15, 0, Math.PI * 2); c.fill();
+        if (firing) {
+          c.fillStyle = '#fef08a';
+          c.beginPath(); c.arc(s * 0.96, 0, s * 0.32, 0, Math.PI * 2); c.fill();
+        }
+        c.restore();
+      }
+
+      // Render active phase clashes (Tanks + Infantry, Warships + Wakes, Fighter Dogfights + Tracers)
+      function drawBattleUnits(c, b) {
+        const cut = b.pMin + (b.pMax - b.pMin) * b.inv;
+        const fx = b.ux * cut + b.nx * b.nMid;
+        const fy = b.uy * cut + b.ny * b.nMid;
+        const angAtk = Math.atan2(b.uy, b.ux);
+        const angDef = angAtk + Math.PI;
+        const phaseP = clamp((b.t - b.phase * (b.dur / 3)) / (b.dur / 3), 0, 1);
+
+        // Phase 0: Realistic Army vs Army (Tanks + Infantry advancing on shrinking border!)
+        if (b.phase === 0) {
+          const gap = 15 / cam.zoom;
+          const spread = clamp(b.spanHalf * 0.9, 18 / cam.zoom, 52 / cam.zoom);
+          for (let i = 0; i < 4; i++) {
+            const frac = (i - 1.5) / 1.5;
+            const off = frac * spread * 0.68;
+            const recA = Math.max(0, Math.sin(animTime * 13 + i * 2.1));
+            const recD = Math.max(0, Math.sin(animTime * 12 + i * 1.9 + 1.1));
+            const jitter = Math.sin(animTime * 6 + i) * (2.2 / cam.zoom);
+            const ax = fx - b.ux * (gap + jitter) + b.nx * off;
+            const ay = fy - b.uy * (gap + jitter) + b.ny * off;
+            const dx = fx + b.ux * (gap - jitter * 0.5) + b.nx * off;
+            const dy = fy + b.uy * (gap - jitter * 0.5) + b.ny * off;
+            drawBattleTank(c, ax, ay, angAtk, b.atkColor, recA > 0.72 ? recA : 0);
+            drawBattleTank(c, dx, dy, angDef, b.defColor, recD > 0.72 ? recD : 0);
+            // Tiny flanking infantry squads
+            for (const sgn of [-1, 1]) {
+              c.fillStyle = '#09121a';
+              c.beginPath(); c.arc(ax + b.nx * sgn * (6 / cam.zoom), ay + b.ny * sgn * (6 / cam.zoom), 2.3 / cam.zoom, 0, Math.PI * 2); c.fill();
+              c.fillStyle = b.atkColor;
+              c.beginPath(); c.arc(ax + b.nx * sgn * (6 / cam.zoom), ay + b.ny * sgn * (6 / cam.zoom), 1.6 / cam.zoom, 0, Math.PI * 2); c.fill();
+              c.fillStyle = '#09121a';
+              c.beginPath(); c.arc(dx + b.nx * sgn * (6 / cam.zoom), dy + b.ny * sgn * (6 / cam.zoom), 2.3 / cam.zoom, 0, Math.PI * 2); c.fill();
+              c.fillStyle = b.defColor;
+              c.beginPath(); c.arc(dx + b.nx * sgn * (6 / cam.zoom), dy + b.ny * sgn * (6 / cam.zoom), 1.6 / cam.zoom, 0, Math.PI * 2); c.fill();
+            }
+          }
+        }
+
+        // Phase 1: Realistic Navy vs Navy (Warships exchanging broadsides!)
+        if (b.phase === 1) {
+          const cx = b.seaPt.x, cy = b.seaPt.y;
+          if (!b.seaPt.onWater) {
+            // Crisp sea-clash halo ring for landlocked borders
+            c.save();
+            c.fillStyle = 'rgba(14, 116, 178, 0.76)';
+            c.strokeStyle = '#bae6fd';
+            c.lineWidth = 2.2 / cam.zoom;
+            c.beginPath(); c.arc(cx, cy, 42 / cam.zoom, 0, Math.PI * 2); c.fill(); c.stroke();
+            c.restore();
+          }
+          const seaGap = 24 / cam.zoom;
+          for (let i = 0; i < 3; i++) {
+            const off = (i - 1) * (15 / cam.zoom);
+            const bob = Math.sin(animTime * 4 + i * 1.4) * (2.2 / cam.zoom);
+            const fA = Math.sin(animTime * 9 + i * 2.2) > 0.75;
+            const fD = Math.sin(animTime * 8.5 + i * 2.4 + 1.0) > 0.75;
+            drawBattleShip(c, cx - b.ux * seaGap + b.nx * (off + bob), cy - b.uy * seaGap + b.ny * (off + bob), angAtk, b.atkColor, fA);
+            drawBattleShip(c, cx + b.ux * seaGap + b.nx * (off - bob), cy + b.uy * seaGap + b.ny * (off - bob), angDef, b.defColor, fD);
+          }
+        }
+
+        // Phase 2: Realistic Air Force vs Air Force Dogfight!
+        if (b.phase === 2) {
+          for (let i = 0; i < b.battlePlanes.length; i++) {
+            const pl = b.battlePlanes[i];
+            if (!pl.alive && pl.crashT > 1.2) continue;
+            const alt = pl.alive ? 0.92 : Math.max(0.1, 0.92 - pl.crashT * 0.75);
+            drawRealisticPlane(c, pl, alt, !pl.alive);
+            // Small crisp wing color badge so player tells Attacker vs Defender jets instantly!
+            if (pl.alive) {
+              c.save();
+              c.fillStyle = pl.isAtk ? b.atkColor : b.defColor;
+              c.strokeStyle = '#09121a';
+              c.lineWidth = Math.max(0.15 / cam.zoom, 1.0 / cam.zoom);
+              c.beginPath(); c.arc(pl.wx, pl.wy, 3.2 / cam.zoom, 0, Math.PI * 2); c.fill(); c.stroke();
+              c.restore();
+            }
+          }
+        }
+
+        // Anti-air black flak bursts during dogfight
+        for (let i = 0; i < b.flaks.length; i++) {
+          const fl = b.flaks[i];
+          const p = clamp(fl.t / fl.dur, 0, 1);
+          c.save();
+          c.globalAlpha = (1 - p) * 0.78;
+          c.fillStyle = p < 0.25 ? '#fef08a' : '#1f2937';
+          c.beginPath(); c.arc(fl.x, fl.y, (3 + p * 11) / cam.zoom, 0, Math.PI * 2); c.fill();
+          c.restore();
+        }
+
+        // Active tracers, artillery arcs, torpedoes & missiles
+        for (let i = 0; i < b.shots.length; i++) {
+          const sh = b.shots[i];
+          const p = clamp(sh.t / sh.dur, 0, 1);
+          const pTail = Math.max(0, p - 0.28);
+          const posAt = q => {
+            const x = sh.x1 + (sh.x2 - sh.x1) * q;
+            const y = sh.y1 + (sh.y2 - sh.y1) * q;
+            const lift = Math.sin(q * Math.PI) * sh.arc;
+            return [x + b.nx * (sh.kind === 'missile' ? lift : 0), y - (sh.kind === 'shell' ? lift : 0) + b.ny * (sh.kind === 'missile' ? lift : 0)];
+          };
+          const [hx, hy] = posAt(p);
+          const [tx, ty] = posAt(pTail);
+          c.save();
+          c.strokeStyle = sh.color;
+          c.lineWidth = (sh.kind === 'shell' ? 2.6 : sh.kind === 'torpedo' ? 2.4 : 1.9) / cam.zoom;
+          c.lineCap = 'round';
+          c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx, hy); c.stroke();
+          c.fillStyle = '#ffffff';
+          c.beginPath(); c.arc(hx, hy, (sh.kind === 'shell' ? 2.5 : 1.6) / cam.zoom, 0, Math.PI * 2); c.fill();
+          c.restore();
+        }
+      }
 
       // ---------- Account (Google + Email via Firebase Auth), Profile Photo, Cloud Save, Offline PWA & Menu ----------
       const PREFS_KEY = 'paper_nation_prefs_v1';
@@ -4293,9 +5422,10 @@
         }
         if (!src || !src.owners) {
           return {
-            owned: 0, explored: 0, gold: 0, inc: 0, totalEarned: 0,
+            owned: 0, explored: countries.length, gold: 0, inc: 0, totalEarned: 0,
             time: 0, battles: 0, colonized: 0, planes: 0, planeProfit: 0,
             rebels: 0, trades: 0, nukes: 0, indLevels: 0, powerStr: '0 / 0 / 0',
+            powerNums: [0, 0, 0],
             homeName: startPickName
           };
         }
@@ -4328,6 +5458,7 @@
           nukes: Number(src.nukesFired) || 0,
           indLevels,
           powerStr: isLive ? `${myA} / ${myN} / ${myF}` : '—',
+          powerNums: isLive ? [myA, myN, myF] : [0, 0, 0],
           homeName: (countryById[src.playerId] && countryById[src.playerId].name) || startPickName
         };
       }
@@ -4374,11 +5505,12 @@
 
         const st = getStatsSnapshot();
         const conqPct = Math.round((st.owned / countries.length) * 100);
-        const expPct = Math.round((st.explored / countries.length) * 100);
+        const totalMil = st.powerNums ? (st.powerNums[0] + st.powerNums[1] + st.powerNums[2]) : 0;
+        const milPct = Math.min(100, Math.round((totalMil / 300) * 100));
 
         const achList = [
           { lbl: '🌍 First Colony', ok: st.owned >= 2 },
-          { lbl: '🔭 Explorer',     ok: st.explored >= 5 },
+          { lbl: '⚙️ First Upgrade',ok: st.indLevels >= 1 },
           { lbl: '✈️ Sky Hunter',   ok: st.planes >= 1 },
           { lbl: '💥 Ace Pilot',    ok: st.planes >= 5 },
           { lbl: '✊ Iron Fist',    ok: st.rebels >= 1 },
@@ -4414,8 +5546,8 @@
               <div class="prog-bar"><span style="width:${conqPct}%;background:linear-gradient(90deg,#22c55e,#16a34a);"></span></div>
             </div>
             <div class="prog-row">
-              <div class="prog-lbl"><span>🔭 World Explored</span><span>${st.explored}/${countries.length} (${expPct}%)</span></div>
-              <div class="prog-bar"><span style="width:${expPct}%;background:linear-gradient(90deg,#38bdf8,#0284c7);"></span></div>
+              <div class="prog-lbl"><span>⚔️ Empire Might</span><span>${totalMil}/300 (${milPct}%)</span></div>
+              <div class="prog-bar"><span style="width:${milPct}%;background:linear-gradient(90deg,#a855f7,#7c3aed);"></span></div>
             </div>
 
             <div class="pstat-grid">
