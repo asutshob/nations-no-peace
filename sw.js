@@ -1,5 +1,5 @@
-const CACHE_NAME = 'paper-nation-v5';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
+const CACHE_NAME = 'paper-nation-v11';
+const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
