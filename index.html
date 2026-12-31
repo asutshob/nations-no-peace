@@ -798,82 +798,136 @@
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       color: #fff; border-color: #082f49;
     }
-    /* ---------- Full-Screen Interactive 3D Country Explorer ---------- */
-    .v3d-fs {
+    /* ---------- Full-Screen Country View: Leaders & Famous People Gallery ---------- */
+    .pv-fs {
       position: fixed; inset: 0; z-index: 68;
-      background: #0f172a; overflow: hidden; touch-action: none;
-      font-family: var(--font);
+      background: #0b1220; color: #f8fafc; font-family: var(--font);
+      display: flex; flex-direction: column; overflow: hidden;
     }
-    #country3dCanvas {
-      position: fixed; inset: 0; display: block; width: 100%; height: 100%; cursor: grab;
+    .pv-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+      background: #0f172a; flex-shrink: 0;
     }
-    #country3dCanvas:active { cursor: grabbing; }
-    .v3d-topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 70;
+    .pv-id { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .pv-id img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; }
+    .pv-id-text { min-width: 0; flex: 1; }
+    .pv-title { font-size: 18px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+    .pv-sub { font-size: 11.5px; font-weight: 700; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .pv-close {
+      width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%;
+      border: 2px solid #fff; background: #b91c1c; color: #fff;
+      font-size: 22px; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .pv-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 12px 12px max(24px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 12px;
+      max-width: 980px; width: 100%; margin: 0 auto;
+    }
+    .pv-hero {
+      border-radius: 16px; padding: 13px; border: 1.5px solid rgba(255,255,255,0.16);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .pv-hero-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pv-status-pill {
+      font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 99px;
+      color: #fff; border: 1.5px solid rgba(255,255,255,0.55);
+    }
+    .pv-gov-pill {
+      font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+      background: rgba(255,255,255,0.14); color: #f1f5f9; border: 1px solid rgba(255,255,255,0.22);
+    }
+    .pv-section-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: max(8px, env(safe-area-inset-top)) 12px 8px;
-      background: linear-gradient(180deg, rgba(9,18,26,0.92) 0%, rgba(9,18,26,0.45) 80%, rgba(9,18,26,0) 100%);
-      pointer-events: none;
+      flex-wrap: wrap; font-size: 13.5px; font-weight: 900; color: #fef08a; margin-bottom: 10px;
     }
-    .v3d-id { display: flex; align-items: center; gap: 9px; min-width: 0; pointer-events: auto; }
-    .v3d-id img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; background: #09121a; }
-    .v3d-name { font-size: 16px; font-weight: 900; color: #fff; text-shadow: 0 1px 4px #000; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .v3d-tag { font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 99px; color: #fff; background: #0284c7; letter-spacing: 0.4px; }
-    .v3d-sub { font-size: 11px; font-weight: 800; color: #e2e8f0; text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62vw; }
-    .v3d-top-acts { display: flex; gap: 6px; align-items: center; flex-shrink: 0; pointer-events: auto; }
-    .v3d-icon-btn {
-      border: 2px solid #fff; border-radius: 99px;
-      background: rgba(9, 18, 26, 0.85); color: #fff;
-      font-family: var(--font); font-size: 12px; font-weight: 900;
-      padding: 6px 12px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    .pv-load-tag { font-size: 10.5px; font-weight: 800; color: #cbd5e1; }
+    .pv-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
     }
-    .v3d-icon-btn.close { width: 36px; height: 36px; padding: 0; font-size: 20px; background: #b91c1c; display: flex; align-items: center; justify-content: center; }
-    .v3d-drawer {
-      position: fixed; top: 68px; left: 10px; z-index: 69;
-      width: min(92vw, 310px); max-height: calc(100vh - 185px); overflow-y: auto;
-      background: rgba(9, 18, 26, 0.88); border: 2px solid rgba(255,255,255,0.28);
-      border-radius: 14px; padding: 10px 11px; color: #f8fafc;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    @media (min-width: 680px) {
+      .pv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
     }
-    .v3d-drawer.collapsed { display: none; }
-    .v3d-sgrid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;
+    .pc-card {
+      background: #111827; border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 13px; overflow: hidden; padding: 0; text-align: left;
+      cursor: pointer; color: #fff; font-family: var(--font);
+      display: flex; flex-direction: column;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.38);
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
-    .v3d-sgrid > div {
-      background: rgba(255,255,255,0.09); border-radius: 8px; padding: 5px 6px; text-align: center;
+    .pc-card:active { transform: scale(0.98); }
+    .pc-card:hover { border-color: #fde047; }
+    .pc-photo {
+      position: relative; width: 100%; aspect-ratio: 4 / 5;
+      background: #1e293b; overflow: hidden;
     }
-    .v3d-sgrid span { display: block; font-size: 9.5px; color: #cbd5e1; font-weight: 800; }
-    .v3d-sgrid strong { display: block; font-size: 12.5px; font-weight: 900; color: #fff; }
-    .v3d-meta {
-      margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.18);
-      display: flex; flex-direction: column; gap: 5px; font-size: 11px; line-height: 1.32; color: #e2e8f0;
+    .pc-photo img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;
     }
-    .v3d-meta strong { color: #fde047; }
-    .v3d-bottom {
-      position: fixed; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-      z-index: 70; width: min(96vw, 560px);
-      display: flex; flex-direction: column; gap: 6px; align-items: center;
+    .pc-fallback {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      font-size: 32px; font-weight: 900; color: #fff; letter-spacing: 1px;
     }
-    .v3d-tabs {
-      width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    .pc-fallback.big { font-size: 54px; min-height: 220px; }
+    .pc-badge {
+      position: absolute; left: 7px; bottom: 7px;
+      background: rgba(9, 18, 26, 0.88); color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.55); border-radius: 99px;
+      font-size: 10px; font-weight: 900; padding: 2px 8px;
     }
-    .v3d-tab {
-      border: 2px solid #09121a; border-radius: 10px;
-      background: rgba(9,18,26,0.88); color: #f1f5f9;
-      font-family: var(--font); font-size: 11px; font-weight: 900;
-      padding: 8px 4px; cursor: pointer; text-align: center; line-height: 1.15;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    .pc-info { padding: 8px 9px 9px; flex: 1; }
+    .pc-name { font-size: 13px; font-weight: 900; color: #fff; line-height: 1.22; }
+    .pc-role { font-size: 10.5px; font-weight: 700; color: #cbd5e1; margin-top: 2px; line-height: 1.25; }
+    .pv-empty {
+      grid-column: 1 / -1; text-align: center; padding: 22px 12px;
+      color: #cbd5e1; font-size: 12.5px; font-weight: 800;
+      background: rgba(255,255,255,0.06); border-radius: 12px;
     }
-    .v3d-tab.active {
-      background: #fde047; color: #0f172a; border-color: #fef08a;
+    .pv-panel {
+      background: #131d31; border: 1.5px solid rgba(255,255,255,0.16);
+      border-radius: 14px; padding: 12px;
     }
-    .v3d-bctrl { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-    .v3d-mini {
-      border: 1.5px solid rgba(255,255,255,0.65); border-radius: 99px;
-      background: rgba(9,18,26,0.84); color: #fff; font-family: var(--font);
-      font-size: 11.5px; font-weight: 900; padding: 5px 12px; cursor: pointer;
+    .pv-panel-title { font-size: 13px; font-weight: 900; color: #fde047; margin-bottom: 8px; }
+    .pv-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
+    .pv-tab {
+      border: 1.5px solid rgba(255,255,255,0.22); border-radius: 9px;
+      background: #0f172a; color: #e2e8f0; font-family: var(--font);
+      font-size: 10.5px; font-weight: 900; padding: 7px 3px; cursor: pointer; text-align: center;
     }
-    .v3d-mini.rebuild { background: #16a34a; border-color: #86efac; }
+    .pv-tab.active { background: #fde047; color: #0f172a; border-color: #fef08a; }
+    .pv-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    @media (min-width: 680px) { .pv-stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .pv-stats-grid > div { background: rgba(255,255,255,0.07); border-radius: 10px; padding: 7px 8px; text-align: center; }
+    .pv-stats-grid span { display: block; font-size: 10px; color: #cbd5e1; font-weight: 800; }
+    .pv-stats-grid strong { display: block; font-size: 13.5px; color: #fff; font-weight: 900; margin-top: 2px; }
+    .pv-rad-line { text-align: center; font-size: 11px; font-weight: 800; color: #d9f99d; margin-top: 7px; }
+    .pv-dossier { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #e2e8f0; line-height: 1.38; }
+    .pv-dossier strong { color: #fde047; }
+    .pv-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    /* Person Full-Portrait Lightbox */
+    .plb-backdrop {
+      position: fixed; inset: 0; z-index: 95; background: rgba(0, 0, 0, 0.86);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .plb-card {
+      position: relative; width: min(92vw, 400px); max-height: 90vh; overflow-y: auto;
+      background: #0f172a; border: 2.5px solid #fde047; border-radius: 18px; color: #f8fafc;
+    }
+    .plb-close {
+      position: absolute; top: 10px; right: 10px; z-index: 2;
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff;
+      background: #b91c1c; color: #fff; font-size: 20px; font-weight: 900; cursor: pointer;
+    }
+    .plb-photo-wrap { width: 100%; max-height: 360px; overflow: hidden; background: #1e293b; }
+    .plb-photo-wrap img { width: 100%; height: auto; max-height: 360px; object-fit: cover; object-position: center top; display: block; }
+    .plb-body { padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 6px; }
+    .plb-body .pc-badge { position: static; align-self: flex-start; }
+    .plb-body h3 { margin: 0; font-size: 20px; font-weight: 900; color: #fff; }
+    .plb-role { font-size: 12.5px; font-weight: 800; color: #fde047; }
+    .plb-body p { margin: 2px 0 8px; font-size: 12px; color: #e2e8f0; line-height: 1.45; }
 
     /* ---------- Main Country Intel Threat, Escape to Exile & Rebel HQ ---------- */
     .threat-pill {
@@ -4160,7 +4214,7 @@
             <button id="exUpriseBtn" class="act-btn ${reb >= 60 ? 'green' : 'red'} full" type="button" ${reb >= 35 ? '' : 'disabled'}>
               🔥 Launch Uprising &amp; Seize ${hc.name}! (~${winChance}% Win)
             </button>
-            ${oldC ? `<button id="exViewOldBtn" class="act-btn sky full" type="button">🏙️ View Ruined ${oldC.name} in 3D</button>` : ''}
+            ${oldC ? `<button id="exViewOldBtn" class="act-btn sky full" type="button">🌟 View ${oldC.name} (Leaders &amp; Status)</button>` : ''}
           </div>
         `;
         showModal('indigo', html, { type: 'exile' });
@@ -5936,7 +5990,7 @@
             Diplomatic Colonize: <strong>${fmtInt(ci.cost)}g</strong> · Req. <strong>${ci.needPow}</strong> power (you: ${ci.mySum})${ci.hasRebel ? ' · -32% rebel discount' : ''}${ci.blocMult > 1 ? ' · Alliance ×1.5' : ''}${ci.superMult > 1 ? ' · Superpower ×1.8' : ''}
           </div>
           <div class="act-grid">
-            <button id="cView3dBtn" class="act-btn sky full" type="button">🏙️ View Country (3D City &amp; War Simulator)</button>
+            <button id="cView3dBtn" class="act-btn sky full" type="button">🌟 View Country (Leaders &amp; Famous People)</button>
             <button id="cAtkBtn" class="act-btn red full" type="button">⚔️ Attack / Invade ${c.name}</button>
             <button id="cColBtn" class="act-btn green" type="button" ${ci.allowed && ci.canAfford ? '' : 'disabled'}>${colLabel}</button>
             <button id="cTradeBtn" class="act-btn blue" type="button">🚢 Trade Here</button>
@@ -6016,7 +6070,7 @@
           </div>
 
           <div class="act-grid" style="margin-top:6px;">
-            <button id="war3dBtn" class="act-btn sky full" type="button">🏙️ View ${tc.name} in 3D (Aftermath)</button>
+            <button id="war3dBtn" class="act-btn sky full" type="button">🌟 View ${tc.name} (Leaders &amp; Aftermath)</button>
             <button id="warReplayBtn" class="act-btn blue" type="button">🔁 Replay</button>
             <button id="warOkBtn" class="act-btn green" type="button">${triggerVictory ? 'Victory!' : 'OK'}</button>
           </div>
@@ -6125,7 +6179,7 @@
           `;
         }
         html += `<div class="act-grid" style="margin-top:6px;">
-          <button id="prView3dBtn" class="act-btn sky full" type="button">🏙️ View ${c.name} in 3D</button>
+          <button id="prView3dBtn" class="act-btn sky full" type="button">🌟 View ${c.name} (Leaders &amp; People)</button>
           ${stab < 90 ? `<button id="prPacifyBtn" class="act-btn green" type="button" ${G.gold >= 35 ? '' : 'disabled'}>🛡️ Pacify (35g)</button>` : ''}
           ${cid !== G.baseId ? `<button id="prBaseBtn" class="act-btn purple" type="button">⭐ Set Military Base</button>` : `<button class="act-btn dark" type="button" disabled>★ Military Base HQ</button>`}
         </div>`;
@@ -8937,137 +8991,503 @@
       }
 
 
-      // ---------- Full-Screen Interactive 3D Country Explorer & Before/After War Simulator ----------
-      // 100% offline DPR-crisp 3D diorama filling the entire screen (culture, politics, geography & environment!)
-      let _v3dRaf = 0;
-      let _v3dState = null;
-      let _v3dRootEl = null;
+      // ---------- Full-Screen Country View: Leaders & Top Famous People (Real Clear Photos) ----------
+      // Replaces the broken 3D renderer with a crisp magazine-style profile & Wikipedia portrait gallery
+      // covering ALL 205 nations (60 curated 2026 rosters + dynamic live Wikipedia discovery for the rest).
 
+      const PEOPLE_CACHE_KEY = 'pn_people_cache_v1';
+      let _peopleCache = {};
+      try { _peopleCache = JSON.parse(localStorage.getItem(PEOPLE_CACHE_KEY) || '{}') || {}; } catch (_) {}
+      function savePeopleCache() {
+        try {
+          const keys = Object.keys(_peopleCache);
+          if (keys.length > 420) keys.slice(0, keys.length - 420).forEach(k => delete _peopleCache[k]);
+          localStorage.setItem(PEOPLE_CACHE_KEY, JSON.stringify(_peopleCache));
+        } catch (_) {}
+      }
+
+      // Format: [DisplayName, WikipediaTitle, RoleBadge, ShortTag]
+      const COUNTRY_PEOPLE = {
+        'Bangladesh': [
+          ['Tarique Rahman', 'Tarique_Rahman', '👑 Leader', 'Prime Minister of Bangladesh'],
+          ['Mirza Fakhrul Islam Alamgir', 'Mirza_Fakhrul_Islam_Alamgir', '👑 President', 'President of Bangladesh'],
+          ['Muhammad Yunus', 'Muhammad_Yunus', '🏆 Nobel', 'Nobel Peace Prize Laureate'],
+          ['Shakib Al Hasan', 'Shakib_Al_Hasan', '⚽ Sports', 'Cricket All-Rounder Icon'],
+          ['Kazi Nazrul Islam', 'Kazi_Nazrul_Islam', '🎬 Culture', 'National Poet of Bangladesh'],
+          ['Sheikh Mujibur Rahman', 'Sheikh_Mujibur_Rahman', '🏆 Icon', 'Founding Leader of Bangladesh']
+        ],
+        'India': [
+          ['Narendra Modi', 'Narendra_Modi', '👑 Leader', 'Prime Minister of India'],
+          ['Droupadi Murmu', 'Droupadi_Murmu', '👑 President', 'President of India'],
+          ['Virat Kohli', 'Virat_Kohli', '⚽ Sports', 'Global Cricket Superstar'],
+          ['Mukesh Ambani', 'Mukesh_Ambani', '💼 Business', 'Chairman, Reliance Industries'],
+          ['Shah Rukh Khan', 'Shah_Rukh_Khan', '🎬 Culture', 'Bollywood Global Icon'],
+          ['A. R. Rahman', 'A._R._Rahman', '🎬 Music', 'Oscar-Winning Composer']
+        ],
+        'Pakistan': [
+          ['Shehbaz Sharif', 'Shehbaz_Sharif', '👑 Leader', 'Prime Minister of Pakistan'],
+          ['Asif Ali Zardari', 'Asif_Ali_Zardari', '👑 President', 'President of Pakistan'],
+          ['Asim Munir', 'Asim_Munir', '⚡ Power', 'Chief of Army Staff'],
+          ['Malala Yousafzai', 'Malala_Yousafzai', '🏆 Nobel', 'Nobel Peace Prize Laureate'],
+          ['Babar Azam', 'Babar_Azam', '⚽ Sports', 'Star Cricketer'],
+          ['Imran Khan', 'Imran_Khan', '🏆 Icon', 'Former PM & World Cup Captain']
+        ],
+        'United States of America': [
+          ['Donald Trump', 'Donald_Trump', '👑 Leader', 'President of the United States'],
+          ['JD Vance', 'JD_Vance', '⚡ Power', 'Vice President of the US'],
+          ['Elon Musk', 'Elon_Musk', '💼 Tech', 'CEO, Tesla & SpaceX'],
+          ['Taylor Swift', 'Taylor_Swift', '🎬 Music', 'Global Music Icon'],
+          ['LeBron James', 'LeBron_James', '⚽ Sports', 'NBA All-Time Scorer'],
+          ['Mark Zuckerberg', 'Mark_Zuckerberg', '💼 Tech', 'CEO, Meta Platforms']
+        ],
+        'China': [
+          ['Xi Jinping', 'Xi_Jinping', '👑 Leader', 'President of China'],
+          ['Li Qiang', 'Li_Qiang', '⚡ Power', 'Premier of China'],
+          ['Jack Ma', 'Jack_Ma', '💼 Business', 'Co-Founder, Alibaba'],
+          ['Jackie Chan', 'Jackie_Chan', '🎬 Culture', 'Cinema & Martial Arts Star'],
+          ['Yao Ming', 'Yao_Ming', '⚽ Sports', 'Basketball Hall of Famer'],
+          ['Tu Youyou', 'Tu_Youyou', '🔬 Science', 'Nobel Prize in Medicine']
+        ],
+        'Russia': [
+          ['Vladimir Putin', 'Vladimir_Putin', '👑 Leader', 'President of Russia'],
+          ['Mikhail Mishustin', 'Mikhail_Mishustin', '⚡ Power', 'Prime Minister of Russia'],
+          ['Sergey Lavrov', 'Sergey_Lavrov', '⚡ Diplomacy', 'Foreign Minister of Russia'],
+          ['Daniil Medvedev', 'Daniil_Medvedev', '⚽ Sports', 'Grand Slam Tennis Champion'],
+          ['Pavel Durov', 'Pavel_Durov', '💼 Tech', 'Founder of Telegram'],
+          ['Yuri Gagarin', 'Yuri_Gagarin', '🔬 Icon', 'First Human in Space']
+        ],
+        'United Kingdom': [
+          ['King Charles III', 'Charles_III', '👑 Monarch', 'King of the United Kingdom'],
+          ['Andy Burnham', 'Andy_Burnham', '👑 Leader', 'Prime Minister of the UK'],
+          ['David Beckham', 'David_Beckham', '⚽ Sports', 'Football Legend'],
+          ['Ed Sheeran', 'Ed_Sheeran', '🎬 Music', 'Global Singer-Songwriter'],
+          ['J. K. Rowling', 'J._K._Rowling', '🎬 Culture', 'Author of Harry Potter'],
+          ['Sir David Attenborough', 'David_Attenborough', '🔬 Icon', 'Naturalist & Broadcaster']
+        ],
+        'France': [
+          ['Emmanuel Macron', 'Emmanuel_Macron', '👑 Leader', 'President of France'],
+          ['Kylian Mbappé', 'Kylian_Mbappé', '⚽ Sports', 'World Cup Champion Forward'],
+          ['Bernard Arnault', 'Bernard_Arnault', '💼 Business', 'Chairman & CEO, LVMH'],
+          ['Zinedine Zidane', 'Zinedine_Zidane', '⚽ Icon', 'Football Legend'],
+          ['Daft Punk', 'Thomas_Bangalter', '🎬 Music', 'Electronic Music Pioneer'],
+          ['Marie Curie', 'Marie_Curie', '🔬 Science', '2× Nobel Laureate']
+        ],
+        'Germany': [
+          ['Friedrich Merz', 'Friedrich_Merz', '👑 Leader', 'Chancellor of Germany'],
+          ['Frank-Walter Steinmeier', 'Frank-Walter_Steinmeier', '👑 President', 'President of Germany'],
+          ['Angela Merkel', 'Angela_Merkel', '🏆 Icon', 'Former Chancellor'],
+          ['Thomas Müller', 'Thomas_Müller', '⚽ Sports', 'World Cup Winner'],
+          ['Hans Zimmer', 'Hans_Zimmer', '🎬 Music', 'Oscar-Winning Composer'],
+          ['Albert Einstein', 'Albert_Einstein', '🔬 Science', 'Theoretical Physicist']
+        ],
+        'Greece': [
+          ['Kyriakos Mitsotakis', 'Kyriakos_Mitsotakis', '👑 Leader', 'Prime Minister of Greece'],
+          ['Konstantinos Tasoulas', 'Konstantinos_Tasoulas', '👑 President', 'President of Greece'],
+          ['Giannis Antetokounmpo', 'Giannis_Antetokounmpo', '⚽ Sports', 'NBA MVP & Champion'],
+          ['Stefanos Tsitsipas', 'Stefanos_Tsitsipas', '⚽ Sports', 'Top Tennis Star'],
+          ['Yorgos Lanthimos', 'Yorgos_Lanthimos', '🎬 Culture', 'Acclaimed Film Director'],
+          ['Aristotle', 'Aristotle', '🏆 Icon', 'Ancient Philosopher']
+        ],
+        'Italy': [
+          ['Giorgia Meloni', 'Giorgia_Meloni', '👑 Leader', 'Prime Minister of Italy'],
+          ['Sergio Mattarella', 'Sergio_Mattarella', '👑 President', 'President of Italy'],
+          ['Jannik Sinner', 'Jannik_Sinner', '⚽ Sports', 'World No. 1 Tennis Champion'],
+          ['Andrea Bocelli', 'Andrea_Bocelli', '🎬 Music', 'World-Renowned Tenor'],
+          ['Giorgio Armani', 'Giorgio_Armani', '💼 Fashion', 'Luxury Fashion Icon'],
+          ['Leonardo da Vinci', 'Leonardo_da_Vinci', '🏆 Icon', 'Renaissance Genius']
+        ],
+        'Spain': [
+          ['King Felipe VI', 'Felipe_VI', '👑 Monarch', 'King of Spain'],
+          ['Pedro Sánchez', 'Pedro_Sánchez', '👑 Leader', 'Prime Minister of Spain'],
+          ['Carlos Alcaraz', 'Carlos_Alcaraz', '⚽ Sports', 'Grand Slam Champion'],
+          ['Rafael Nadal', 'Rafael_Nadal', '⚽ Icon', 'Tennis Legend'],
+          ['Penélope Cruz', 'Penélope_Cruz', '🎬 Culture', 'Oscar-Winning Actress'],
+          ['Lamine Yamal', 'Lamine_Yamal', '⚽ Sports', 'Football Wonderkid']
+        ],
+        'Japan': [
+          ['Sanae Takaichi', 'Sanae_Takaichi', '👑 Leader', 'Prime Minister of Japan'],
+          ['Emperor Naruhito', 'Naruhito', '👑 Monarch', 'Emperor of Japan'],
+          ['Shohei Ohtani', 'Shohei_Ohtani', '⚽ Sports', 'MLB Superstar'],
+          ['Hayao Miyazaki', 'Hayao_Miyazaki', '🎬 Culture', 'Studio Ghibli Co-Founder'],
+          ['Haruki Murakami', 'Haruki_Murakami', '🎬 Culture', 'Bestselling Novelist'],
+          ['Masayoshi Son', 'Masayoshi_Son', '💼 Business', 'CEO, SoftBank']
+        ],
+        'South Korea': [
+          ['Lee Jae-myung', 'Lee_Jae-myung', '👑 Leader', 'President of South Korea'],
+          ['Son Heung-min', 'Son_Heung-min', '⚽ Sports', 'Football Captain & Star'],
+          ['Jungkook', 'Jungkook', '🎬 Music', 'BTS Global Pop Icon'],
+          ['Bong Joon-ho', 'Bong_Joon-ho', '🎬 Culture', 'Oscar-Winning Director'],
+          ['Faker', 'Faker_(gamer)', '⚽ Sports', 'Esports Legend'],
+          ['Lee Jae-yong', 'Lee_Jae-yong', '💼 Business', 'Chairman, Samsung']
+        ],
+        'North Korea': [
+          ['Kim Jong Un', 'Kim_Jong_Un', '👑 Leader', 'Supreme Leader of DPRK'],
+          ['Kim Yo Jong', 'Kim_Yo_Jong', '⚡ Power', 'Senior Party Official'],
+          ['Choe Ryong-hae', 'Choe_Ryong-hae', '⚡ Power', 'SPA Presidium President'],
+          ['Ri Chun-hee', 'Ri_Chun-hee', '🎬 Media', 'State News Anchor']
+        ],
+        'Singapore': [
+          ['Lawrence Wong', 'Lawrence_Wong', '👑 Leader', 'Prime Minister of Singapore'],
+          ['Tharman Shanmugaratnam', 'Tharman_Shanmugaratnam', '👑 President', 'President of Singapore'],
+          ['Lee Hsien Loong', 'Lee_Hsien_Loong', '⚡ Power', 'Senior Minister'],
+          ['Lee Kuan Yew', 'Lee_Kuan_Yew', '🏆 Icon', 'Founding Father of Singapore'],
+          ['Joseph Schooling', 'Joseph_Schooling', '⚽ Sports', 'Olympic Gold Swimmer'],
+          ['JJ Lin', 'JJ_Lin', '🎬 Music', 'Pop Singer-Songwriter']
+        ],
+        'Malaysia': [
+          ['Anwar Ibrahim', 'Anwar_Ibrahim', '👑 Leader', 'Prime Minister of Malaysia'],
+          ['Sultan Ibrahim', 'Ibrahim_Iskandar_of_Johor', '👑 Monarch', 'King of Malaysia'],
+          ['Michelle Yeoh', 'Michelle_Yeoh', '🎬 Culture', 'Oscar-Winning Actress'],
+          ['Lee Chong Wei', 'Lee_Chong_Wei', '⚽ Sports', 'Badminton Legend'],
+          ['Mahathir Mohamad', 'Mahathir_Mohamad', '🏆 Icon', 'Former Prime Minister'],
+          ['Robert Kuok', 'Robert_Kuok', '💼 Business', 'Business Magnate']
+        ],
+        'Indonesia': [
+          ['Prabowo Subianto', 'Prabowo_Subianto', '👑 Leader', 'President of Indonesia'],
+          ['Gibran Rakabuming Raka', 'Gibran_Rakabuming_Raka', '⚡ Power', 'Vice President'],
+          ['Joko Widodo', 'Joko_Widodo', '🏆 Icon', 'Former President'],
+          ['Sri Mulyani', 'Sri_Mulyani', '⚡ Power', 'Economist & Stateswoman'],
+          ['Greysia Polii', 'Greysia_Polii', '⚽ Sports', 'Olympic Badminton Gold'],
+          ['Rich Brian', 'Rich_Brian', '🎬 Music', 'International Hip-Hop Artist']
+        ],
+        'Thailand': [
+          ['King Vajiralongkorn', 'Vajiralongkorn', '👑 Monarch', 'King of Thailand'],
+          ['Anutin Charnvirakul', 'Anutin_Charnvirakul', '👑 Leader', 'Prime Minister of Thailand'],
+          ['Lisa (Lalisa)', 'Lisa_(rapper)', '🎬 Music', 'BLACKPINK Global Star'],
+          ['Buakaw Banchamek', 'Buakaw_Banchamek', '⚽ Sports', 'Muay Thai Legend'],
+          ['Tony Jaa', 'Tony_Jaa', '🎬 Culture', 'Action Film Star'],
+          ['Dhanin Chearavanont', 'Dhanin_Chearavanont', '💼 Business', 'Chairman, CP Group']
+        ],
+        'Nepal': [
+          ['Balen Shah', 'Balen_Shah', '👑 Leader', 'Prime Minister of Nepal'],
+          ['Ram Chandra Poudel', 'Ram_Chandra_Poudel', '👑 President', 'President of Nepal'],
+          ['Binod Chaudhary', 'Binod_Chaudhary', '💼 Business', 'Billionaire Entrepreneur'],
+          ['Nirmal Purja', 'Nirmal_Purja', '⚽ Icon', 'Record Mountaineer'],
+          ['Tenzing Norgay', 'Tenzing_Norgay', '🏆 Icon', 'First Everest Summiteer'],
+          ['Sanduk Ruit', 'Sanduk_Ruit', '🔬 Science', 'Acclaimed Eye Surgeon']
+        ],
+        'Sri Lanka': [
+          ['Anura Kumara Dissanayake', 'Anura_Kumara_Dissanayake', '👑 Leader', 'President of Sri Lanka'],
+          ['Harini Amarasuriya', 'Harini_Amarasuriya', '👑 PM', 'Prime Minister of Sri Lanka'],
+          ['Kumar Sangakkara', 'Kumar_Sangakkara', '⚽ Sports', 'Cricket Legend'],
+          ['Muttiah Muralitharan', 'Muttiah_Muralitharan', '⚽ Sports', 'All-Time Wicket Leader'],
+          ['Jacqueline Fernandez', 'Jacqueline_Fernandez', '🎬 Culture', 'Film Actress'],
+          ['Yohani', 'Yohani', '🎬 Music', 'Viral Singer-Songwriter']
+        ],
+        'Myanmar': [
+          ['Aung San Suu Kyi', 'Aung_San_Suu_Kyi', '🏆 Nobel', 'Nobel Peace Prize Laureate'],
+          ['Min Aung Hlaing', 'Min_Aung_Hlaing', '⚡ Power', 'Military Leader'],
+          ['Aung La Nsang', 'Aung_La_Nsang', '⚽ Sports', 'MMA World Champion'],
+          ['U Thant', 'U_Thant', '🏆 Icon', 'Former UN Secretary-General']
+        ],
+        'Vietnam': [
+          ['Tô Lâm', 'Tô_Lâm', '👑 Leader', 'General Secretary of Vietnam'],
+          ['Lương Cường', 'Lương_Cường', '👑 President', 'President of Vietnam'],
+          ['Phạm Minh Chính', 'Phạm_Minh_Chính', '⚡ Power', 'Prime Minister of Vietnam'],
+          ['Phạm Nhật Vượng', 'Phạm_Nhật_Vượng', '💼 Business', 'Founder, Vingroup / VinFast'],
+          ['Sơn Tùng M-TP', 'Sơn_Tùng_M-TP', '🎬 Music', 'V-Pop Superstar'],
+          ['Ho Chi Minh', 'Ho_Chi_Minh', '🏆 Icon', 'Historical Founding Leader']
+        ],
+        'Philippines': [
+          ['Bongbong Marcos', 'Bongbong_Marcos', '👑 Leader', 'President of the Philippines'],
+          ['Sara Duterte', 'Sara_Duterte', '⚡ Power', 'Vice President'],
+          ['Manny Pacquiao', 'Manny_Pacquiao', '⚽ Sports', '8-Division Boxing Legend'],
+          ['Lea Salonga', 'Lea_Salonga', '🎬 Music', 'Tony-Winning Broadway Star'],
+          ['Maria Ressa', 'Maria_Ressa', '🏆 Nobel', 'Nobel Peace Laureate'],
+          ['Hidilyn Diaz', 'Hidilyn_Diaz', '⚽ Sports', 'Olympic Gold Weightlifter']
+        ],
+        'Turkey': [
+          ['Recep Tayyip Erdoğan', 'Recep_Tayyip_Erdoğan', '👑 Leader', 'President of Türkiye'],
+          ['Hakan Fidan', 'Hakan_Fidan', '⚡ Diplomacy', 'Foreign Minister'],
+          ['Arda Güler', 'Arda_Güler', '⚽ Sports', 'Real Madrid Football Star'],
+          ['Aziz Sancar', 'Aziz_Sancar', '🔬 Nobel', 'Nobel Laureate in Chemistry'],
+          ['Orhan Pamuk', 'Orhan_Pamuk', '🏆 Nobel', 'Nobel Laureate in Literature'],
+          ['Yusuf Dikeç', 'Yusuf_Dikeç', '⚽ Sports', 'Olympic Shooting Icon']
+        ],
+        'Egypt': [
+          ['Abdel Fattah el-Sisi', 'Abdel_Fattah_el-Sisi', '👑 Leader', 'President of Egypt'],
+          ['Mohamed Salah', 'Mohamed_Salah', '⚽ Sports', 'Liverpool & Football Superstar'],
+          ['Ahmed Zewail', 'Ahmed_Zewail', '🔬 Nobel', 'Nobel Laureate in Chemistry'],
+          ['Naguib Mahfouz', 'Naguib_Mahfouz', '🏆 Nobel', 'Nobel Laureate in Literature'],
+          ['Umm Kulthum', 'Umm_Kulthum', '🎬 Music', 'Legendary Vocalist'],
+          ['Rami Malek', 'Rami_Malek', '🎬 Culture', 'Oscar-Winning Actor']
+        ],
+        'Saudi Arabia': [
+          ['Mohammed bin Salman', 'Mohammed_bin_Salman', '👑 Leader', 'Crown Prince & PM'],
+          ['King Salman', 'Salman_of_Saudi_Arabia', '👑 Monarch', 'King of Saudi Arabia'],
+          ['Khalid bin Salman', 'Khalid_bin_Salman_Al_Saud', '⚡ Power', 'Defense Minister'],
+          ['Al-Walid bin Talal', 'Al-Waleed_bin_Talal_Al_Saud', '💼 Business', 'Global Investor'],
+          ['Salem Al-Dawsari', 'Salem_Al-Dawsari', '⚽ Sports', 'National Football Star']
+        ],
+        'United Arab Emirates': [
+          ['Mohamed bin Zayed', 'Mohamed_bin_Zayed_Al_Nahyan', '👑 Leader', 'President of the UAE'],
+          ['Mohammed bin Rashid', 'Mohammed_bin_Rashid_Al_Maktoum', '⚡ Power', 'PM & Ruler of Dubai'],
+          ['Sultan Al Neyadi', 'Sultan_Al_Neyadi', '🔬 Science', 'Astronaut & Minister'],
+          ['Hussain Sajwani', 'Hussain_Sajwani', '💼 Business', 'Founder, DAMAC']
+        ],
+        'Qatar': [
+          ['Tamim bin Hamad Al Thani', 'Tamim_bin_Hamad_Al_Thani', '👑 Leader', 'Emir of Qatar'],
+          ['Mutaz Essa Barshim', 'Mutaz_Essa_Barshim', '⚽ Sports', 'Olympic High Jump Gold'],
+          ['Nasser Al-Attiyah', 'Nasser_Al-Attiyah', '⚽ Sports', 'Dakar Rally Champion']
+        ],
+        'Iran': [
+          ['Masoud Pezeshkian', 'Masoud_Pezeshkian', '👑 Leader', 'President of Iran'],
+          ['Abbas Araghchi', 'Abbas_Araghchi', '⚡ Diplomacy', 'Foreign Minister'],
+          ['Asghar Farhadi', 'Asghar_Farhadi', '🎬 Culture', '2× Oscar-Winning Director'],
+          ['Ali Daei', 'Ali_Daei', '⚽ Sports', 'Football Goal-Scoring Legend'],
+          ['Maryam Mirzakhani', 'Maryam_Mirzakhani', '🔬 Science', 'Fields Medal Mathematician']
+        ],
+        'Israel': [
+          ['Isaac Herzog', 'Isaac_Herzog', '👑 President', 'President of Israel'],
+          ['Gal Gadot', 'Gal_Gadot', '🎬 Culture', 'International Film Actress'],
+          ['Yuval Noah Harari', 'Yuval_Noah_Harari', '🎬 Author', 'Historian & Bestselling Writer'],
+          ['Natalie Portman', 'Natalie_Portman', '🎬 Culture', 'Oscar-Winning Actress'],
+          ['Deni Avdija', 'Deni_Avdija', '⚽ Sports', 'NBA Player']
+        ],
+        'Syria': [
+          ['Ahmed al-Sharaa', 'Ahmed_al-Sharaa', '👑 Leader', 'President of Syria'],
+          ['Omar Al Somah', 'Omar_Al_Somah', '⚽ Sports', 'National Football Star'],
+          ['Ghassan Massoud', 'Ghassan_Massoud', '🎬 Culture', 'Acclaimed Actor']
+        ],
+        'Ukraine': [
+          ['Volodymyr Zelenskyy', 'Volodymyr_Zelenskyy', '👑 Leader', 'President of Ukraine'],
+          ['Oleksandr Usyk', 'Oleksandr_Usyk', '⚽ Sports', 'Heavyweight Boxing Champion'],
+          ['Andriy Shevchenko', 'Andriy_Shevchenko', '⚽ Icon', 'Ballon d’Or Legend'],
+          ['Elina Svitolina', 'Elina_Svitolina', '⚽ Sports', 'Olympic Tennis Medalist'],
+          ['Yaroslava Mahuchikh', 'Yaroslava_Mahuchikh', '⚽ Sports', 'High Jump World Record']
+        ],
+        'Canada': [
+          ['Mark Carney', 'Mark_Carney', '👑 Leader', 'Prime Minister of Canada'],
+          ['Drake', 'Drake_(musician)', '🎬 Music', 'Global Hip-Hop Superstar'],
+          ['Ryan Reynolds', 'Ryan_Reynolds', '🎬 Culture', 'Actor & Entrepreneur'],
+          ['Keanu Reeves', 'Keanu_Reeves', '🎬 Culture', 'Beloved Action Actor'],
+          ['Connor McDavid', 'Connor_McDavid', '⚽ Sports', 'NHL Hockey Superstar'],
+          ['Celine Dion', 'Celine_Dion', '🎬 Music', 'Legendary Vocalist']
+        ],
+        'Mexico': [
+          ['Claudia Sheinbaum', 'Claudia_Sheinbaum', '👑 Leader', 'President of Mexico'],
+          ['Canelo Álvarez', 'Canelo_Álvarez', '⚽ Sports', 'World Boxing Champion'],
+          ['Carlos Slim', 'Carlos_Slim', '💼 Business', 'Telecom Billionaire'],
+          ['Guillermo del Toro', 'Guillermo_del_Toro', '🎬 Culture', 'Oscar-Winning Director'],
+          ['Sergio Pérez', 'Sergio_Pérez', '⚽ Sports', 'Formula 1 Driver'],
+          ['Frida Kahlo', 'Frida_Kahlo', '🏆 Icon', 'Iconic Painter']
+        ],
+        'Brazil': [
+          ['Luiz Inácio Lula da Silva', 'Luiz_Inácio_Lula_da_Silva', '👑 Leader', 'President of Brazil'],
+          ['Neymar', 'Neymar', '⚽ Sports', 'Football Superstar'],
+          ['Vinícius Júnior', 'Vinícius_Júnior', '⚽ Sports', 'Real Madrid Star'],
+          ['Pelé', 'Pelé', '🏆 Icon', '3× World Cup Football King'],
+          ['Gisele Bündchen', 'Gisele_Bündchen', '🎬 Fashion', 'Global Supermodel'],
+          ['Paulo Coelho', 'Paulo_Coelho', '🎬 Author', 'Author of The Alchemist']
+        ],
+        'Argentina': [
+          ['Javier Milei', 'Javier_Milei', '👑 Leader', 'President of Argentina'],
+          ['Lionel Messi', 'Lionel_Messi', '⚽ Sports', '8× Ballon d’Or & World Cup Hero'],
+          ['Diego Maradona', 'Diego_Maradona', '🏆 Icon', 'Football Immortal'],
+          ['Pope Francis', 'Pope_Francis', '🏆 Icon', 'Late Historic Pontiff'],
+          ['Emiliano Martínez', 'Emiliano_Martínez', '⚽ Sports', 'World Cup Goalkeeper'],
+          ['Bizarrap', 'Bizarrap', '🎬 Music', 'Record-Breaking Producer']
+        ],
+        'Australia': [
+          ['Anthony Albanese', 'Anthony_Albanese', '👑 Leader', 'Prime Minister of Australia'],
+          ['Chris Hemsworth', 'Chris_Hemsworth', '🎬 Culture', 'Hollywood Action Star'],
+          ['Margot Robbie', 'Margot_Robbie', '🎬 Culture', 'Actress & Producer'],
+          ['Pat Cummins', 'Pat_Cummins', '⚽ Sports', 'World Cup Cricket Captain'],
+          ['Hugh Jackman', 'Hugh_Jackman', '🎬 Culture', 'Stage & Film Icon'],
+          ['Gina Rinehart', 'Gina_Rinehart', '💼 Business', 'Mining Executive']
+        ],
+        'South Africa': [
+          ['Cyril Ramaphosa', 'Cyril_Ramaphosa', '👑 Leader', 'President of South Africa'],
+          ['Nelson Mandela', 'Nelson_Mandela', '🏆 Nobel', 'Anti-Apartheid Icon'],
+          ['Trevor Noah', 'Trevor_Noah', '🎬 Culture', 'Comedian & Author'],
+          ['Siya Kolisi', 'Siya_Kolisi', '⚽ Sports', '2× Rugby World Cup Captain'],
+          ['Charlize Theron', 'Charlize_Theron', '🎬 Culture', 'Oscar-Winning Actress'],
+          ['AB de Villiers', 'AB_de_Villiers', '⚽ Sports', 'Cricket Legend']
+        ],
+        'Nigeria': [
+          ['Bola Tinubu', 'Bola_Tinubu', '👑 Leader', 'President of Nigeria'],
+          ['Aliko Dangote', 'Aliko_Dangote', '💼 Business', 'Africa’s Leading Industrialist'],
+          ['Ngozi Okonjo-Iweala', 'Ngozi_Okonjo-Iweala', '⚡ Power', 'WTO Director-General'],
+          ['Burna Boy', 'Burna_Boy', '🎬 Music', 'Grammy-Winning Afrobeats Star'],
+          ['Victor Osimhen', 'Victor_Osimhen', '⚽ Sports', 'African Footballer of the Year'],
+          ['Chimamanda Ngozi Adichie', 'Chimamanda_Ngozi_Adichie', '🎬 Author', 'Acclaimed Novelist']
+        ],
+        'Kenya': [
+          ['William Ruto', 'William_Ruto', '👑 Leader', 'President of Kenya'],
+          ['Eliud Kipchoge', 'Eliud_Kipchoge', '⚽ Sports', 'Marathon World Legend'],
+          ['Faith Kipyegon', 'Faith_Kipyegon', '⚽ Sports', '3× Olympic Gold Runner'],
+          ['Lupita Nyong’o', 'Lupita_Nyong%27o', '🎬 Culture', 'Oscar-Winning Actress'],
+          ['Wangari Maathai', 'Wangari_Maathai', '🏆 Nobel', 'Nobel Peace Laureate']
+        ],
+        'Ethiopia': [
+          ['Abiy Ahmed', 'Abiy_Ahmed', '👑 Leader', 'Prime Minister of Ethiopia'],
+          ['Tedros Adhanom', 'Tedros_Adhanom_Ghebreyesus', '⚡ Power', 'WHO Director-General'],
+          ['Haile Gebrselassie', 'Haile_Gebrselassie', '⚽ Sports', 'Distance Running Legend'],
+          ['The Weeknd', 'The_Weeknd', '🎬 Music', 'Ethiopian-Heritage Pop Star']
+        ],
+        'Netherlands': [
+          ['King Willem-Alexander', 'Willem-Alexander_of_the_Netherlands', '👑 Monarch', 'King of the Netherlands'],
+          ['Max Verstappen', 'Max_Verstappen', '⚽ Sports', '4× Formula 1 Champion'],
+          ['Mark Rutte', 'Mark_Rutte', '⚡ Power', 'NATO Secretary General'],
+          ['Virgil van Dijk', 'Virgil_van_Dijk', '⚽ Sports', 'Football Captain'],
+          ['Vincent van Gogh', 'Vincent_van_Gogh', '🏆 Icon', 'Master Painter']
+        ],
+        'Switzerland': [
+          ['Roger Federer', 'Roger_Federer', '⚽ Sports', '20× Grand Slam Legend'],
+          ['Gianni Infantino', 'Gianni_Infantino', '⚡ Power', 'FIFA President'],
+          ['Granit Xhaka', 'Granit_Xhaka', '⚽ Sports', 'National Football Captain'],
+          ['Stan Wawrinka', 'Stan_Wawrinka', '⚽ Sports', '3× Grand Slam Winner']
+        ],
+        'Sweden': [
+          ['King Carl XVI Gustaf', 'Carl_XVI_Gustaf', '👑 Monarch', 'King of Sweden'],
+          ['Zlatan Ibrahimović', 'Zlatan_Ibrahimović', '⚽ Sports', 'Football Icon'],
+          ['Armand Duplantis', 'Armand_Duplantis', '⚽ Sports', 'Pole Vault World Record'],
+          ['Greta Thunberg', 'Greta_Thunberg', '🏆 Icon', 'Climate Activist'],
+          ['Daniel Ek', 'Daniel_Ek', '💼 Tech', 'Co-Founder & CEO, Spotify']
+        ],
+        'Norway': [
+          ['King Harald V', 'Harald_V', '👑 Monarch', 'King of Norway'],
+          ['Erling Haaland', 'Erling_Haaland', '⚽ Sports', 'Premier League Goal Machine'],
+          ['Magnus Carlsen', 'Magnus_Carlsen', '⚽ Icon', 'World Chess Grandmaster'],
+          ['Martin Ødegaard', 'Martin_Ødegaard', '⚽ Sports', 'Arsenal & Norway Captain']
+        ],
+        'Finland': [
+          ['Alexander Stubb', 'Alexander_Stubb', '👑 Leader', 'President of Finland'],
+          ['Petteri Orpo', 'Petteri_Orpo', '⚡ Power', 'Prime Minister of Finland'],
+          ['Linus Torvalds', 'Linus_Torvalds', '🔬 Tech', 'Creator of Linux & Git'],
+          ['Kimi Räikkönen', 'Kimi_Räikkönen', '⚽ Sports', 'F1 World Champion']
+        ],
+        'Portugal': [
+          ['Cristiano Ronaldo', 'Cristiano_Ronaldo', '⚽ Sports', 'Global Football Icon'],
+          ['António Guterres', 'António_Guterres', '⚡ Power', 'UN Secretary-General'],
+          ['Bruno Fernandes', 'Bruno_Fernandes', '⚽ Sports', 'Football Midfielder'],
+          ['José Mourinho', 'José_Mourinho', '⚽ Icon', 'Legendary Football Manager']
+        ],
+        'Poland': [
+          ['Donald Tusk', 'Donald_Tusk', '👑 Leader', 'Prime Minister of Poland'],
+          ['Robert Lewandowski', 'Robert_Lewandowski', '⚽ Sports', 'FC Barcelona Striker'],
+          ['Iga Świątek', 'Iga_Świątek', '⚽ Sports', '5× Grand Slam Tennis Star'],
+          ['Marie Curie', 'Marie_Curie', '🔬 Nobel', 'Pioneer of Radioactivity']
+        ],
+        'Colombia': [
+          ['Gustavo Petro', 'Gustavo_Petro', '👑 Leader', 'President of Colombia'],
+          ['Shakira', 'Shakira', '🎬 Music', 'Global Pop Superstar'],
+          ['James Rodríguez', 'James_Rodríguez', '⚽ Sports', 'Football Captain'],
+          ['Gabriel García Márquez', 'Gabriel_García_Márquez', '🏆 Nobel', 'Nobel Prize Author']
+        ],
+        'Jamaica': [
+          ['Usain Bolt', 'Usain_Bolt', '⚽ Sports', 'Fastest Human in History'],
+          ['Bob Marley', 'Bob_Marley', '🎬 Icon', 'Reggae Music Legend'],
+          ['Shelly-Ann Fraser-Pryce', 'Shelly-Ann_Fraser-Pryce', '⚽ Sports', 'Olympic Sprint Icon'],
+          ['Andrew Holness', 'Andrew_Holness', '👑 Leader', 'Prime Minister of Jamaica']
+        ],
+        'Morocco': [
+          ['King Mohammed VI', 'Mohammed_VI_of_Morocco', '👑 Monarch', 'King of Morocco'],
+          ['Achraf Hakimi', 'Achraf_Hakimi', '⚽ Sports', 'PSG & Morocco Star'],
+          ['Hakim Ziyech', 'Hakim_Ziyech', '⚽ Sports', 'National Footballer'],
+          ['Yassine Bounou', 'Yassine_Bounou', '⚽ Sports', 'Star Goalkeeper']
+        ],
+        'New Zealand': [
+          ['Christopher Luxon', 'Christopher_Luxon', '👑 Leader', 'Prime Minister of NZ'],
+          ['Jacinda Ardern', 'Jacinda_Ardern', '🏆 Icon', 'Former Prime Minister'],
+          ['Peter Jackson', 'Peter_Jackson', '🎬 Culture', 'Lord of the Rings Director'],
+          ['Kane Williamson', 'Kane_Williamson', '⚽ Sports', 'Cricket Great']
+        ]
+      };
+
+      // Clean leftover 3D calls cleanly
       function stopCountry3DView() {
-        if (_v3dRaf) { cancelAnimationFrame(_v3dRaf); _v3dRaf = 0; }
-        if (_v3dRootEl) { _v3dRootEl.remove(); _v3dRootEl = null; }
-        _v3dState = null;
+        const el = document.getElementById('countryViewOverlay');
+        if (el) el.remove();
+        const lb = document.getElementById('personLightbox');
+        if (lb) lb.remove();
       }
 
-      // Deterministic city blueprint shaped by country culture, architecture, population & geography
-      function buildCityScene(c, cult) {
-        let rng = (hashStr(c.name + '_3d_v2') >>> 0) || 98765;
-        const rand = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng / 4294967296; };
-
-        const popScale = clamp((Math.log10(Math.max(5000, c.population || 1e6)) - 4) / 5.2, 0.25, 1.0);
-        const accent = getCountryColor(c.name);
-        const archPals = {
-          southasia: ['#f5e6d3', '#e2d1b8', '#f8fafc', '#fed7aa', '#d6ccc2'],
-          eastasia:  ['#f1f5f9', '#e2e8f0', '#cbd5e1', '#fee2e2', '#fef3c7'],
-          neon:      ['#1e293b', '#334155', '#475569', '#64748b', '#0f172a'],
-          mena:      ['#f5e1be', '#ead1a6', '#e3c48e', '#f8fafc', '#d6b485'],
-          euro:      ['#f1ece1', '#e6dfd3', '#d9d0c1', '#cbd5e1', '#fef3c7'],
-          med:       ['#f8fafc', '#fef3c7', '#ffedd5', '#fee2e2', '#e0f2fe'],
-          nordic:    ['#b91c1c', '#f59e0b', '#e2e8f0', '#0284c7', '#fef3c7'],
-          savanna:   ['#d6bfa3', '#cbb08f', '#e7d5be', '#f1f5f9', '#c9a679'],
-          brutalist: ['#94a3b8', '#64748b', '#cbd5e1', '#a8a29e', '#78716c']
-        };
-        const pal = archPals[cult.arch] || archPals.euro;
-        const isIsland = cult.biome === 'island' || !c.landlocked;
-
-        // Expansive 7x7 city block grid around wide cross-boulevards & central landmark plaza
-        const buildings = [];
-        for (let gx = -4; gx <= 4; gx++) {
-          for (let gz = -4; gz <= 4; gz++) {
-            if (Math.abs(gx) === 0 || Math.abs(gz) === 0) continue; // boulevards
-            if (Math.abs(gx) <= 1 && Math.abs(gz) <= 1) continue;   // grand landmark plaza
-            if (isIsland && gz >= 3) continue;                      // open waterfront/riverfront
-            if (Math.hypot(gx, gz) > 5.05) continue;                // rounded organic island city shape
-            const distC = Math.hypot(gx, gz);
-            const isTower = distC < 3.6 && (cult.arch === 'neon' ? rand() < 0.72 : rand() < (0.28 + popScale * 0.5));
-            const h = isTower
-              ? (2.0 + rand() * 3.1) * (0.65 + popScale * 0.65)
-              : (0.65 + rand() * 1.25) * (0.72 + popScale * 0.4);
-            const col = rand() < 0.14 ? shadeHex(accent, cult.arch === 'neon' ? -15 : 42) : pal[(rand() * pal.length) | 0];
-            buildings.push({
-              x: gx * 1.48 + (rand() - 0.5) * 0.18,
-              z: gz * 1.48 + (rand() - 0.5) * 0.18,
-              w: 0.78 + rand() * 0.36,
-              d: 0.78 + rand() * 0.36,
-              h, color: col,
-              roof: (cult.arch === 'med' || cult.arch === 'nordic') ? '#b45309' : cult.arch === 'eastasia' ? '#7f1d1d' : shadeHex(col, -28),
-              pitched: cult.arch === 'med' || cult.arch === 'nordic' || cult.arch === 'eastasia',
-              winRows: Math.max(2, Math.floor(h * 2.8)),
-              ruinRatio: 0.18 + rand() * 0.44,
-              burnsInWar: rand() < 0.5,
-              fireSeed: rand() * 12,
-              glassy: cult.arch === 'neon' && isTower
-            });
-          }
+      async function fetchWikiSummary(wikiTitle) {
+        const key = 's:' + wikiTitle;
+        if (_peopleCache[key] && _peopleCache[key].img) return _peopleCache[key];
+        try {
+          const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`;
+          const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+          if (!res.ok) return _peopleCache[key] || null;
+          const d = await res.json();
+          const item = {
+            title: d.title || decodeURIComponent(wikiTitle).replace(/_/g, ' '),
+            desc: d.description || '',
+            extract: d.extract || '',
+            img: (d.thumbnail && d.thumbnail.source) || '',
+            orig: (d.originalimage && d.originalimage.source) || (d.thumbnail && d.thumbnail.source) || '',
+            pageUrl: (d.content_urls && d.content_urls.desktop && d.content_urls.desktop.page) || `https://en.wikipedia.org/wiki/${wikiTitle}`
+          };
+          _peopleCache[key] = item;
+          savePeopleCache();
+          return item;
+        } catch (_) {
+          return _peopleCache[key] || null;
         }
+      }
 
-        // Culturally authentic flora ring around plazas & waterfront
-        const trees = [];
-        for (let i = 0; i < 30; i++) {
-          const ang = (i / 30) * Math.PI * 2 + rand() * 0.25;
-          const r = (i % 3 === 0) ? 2.1 : (4.3 + rand() * 2.3);
-          const tx = Math.cos(ang) * r;
-          const tz = Math.sin(ang) * r;
-          if (isIsland && tz > 4.0) continue;
-          trees.push({ x: tx, z: tz, h: 0.55 + rand() * 0.45, s: 0.28 + rand() * 0.18, lean: (rand() - 0.5) * 0.28 });
+      // Dynamic Wikipedia discovery for ALL other ~150 countries without hardcoded rosters!
+      async function discoverCountryPeople(countryName) {
+        const cacheKey = 'list:' + countryName;
+        if (_peopleCache[cacheKey] && Array.isArray(_peopleCache[cacheKey]) && _peopleCache[cacheKey].length >= 3) {
+          return _peopleCache[cacheKey];
         }
-
-        // Tiny vehicles cruising boulevards
-        const cars = Array.from({ length: 10 }, (_, i) => ({
-          onX: i % 2 === 0,
-          pos: -6.5 + rand() * 13,
-          lane: i % 4 < 2 ? 0.34 : -0.34,
-          dir: i % 4 < 2 ? 1 : -1,
-          speed: 1.15 + rand() * 0.85,
-          col: ['#ef4444', '#facc15', '#38bdf8', '#f8fafc', '#22c55e', accent][i % 6]
-        }));
-
-        // Harbor / river boats for coastal & delta nations
-        const boats = isIsland ? Array.from({ length: 4 }, (_, i) => ({
-          pos: -6.5 + i * 3.8,
-          z: 5.1 + (i % 2) * 1.15,
-          speed: 0.42 + rand() * 0.3,
-          dir: i % 2 === 0 ? 1 : -1,
-          col: [accent, '#f8fafc', '#f59e0b', '#0284c7'][i % 4]
-        })) : [];
-
-        // Refugee shelter tents (appear in war/nuke aftermath)
-        const tents = [
-          { x: -1.4, z: 1.3 }, { x: 1.4, z: 1.3 }, { x: -1.5, z: -1.3 }, { x: 1.5, z: -1.3 },
-          { x: -2.6, z: 0.2 }, { x: 2.6, z: -0.2 }, { x: -0.8, z: 2.6 }, { x: 0.9, z: 2.6 }
+        const qList = [
+          `President of ${countryName}`,
+          `Prime Minister of ${countryName}`,
+          `${countryName} politician actor footballer singer`
         ];
+        const found = [];
+        const seen = new Set();
+        const badWords = /list of|flag of|geography|history of|economy of|demographics|culture of|cabinet|ministry|government of|parliament|election|coat of arms|anthem|map of|politics of|football team|national|province|district|city|university|airport|party/i;
 
-        // Strolling countryball citizens
-        const citizens = Array.from({ length: 18 }, (_, i) => ({
-          onX: i % 2 === 0,
-          pos: -6.0 + rand() * 12,
-          lane: (rand() - 0.5) * 0.85,
-          speed: 0.42 + rand() * 0.55,
-          dir: rand() < 0.5 ? 1 : -1,
-          phase: rand() * Math.PI * 2
-        }));
-
-        // Ambient particles (sakura petals in Japan/Korea, snow in Arctic, ash in War/Nuke!)
-        const particles = Array.from({ length: 58 }, () => ({
-          x: (rand() - 0.5) * 15,
-          y: rand() * 7,
-          z: (rand() - 0.5) * 15,
-          sp: 0.4 + rand() * 0.95,
-          sz: 1.6 + rand() * 3.2
-        }));
-
-        // Soaring birds (peaceful mode)
-        const birds = Array.from({ length: 7 }, (_, i) => ({
-          phase: i * 0.9 + rand(),
-          r: 0.16 + rand() * 0.24,
-          y: 0.16 + rand() * 0.22,
-          sp: 0.28 + rand() * 0.2
-        }));
-
-        return { buildings, trees, cars, boats, tents, citizens, particles, birds, accent, isIsland, cult };
+        for (const q of qList) {
+          try {
+            const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=6&prop=pageimages|description&piprop=thumbnail&pithumbsize=420&format=json&origin=*`;
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const json = await res.json();
+            const pages = json && json.query && json.query.pages ? Object.values(json.query.pages) : [];
+            pages.sort((a, b) => (a.index || 99) - (b.index || 99));
+            for (const p of pages) {
+              if (!p || !p.title || seen.has(p.title)) continue;
+              if (badWords.test(p.title)) continue;
+              const desc = p.description || '';
+              if (!p.thumbnail || !p.thumbnail.source) continue;
+              // Prefer pages that look like real people (politician/leader/actor/athlete/etc.)
+              if (!/president|prime minister|king|queen|prince|emir|sultan|chancellor|minister|politician|leader|actor|actress|singer|musician|player|footballer|cricketer|athlete|writer|author|poet|scientist|entrepreneur|billionaire|director|artist|boxer|runner|born|diplomat|general|nobel/i.test(desc)) {
+                continue;
+              }
+              seen.add(p.title);
+              const badge = /president|prime minister|king|queen|prince|emir|sultan|chancellor/i.test(desc) ? '👑 Leader'
+                : /minister|politician|diplomat|general/i.test(desc) ? '⚡ Power'
+                : /football|cricketer|player|athlete|boxer|runner|tennis|olympic/i.test(desc) ? '⚽ Sports'
+                : /actor|actress|singer|musician|director|artist|writer|poet/i.test(desc) ? '🎬 Culture'
+                : /scientist|nobel|physicist|doctor/i.test(desc) ? '🔬 Science'
+                : '🌟 Notable';
+              found.push({
+                name: p.title,
+                wiki: encodeURIComponent(p.title.replace(/ /g, '_')),
+                badge,
+                role: desc,
+                img: p.thumbnail.source,
+                orig: p.thumbnail.source,
+                pageUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`
+              });
+              if (found.length >= 6) break;
+            }
+          } catch (_) {}
+          if (found.length >= 6) break;
+        }
+        if (found.length) {
+          _peopleCache[cacheKey] = found;
+          savePeopleCache();
+        }
+        return found;
       }
 
-      function computeSimStats(cid, mode) {
+      function computeCountryImpact(cid, mode) {
         const livePop = getLivingPop(cid);
         const liveDeaths = getPopLoss(cid);
         const liveDisp = getDisplaced(cid);
@@ -9077,789 +9497,197 @@
         const basePop = c ? (c.population || livePop) : livePop;
 
         if (mode === 'before') {
-          return {
-            tag: 'PEACEFUL BASELINE', tagColor: '#16a34a',
-            pop: basePop, deaths: 0, displaced: 0, dev: 0, nuked: false, rad: 0,
-            cond: { label: 'Peaceful & Thriving', icon: '🕊️', color: '#15803d', bg: '#dcfce7' },
-            isSim: true
-          };
+          return { tag: 'PEACEFUL', tagColor: '#16a34a', pop: basePop, deaths: 0, displaced: 0, dev: 0, nuked: false, rad: 0, cond: { label: 'Peaceful & Thriving', icon: '🕊️', color: '#15803d', bg: '#dcfce7' }, isSim: true };
         }
         if (mode === 'war') {
           const d = Math.max(liveDeaths, Math.round(basePop * 0.0018));
-          const dp = Math.max(liveDisp, Math.round(d * 3.4));
-          return {
-            tag: 'SIMULATED WAR', tagColor: '#f59e0b',
-            pop: Math.max(0, basePop - d), deaths: d, displaced: dp, dev: 68, nuked: false, rad: 0,
-            cond: { label: 'War-Ravaged City', icon: '🔥', color: '#b91c1c', bg: '#fee2e2' },
-            isSim: true
-          };
+          return { tag: 'WAR SIM', tagColor: '#d97706', pop: Math.max(0, basePop - d), deaths: d, displaced: Math.max(liveDisp, Math.round(d * 3.4)), dev: 68, nuked: false, rad: 0, cond: { label: 'War-Ravaged', icon: '🔥', color: '#b91c1c', bg: '#fee2e2' }, isSim: true };
         }
         if (mode === 'nuke') {
           const d = Math.max(liveDeaths, Math.round(basePop * 0.085));
-          const dp = Math.max(liveDisp, Math.round(d * 2.3));
-          return {
-            tag: 'SIMULATED NUCLEAR', tagColor: '#ef4444',
-            pop: Math.max(0, basePop - d), deaths: d, displaced: dp, dev: 96, nuked: true, rad: 82,
-            cond: { label: 'Irradiated Wasteland', icon: '☢️', color: '#991b1b', bg: '#fef2f2' },
-            isSim: true
-          };
+          return { tag: 'NUKE SIM', tagColor: '#dc2626', pop: Math.max(0, basePop - d), deaths: d, displaced: Math.max(liveDisp, Math.round(d * 2.3)), dev: 96, nuked: true, rad: 82, cond: { label: 'Irradiated Ruin', icon: '☢️', color: '#991b1b', bg: '#fef2f2' }, isSim: true };
         }
         return {
-          tag: 'LIVE NATION STATE', tagColor: '#38bdf8',
+          tag: 'LIVE STATE', tagColor: '#0284c7',
           pop: livePop, deaths: liveDeaths, displaced: liveDisp, dev: liveDev, nuked: liveNuked,
           rad: liveNuked ? Math.max(15, Math.round(G.radiation || 0)) : Math.round((G.radiation || 0) * 0.35),
-          cond: getCountryCondition(cid),
-          isSim: false
+          cond: getCountryCondition(cid), isSim: false
         };
       }
 
-      // Draw rich geographic horizon tailored to each country's biome (Aurora, Alps/Himalayas, Dunes, Volcano, Ocean!)
-      function drawBiomeHorizon(ctx, W, H, cult, dev, nuked, t) {
-        const horizY = H * 0.56;
-        // Sky gradient
-        const sky = ctx.createLinearGradient(0, 0, 0, horizY + 40);
-        if (nuked) {
-          sky.addColorStop(0, '#09090b'); sky.addColorStop(0.55, '#363b21'); sky.addColorStop(1, '#71713b');
-        } else if (dev >= 0.45) {
-          sky.addColorStop(0, '#18181b'); sky.addColorStop(0.52, '#4c322c'); sky.addColorStop(1, '#b45309');
-        } else if (dev >= 0.14) {
-          sky.addColorStop(0, '#334155'); sky.addColorStop(0.6, '#94a3b8'); sky.addColorStop(1, '#fed7aa');
-        } else {
-          sky.addColorStop(0, cult.sky[0]); sky.addColorStop(0.58, cult.sky[1]); sky.addColorStop(1, cult.sky[2]);
-        }
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, H);
-
-        // Stars + Aurora Borealis for Nordic/Arctic countries!
-        if (cult.biome === 'arctic' && !nuked && dev < 0.45) {
-          for (let i = 0; i < 42; i++) {
-            const sx = ((i * 97.3) % W);
-            const sy = ((i * 43.1) % (horizY * 0.65));
-            ctx.fillStyle = `rgba(255,255,255,${(0.35 + 0.5 * Math.abs(Math.sin(t + i))).toFixed(2)})`;
-            ctx.fillRect(sx, sy, 2, 2);
-          }
-          ctx.save();
-          for (let band = 0; band < 3; band++) {
-            const ag = ctx.createLinearGradient(0, horizY * 0.12, 0, horizY * 0.68);
-            ag.addColorStop(0, 'rgba(16,185,129,0)');
-            ag.addColorStop(0.5, band === 1 ? 'rgba(56,189,248,0.28)' : 'rgba(52,211,153,0.34)');
-            ag.addColorStop(1, 'rgba(16,185,129,0)');
-            ctx.fillStyle = ag;
-            ctx.beginPath();
-            ctx.moveTo(0, horizY * 0.65);
-            for (let x = 0; x <= W; x += 40) {
-              const wave = Math.sin(x * 0.008 + t * (0.7 + band * 0.25) + band * 2) * 32;
-              ctx.lineTo(x, horizY * (0.28 + band * 0.08) + wave);
-            }
-            ctx.lineTo(W, horizY * 0.72); ctx.closePath(); ctx.fill();
-          }
-          ctx.restore();
-        }
-
-        // Sun / hazy nuclear glow
-        const sunX = W * 0.76, sunY = H * (nuked ? 0.22 : 0.19);
-        const sunG = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, nuked ? 120 : 95);
-        if (nuked) {
-          sunG.addColorStop(0, 'rgba(217,249,157,0.72)'); sunG.addColorStop(0.5, 'rgba(132,204,22,0.2)'); sunG.addColorStop(1, 'rgba(0,0,0,0)');
-        } else if (dev >= 0.45) {
-          sunG.addColorStop(0, 'rgba(251,146,60,0.68)'); sunG.addColorStop(1, 'rgba(0,0,0,0)');
-        } else {
-          sunG.addColorStop(0, 'rgba(254,249,195,0.95)'); sunG.addColorStop(0.45, 'rgba(254,240,138,0.34)'); sunG.addColorStop(1, 'rgba(255,255,255,0)');
-        }
-        ctx.fillStyle = sunG;
-        ctx.beginPath(); ctx.arc(sunX, sunY, 120, 0, Math.PI * 2); ctx.fill();
-
-        // Ocean / atmospheric floor below horizon so screen NEVER looks like empty black void!
-        const floorG = ctx.createLinearGradient(0, horizY - 8, 0, H);
-        if (nuked) {
-          floorG.addColorStop(0, '#30341e'); floorG.addColorStop(1, '#121214');
-        } else if (dev >= 0.45) {
-          floorG.addColorStop(0, '#443832'); floorG.addColorStop(1, '#18181b');
-        } else if (cult.biome === 'desert') {
-          floorG.addColorStop(0, '#e0b76d'); floorG.addColorStop(1, '#9a6b31');
-        } else if (cult.biome === 'arctic') {
-          floorG.addColorStop(0, '#0c4a6e'); floorG.addColorStop(1, '#082f49');
-        } else {
-          floorG.addColorStop(0, '#0284c7'); floorG.addColorStop(0.45, '#0369a1'); floorG.addColorStop(1, '#0c4a6e');
-        }
-        ctx.fillStyle = floorG;
-        ctx.fillRect(0, horizY - 8, W, H - horizY + 8);
-
-        // Distant geographic silhouettes matching country biome
-        if (cult.biome === 'desert') {
-          // Rolling Sahara / Arabian sand dunes
-          ctx.fillStyle = nuked ? '#292524' : dev > 0.45 ? '#574333' : '#d4a65a';
-          ctx.beginPath(); ctx.moveTo(0, horizY + 12);
-          for (let x = 0; x <= W; x += 36) {
-            ctx.lineTo(x, horizY - 22 + Math.sin(x * 0.0065) * 18 + Math.cos(x * 0.013) * 8);
-          }
-          ctx.lineTo(W, horizY + 24); ctx.closePath(); ctx.fill();
-        } else if (cult.biome === 'alpine' || cult.biome === 'mountain' || cult.biome === 'plains_mtn' || cult.biome === 'karst' || cult.biome === 'volcanic') {
-          // Towering mountain peaks or Mt. Fuji volcanic cone!
-          const mCol = nuked ? '#1f2421' : dev > 0.45 ? '#3f3f46' : (cult.biome === 'karst' ? '#365e69' : '#3b5b78');
-          ctx.fillStyle = mCol;
-          ctx.beginPath(); ctx.moveTo(0, horizY + 12);
-          if (cult.biome === 'volcanic') {
-            ctx.lineTo(W * 0.14, horizY - 12);
-            ctx.lineTo(W * 0.28, horizY - H * 0.22);
-            ctx.lineTo(W * 0.34, horizY - H * 0.22);
-            ctx.lineTo(W * 0.48, horizY - 10);
-            ctx.lineTo(W * 0.68, horizY - 46);
-            ctx.lineTo(W * 0.85, horizY - 14);
-            ctx.lineTo(W, horizY - 38);
-          } else {
-            for (let i = 0; i <= 12; i++) {
-              const px = (i / 12) * W;
-              const pk = (i % 2 === 0 ? 18 : 68 + (i * 19) % 44) * (H / 620);
-              ctx.lineTo(px, horizY - pk);
-            }
-          }
-          ctx.lineTo(W, horizY + 24); ctx.closePath(); ctx.fill();
-          // Snow caps!
-          if (!nuked && dev < 0.55) {
-            ctx.fillStyle = 'rgba(248,250,252,0.88)';
-            if (cult.biome === 'volcanic') {
-              ctx.beginPath();
-              ctx.moveTo(W * 0.28, horizY - H * 0.22); ctx.lineTo(W * 0.34, horizY - H * 0.22);
-              ctx.lineTo(W * 0.38, horizY - H * 0.14); ctx.lineTo(W * 0.31, horizY - H * 0.12); ctx.lineTo(W * 0.24, horizY - H * 0.14);
-              ctx.closePath(); ctx.fill();
-            } else {
-              for (let i = 1; i < 12; i += 2) {
-                const px = (i / 12) * W;
-                const pk = (68 + (i * 19) % 44) * (H / 620);
-                ctx.beginPath(); ctx.moveTo(px, horizY - pk); ctx.lineTo(px - 22, horizY - pk + 26); ctx.lineTo(px + 22, horizY - pk + 26); ctx.closePath(); ctx.fill();
-              }
-            }
-          }
-        } else if (cult.biome === 'delta' || cult.biome === 'tropical' || cult.biome === 'savanna') {
-          ctx.fillStyle = nuked ? '#27272a' : dev > 0.45 ? '#44403c' : cult.biome === 'savanna' ? '#7a6f3d' : '#1f6e49';
-          ctx.beginPath(); ctx.moveTo(0, horizY + 12);
-          for (let x = 0; x <= W; x += 48) {
-            ctx.lineTo(x, horizY - 14 - Math.abs(Math.sin(x * 0.0055)) * 26);
-          }
-          ctx.lineTo(W, horizY + 24); ctx.closePath(); ctx.fill();
-        }
-
-        // Drifting fluffy clouds (black soot banks in war/nuke)
-        for (let i = 0; i < 5; i++) {
-          const cx = ((i * (W * 0.28) + t * (dev > 0.4 ? 22 : 12)) % (W + 220)) - 110;
-          const cy = H * (0.1 + (i % 3) * 0.075);
-          ctx.fillStyle = dev > 0.4 ? 'rgba(30,30,34,0.52)' : 'rgba(255,255,255,0.68)';
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, 56, 17, 0, 0, Math.PI * 2);
-          ctx.ellipse(cx + 32, cy - 8, 34, 15, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      function initialsOf(name) {
+        return String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
       }
 
-      // Draw culturally distinctive 3D trees & flora
-      function drawCulturalTree(ctx, kind, p0, p1, k, dev, i) {
-        if (dev >= 0.72) {
-          // Charred leafless stump in severe war/nuke
-          ctx.strokeStyle = '#18181b';
-          ctx.lineWidth = Math.max(1.8, k * 0.11);
-          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      function openPersonLightbox(person, countryName) {
+        const old = document.getElementById('personLightbox');
+        if (old) old.remove();
+        const lb = document.createElement('div');
+        lb.id = 'personLightbox';
+        lb.className = 'plb-backdrop';
+        const safeUrl = person.pageUrl && /^https:\/\/en\.wikipedia\.org\//.test(person.pageUrl) ? person.pageUrl : '';
+        lb.innerHTML = `
+          <div class="plb-card">
+            <button id="plbClose" class="plb-close" type="button">×</button>
+            <div class="plb-photo-wrap">
+              ${person.orig || person.img
+                ? `<img src="${escapeHtml(person.orig || person.img)}" alt="${escapeHtml(person.name)}" referrerpolicy="no-referrer" />`
+                : `<div class="pc-fallback big">${initialsOf(person.name)}</div>`}
+            </div>
+            <div class="plb-body">
+              <span class="pc-badge">${escapeHtml(person.badge || '🌟 Notable')}</span>
+              <h3>${escapeHtml(person.name)}</h3>
+              <div class="plb-role">${escapeHtml(person.role || person.desc || countryName)}</div>
+              ${person.extract ? `<p>${escapeHtml(person.extract.slice(0, 340))}${person.extract.length > 340 ? '…' : ''}</p>` : ''}
+              ${safeUrl ? `<a class="act-btn blue full" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;justify-content:center;align-items:center;">📖 Read on Wikipedia</a>` : ''}
+            </div>
+          </div>
+        `;
+        lb.addEventListener('click', e => { if (e.target === lb) lb.remove(); });
+        lb.querySelector('#plbClose').addEventListener('click', () => lb.remove());
+        document.body.appendChild(lb);
+      }
+
+      function renderPeopleCards(gridEl, list, countryName) {
+        gridEl.innerHTML = '';
+        if (!list.length) {
+          gridEl.innerHTML = `<div class="pv-empty">No portraits loaded (you may be offline). Reconnect once to load and cache clear photos for ${escapeHtml(countryName)}!</div>`;
           return;
         }
-        const trunkCol = dev > 0.35 ? '#292524' : '#713f12';
-        ctx.strokeStyle = trunkCol;
-        ctx.lineWidth = Math.max(1.8, k * 0.1);
-        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-
-        const sc = 1 - dev * 0.45;
-        if (kind === 'palm') {
-          ctx.strokeStyle = dev > 0.35 ? '#44403c' : '#15803d';
-          ctx.lineWidth = Math.max(1.8, k * 0.07);
-          for (let f = 0; f < 5; f++) {
-            const a = (f / 5) * Math.PI * 2 + 0.3;
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.quadraticCurveTo(p1.x + Math.cos(a) * k * 0.28 * sc, p1.y - k * 0.16 * sc, p1.x + Math.cos(a) * k * 0.42 * sc, p1.y + k * 0.14 * sc);
-            ctx.stroke();
+        const accent = getCountryColor(countryName);
+        for (const p of list) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'pc-card';
+          const photoHtml = p.img
+            ? `<img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" loading="lazy" />`
+            : `<div class="pc-fallback" style="background:linear-gradient(135deg,${accent},#1e293b);">${initialsOf(p.name)}</div>`;
+          card.innerHTML = `
+            <div class="pc-photo">${photoHtml}<span class="pc-badge">${escapeHtml(p.badge || '🌟 Notable')}</span></div>
+            <div class="pc-info">
+              <div class="pc-name">${escapeHtml(p.name)}</div>
+              <div class="pc-role">${escapeHtml(p.role || p.desc || '')}</div>
+            </div>
+          `;
+          const im = card.querySelector('img');
+          if (im) {
+            im.onerror = () => {
+              const fb = document.createElement('div');
+              fb.className = 'pc-fallback';
+              fb.style.background = `linear-gradient(135deg,${accent},#1e293b)`;
+              fb.textContent = initialsOf(p.name);
+              im.replaceWith(fb);
+            };
           }
-        } else if (kind === 'sakura') {
-          ctx.fillStyle = dev > 0.35 ? '#6b7280' : (i % 2 === 0 ? '#f9a8d4' : '#fbcfe8');
-          ctx.beginPath(); ctx.arc(p1.x, p1.y, k * 0.34 * sc, 0, Math.PI * 2); ctx.fill();
-        } else if (kind === 'pine' || kind === 'cypress') {
-          ctx.fillStyle = dev > 0.35 ? '#44403c' : '#14532d';
-          const cw = kind === 'cypress' ? k * 0.16 * sc : k * 0.34 * sc;
-          const ch = kind === 'cypress' ? k * 0.65 * sc : k * 0.56 * sc;
-          ctx.beginPath(); ctx.moveTo(p1.x, p1.y - ch); ctx.lineTo(p1.x - cw, p1.y + k * 0.1); ctx.lineTo(p1.x + cw, p1.y + k * 0.1); ctx.closePath(); ctx.fill();
-        } else if (kind === 'acacia') {
-          ctx.fillStyle = dev > 0.35 ? '#57534e' : '#4d7c0f';
-          ctx.beginPath(); ctx.ellipse(p1.x, p1.y, k * 0.46 * sc, k * 0.13 * sc, 0, 0, Math.PI * 2); ctx.fill();
-        } else if (kind === 'maple') {
-          ctx.fillStyle = dev > 0.35 ? '#57534e' : (i % 2 === 0 ? '#dc2626' : '#ea580c');
-          ctx.beginPath(); ctx.arc(p1.x, p1.y, k * 0.32 * sc, 0, Math.PI * 2); ctx.fill();
-        } else if (kind === 'cactus') {
-          ctx.strokeStyle = dev > 0.35 ? '#44403c' : '#15803d';
-          ctx.lineWidth = Math.max(3, k * 0.12 * sc);
-          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y - k * 0.2 * sc); ctx.stroke();
-        } else {
-          ctx.fillStyle = dev > 0.35 ? '#57534e' : (i % 2 === 0 ? '#16a34a' : '#22c55e');
-          ctx.beginPath(); ctx.arc(p1.x, p1.y, k * 0.34 * sc, 0, Math.PI * 2); ctx.fill();
+          card.addEventListener('click', async () => {
+            sfx.buy();
+            let detail = p;
+            if ((!p.extract || !p.orig) && p.wiki) {
+              const fresh = await fetchWikiSummary(p.wiki);
+              if (fresh) detail = { ...p, ...fresh, name: p.name, badge: p.badge, role: p.role || fresh.desc };
+            }
+            openPersonLightbox(detail, countryName);
+          });
+          gridEl.appendChild(card);
         }
       }
 
-      // Render 16+ iconic recognizable country landmarks directly in 3D perspective!
-      function drawCountryLandmark3D(ctx, lm, proj, poly, sc, dev, nuked, t) {
-        if (nuked) return; // replaced by scorched glowing crater!
-        const s = 1 - dev * 0.42;
-        const base = dev > 0.38 ? '#78716c' : '#f8fafc';
-        const gold = dev > 0.38 ? '#57534e' : '#eab308';
-        const ac = dev > 0.38 ? '#57534e' : sc.accent;
-        const box = (x, y0, z, w, h, d, col, topCol) => {
-          const hw = w/2, hd = d/2, y1 = y0 + h;
-          poly([[x-hw,y0,z+hd],[x+hw,y0,z+hd],[x+hw,y1,z+hd],[x-hw,y1,z+hd]], col, '#0f172a', 0.8);
-          poly([[x+hw,y0,z-hd],[x+hw,y0,z+hd],[x+hw,y1,z+hd],[x+hw,y1,z-hd]], shadeHex(col, -20), '#0f172a', 0.8);
-          poly([[x-hw,y0,z-hd],[x-hw,y0,z+hd],[x-hw,y1,z+hd],[x-hw,y1,z-hd]], shadeHex(col, -20), '#0f172a', 0.8);
-          poly([[x-hw,y1,z-hd],[x+hw,y1,z-hd],[x+hw,y1,z+hd],[x-hw,y1,z+hd]], topCol || shadeHex(col, 15), '#0f172a', 0.8);
-        };
-
-        if (lm === 'shaheed_sangsad') {
-          // Bangladesh: Jatiya Sangsad concrete block behind Shaheed Minar + iconic red sun disc!
-          box(0, 0, -0.78, 1.9, 1.05 * s, 0.9, dev > 0.4 ? '#57534e' : '#cbd5e1', '#94a3b8');
-          const sun = proj(0, 0.95 * s, 0.25);
-          if (sun) { ctx.fillStyle = dev > 0.4 ? '#7f1d1d' : '#dc2626'; ctx.beginPath(); ctx.arc(sun.x, sun.y, sun.k * 0.5 * s, 0, Math.PI * 2); ctx.fill(); }
-          for (const [ox, ph] of [[-0.62, 1.35], [-0.3, 1.6], [0, 2.05], [0.3, 1.6], [0.62, 1.35]]) {
-            poly([[ox-0.06,0,0.4],[ox+0.06,0,0.4],[ox+0.06,ph*s,0.34],[ox-0.06,ph*s,0.34]], base, '#0f172a', 0.9);
-          }
-          poly([[-0.32,2.0*s,0.34],[0.32,2.0*s,0.34],[0.32,2.12*s,0.34],[-0.32,2.12*s,0.34]], base, '#0f172a', 0.9);
-        } else if (lm === 'taj' || lm === 'mosque_dome' || lm === 'persian_dome' || lm === 'jerusalem_dome') {
-          const dCol = lm === 'persian_dome' ? '#06b6d4' : lm === 'jerusalem_dome' ? '#facc15' : lm === 'mosque_dome' ? '#94a3b8' : base;
-          box(0, 0, 0, 1.75, 0.95 * s, 1.75, lm === 'taj' ? '#fff7ed' : base, '#e2e8f0');
-          const dm = proj(0, 0.95 * s, 0);
-          if (dm) { ctx.fillStyle = dev > 0.4 ? '#57534e' : dCol; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(dm.x, dm.y, dm.k * 0.58 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-          for (const [mx, mz] of [[-1.05,-1.05],[1.05,-1.05],[-1.05,1.05],[1.05,1.05]]) {
-            box(mx, 0, mz, 0.18, 1.95 * s, 0.18, base, dCol);
-          }
-        } else if (lm === 'faisal') {
-          // Islamabad angular white tent roof + 4 needle minarets
-          const tp = proj(0, 1.95 * s, 0);
-          const cs = [[-1.0,0,-1.0],[1.0,0,-1.0],[1.0,0,1.0],[-1.0,0,1.0]].map(v => proj(v[0],v[1],v[2]));
-          if (tp && cs.every(Boolean)) {
-            for (let i = 0; i < 4; i++) {
-              ctx.fillStyle = i % 2 === 0 ? base : '#e2e8f0'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.8;
-              ctx.beginPath(); ctx.moveTo(tp.x, tp.y); ctx.lineTo(cs[i].x, cs[i].y); ctx.lineTo(cs[(i+1)%4].x, cs[(i+1)%4].y); ctx.closePath(); ctx.fill(); ctx.stroke();
-            }
-          }
-          for (const [mx, mz] of [[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1]]) box(mx, 0, mz, 0.14, 2.35 * s, 0.14, base, '#cbd5e1');
-        } else if (lm === 'pyramids') {
-          for (const [px, pz, pw, ph] of [[-0.25, -0.15, 1.9, 2.2], [1.15, 0.75, 1.15, 1.35]]) {
-            const top = proj(px, ph * s, pz);
-            const c1 = proj(px-pw/2,0,pz+pw/2), c2 = proj(px+pw/2,0,pz+pw/2), c3 = proj(px+pw/2,0,pz-pw/2);
-            if (top && c1 && c2 && c3) {
-              ctx.fillStyle = dev > 0.4 ? '#57534e' : '#eab308'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 0.8;
-              ctx.beginPath(); ctx.moveTo(top.x,top.y); ctx.lineTo(c1.x,c1.y); ctx.lineTo(c2.x,c2.y); ctx.closePath(); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = dev > 0.4 ? '#44403c' : '#ca8a04';
-              ctx.beginPath(); ctx.moveTo(top.x,top.y); ctx.lineTo(c2.x,c2.y); ctx.lineTo(c3.x,c3.y); ctx.closePath(); ctx.fill(); ctx.stroke();
-            }
-          }
-        } else if (lm === 'eiffel' || lm === 'cn_tower' || lm === 'korea_tower' || lm === 'juche_tower') {
-          const topH = (lm === 'eiffel' ? 3.5 : 3.2) * s;
-          const top = proj(0, topH, 0);
-          const legs = [[-0.65,0,0.65],[0.65,0,0.65],[0.65,0,-0.65],[-0.65,0,-0.65]].map(v => proj(v[0],v[1],v[2]));
-          if (top && legs.every(Boolean)) {
-            ctx.strokeStyle = dev > 0.4 ? '#27272a' : (lm === 'eiffel' ? '#78350f' : '#e2e8f0');
-            ctx.lineWidth = lm === 'eiffel' ? 3.2 : 4.2;
-            for (const lg of legs) { ctx.beginPath(); ctx.moveTo(lg.x, lg.y); ctx.lineTo(top.x, top.y); ctx.stroke(); }
-            if (lm !== 'eiffel') {
-              const pod = proj(0, topH * 0.72, 0);
-              if (pod) { ctx.fillStyle = ac; ctx.beginPath(); ctx.ellipse(pod.x, pod.y, pod.k * 0.42, pod.k * 0.16, 0, 0, Math.PI * 2); ctx.fill(); }
-            }
-          }
-        } else if (lm === 'marina_bay') {
-          // Singapore Marina Bay Sands triple tower + iconic Skypark boat deck!
-          for (const ox of [-0.9, 0, 0.9]) box(ox, 0, 0, 0.42, 2.3 * s, 0.48, '#cbd5e1', '#38bdf8');
-          box(0, 2.3 * s, 0, 2.75, 0.24, 0.72, '#0ea5e9', '#34d399');
-        } else if (lm === 'petronas') {
-          box(-0.55, 0, 0, 0.56, 3.05 * s, 0.56, '#cbd5e1', '#e2e8f0');
-          box(0.55, 0, 0, 0.56, 3.05 * s, 0.56, '#cbd5e1', '#e2e8f0');
-          box(0, 1.45 * s, 0, 0.95, 0.16, 0.22, '#94a3b8', '#f8fafc');
-        } else if (lm === 'burj') {
-          box(0, 0, 0, 0.95, 1.15 * s, 0.95, '#64748b', '#94a3b8');
-          box(0, 1.15 * s, 0, 0.62, 1.35 * s, 0.62, '#94a3b8', '#cbd5e1');
-          box(0, 2.5 * s, 0, 0.34, 1.45 * s, 0.34, '#bae6fd', '#e0f2fe');
-          box(0, 3.95 * s, 0, 0.1, 0.9 * s, 0.1, '#f8fafc', '#fff');
-        } else if (lm === 'fuji_pagoda' || lm === 'greatwall') {
-          const tiers = lm === 'greatwall' ? 3 : 5;
-          for (let tr = 0; tr < tiers; tr++) {
-            const w = 1.45 - tr * 0.2;
-            box(0, tr * 0.52 * s, 0, w, 0.44 * s, w, lm === 'greatwall' ? '#b91c1c' : '#dc2626', '#1e293b');
-          }
-        } else if (lm === 'bigben') {
-          box(-0.7, 0, 0, 1.45, 0.9 * s, 0.95, '#d6b485', '#475569');
-          box(0.45, 0, 0, 0.62, 2.9 * s, 0.62, '#d6b485', '#334155');
-          const cl = proj(0.45, 2.35 * s, 0.35);
-          if (cl) { ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(cl.x, cl.y, cl.k * 0.22, 0, Math.PI * 2); ctx.fill(); }
-        } else if (lm === 'liberty') {
-          box(0, 0, 0, 0.9, 1.2 * s, 0.9, '#cbd5e1', '#94a3b8');
-          box(0, 1.2 * s, 0, 0.42, 1.65 * s, 0.42, '#5eead4', '#2dd4bf');
-          const trch = proj(0.18, 3.15 * s, 0);
-          if (trch) { ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(trch.x, trch.y, trch.k * 0.2, 0, Math.PI * 2); ctx.fill(); }
-        } else if (lm === 'opera') {
-          for (const [ox, hh] of [[-0.75, 1.4], [0, 1.9], [0.75, 1.2]]) {
-            const p0 = proj(ox - 0.38, 0, 0), p1 = proj(ox + 0.38, 0, 0), pt = proj(ox + 0.1, hh * s, -0.15);
-            if (p0 && p1 && pt) {
-              ctx.fillStyle = dev > 0.4 ? '#57534e' : '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.8;
-              ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(pt.x - 16, pt.y + 8, pt.x, pt.y); ctx.lineTo(p1.x, p1.y); ctx.closePath(); ctx.fill(); ctx.stroke();
-            }
-          }
-        } else if (lm === 'windmill') {
-          box(0, 0, 0, 0.72, 1.85 * s, 0.72, '#b45309', '#78350f');
-          const hub = proj(0, 1.48 * s, 0.42);
-          if (hub) {
-            ctx.save(); ctx.translate(hub.x, hub.y); ctx.rotate(t * (dev > 0.5 ? 0 : 1.1));
-            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 4;
-            for (let b = 0; b < 4; b++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -hub.k * 0.95); ctx.stroke(); }
-            ctx.restore();
-          }
-        } else if (lm === 'kremlin') {
-          box(0, 0, 0, 1.4, 1.15 * s, 1.2, '#b91c1c', '#991b1b');
-          for (const [ox, cc] of [[-0.55,'#ef4444'],[0,'#facc15'],[0.55,'#2563eb']]) {
-            box(ox, 1.15*s, 0, 0.34, 0.55*s, 0.34, base, cc);
-            const dm = proj(ox, 1.82 * s, 0);
-            if (dm) { ctx.fillStyle = dev > 0.4 ? '#44403c' : cc; ctx.beginPath(); ctx.arc(dm.x, dm.y, dm.k * 0.25, 0, Math.PI * 2); ctx.fill(); }
-          }
-        } else if (lm === 'colosseum' || lm === 'parthenon' || lm === 'brandenburg') {
-          box(0, 0, 0, 1.9, 1.15 * s, 0.85, lm === 'parthenon' ? '#f8fafc' : '#e7d5be', '#cbd5e1');
-          for (let c = -0.65; c <= 0.66; c += 0.32) {
-            const p0 = proj(c, 0, 0.45), p1 = proj(c, 0.88 * s, 0.45);
-            if (p0 && p1) { ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); }
-          }
-        } else if (lm === 'maya' || lm === 'borobudur' || lm === 'shwedagon' || lm === 'wat_spire' || lm === 'everest_stupa') {
-          for (let tr = 0; tr < 4; tr++) {
-            const w = 1.95 - tr * 0.38;
-            box(0, tr * 0.42 * s, 0, w, 0.4 * s, w, (lm === 'shwedagon' || lm === 'wat_spire') ? gold : '#d6d3d1', gold);
-          }
-          box(0, 1.68 * s, 0, 0.2, 0.85 * s, 0.2, gold, gold);
-        } else if (lm === 'lighthouse' || lm === 'bungalow') {
-          box(0, 0, 0, 0.62, 2.2 * s, 0.62, '#f8fafc', '#dc2626');
-          const lt = proj(0, 2.28 * s, 0);
-          if (lt) { ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(lt.x, lt.y, lt.k * 0.24, 0, Math.PI * 2); ctx.fill(); }
-        } else {
-          // Distinctive Capitol dome colored with national accent
-          box(0, 0, 0, 1.65, 0.9 * s, 1.45, base, '#cbd5e1');
-          const dm = proj(0, 0.92 * s, 0);
-          if (dm) {
-            ctx.fillStyle = dev > 0.4 ? '#57534e' : ac; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.arc(dm.x, dm.y, dm.k * 0.56 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-          }
-        }
-      }
-
-      function renderCountry3DFrame(st, t) {
-        const canvas = st.canvas;
-        if (!canvas || !canvas.isConnected) { stopCountry3DView(); return; }
-        const ctx = canvas.getContext('2d');
-        const W = canvas.width, H = canvas.height;
-        const sim = computeSimStats(st.cid, st.mode);
-        const dev = sim.dev / 100;
-        const nuked = sim.nuked;
-        const sc = st.scene;
-        const cult = sc.cult;
-
-        if (st.autoOrbit && !st.dragging) st.yaw += 0.0038;
-
-        // 1. Expansive full-screen sky + geographic biome horizon!
-        drawBiomeHorizon(ctx, W, H, cult, dev, nuked, t);
-
-        // True perspective 3D camera scaled generously to fill the viewport!
-        const cosY = Math.cos(st.yaw), sinY = Math.sin(st.yaw);
-        const cosP = Math.cos(st.pitch), sinP = Math.sin(st.pitch);
-        const camD = st.dist;
-        const fov = Math.min(W, H) * 1.18;
-        const ox = W * 0.5, oy = H * 0.59;
-
-        const proj = (x, y, z) => {
-          const rx = x * cosY - z * sinY;
-          const rz = x * sinY + z * cosY;
-          const ry = y * cosP - rz * sinP;
-          const dz = y * sinP + rz * cosP + camD;
-          if (dz <= 0.7) return null;
-          const k = fov / dz;
-          return { x: ox + rx * k, y: oy - ry * k, z: dz, k };
-        };
-
-        const poly = (pts, fill, stroke = null, lw = 1) => {
-          const ps = [];
-          for (let i = 0; i < pts.length; i++) {
-            const p = proj(pts[i][0], pts[i][1], pts[i][2]);
-            if (!p) return;
-            ps.push(p);
-          }
-          ctx.beginPath(); ctx.moveTo(ps[0].x, ps[0].y);
-          for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i].x, ps[i].y);
-          ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
-          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
-        };
-
-        // 2. Vast Island / Landmass Platform (14.8 x 14.8 units!)
-        const slab = 7.4;
-        const gCol = nuked ? '#27272a' : dev >= 0.5 ? '#574c41' : dev >= 0.15 ? '#6d8259' : cult.ground;
-        poly([[-slab, 0, slab], [slab, 0, slab], [slab, -0.55, slab], [-slab, -0.55, slab]], '#44403c', '#0f172a', 0.8);
-        poly([[slab, 0, -slab], [slab, 0, slab], [slab, -0.55, slab], [slab, -0.55, -slab]], '#292524', '#0f172a', 0.8);
-        poly([[-slab, 0, -slab], [-slab, 0, slab], [-slab, -0.55, slab], [-slab, -0.55, -slab]], '#3f3f46', '#0f172a', 0.8);
-        poly([[-slab, 0, -slab], [slab, 0, -slab], [slab, 0, slab], [-slab, 0, slab]], gCol, '#18181b', 1.2);
-
-        // Coastal harbor / delta riverfront water strip + animated boats
-        if (sc.isIsland) {
-          const wCol = nuked ? '#3f4f32' : dev >= 0.5 ? '#334155' : (cult.biome === 'island' ? '#06b6d4' : '#0284c7');
-          poly([[-slab, 0.015, 4.1], [slab, 0.015, 4.1], [slab, 0.015, slab], [-slab, 0.015, slab]], wCol);
-          ctx.strokeStyle = nuked ? 'rgba(163,230,53,0.28)' : 'rgba(224,242,254,0.5)';
-          ctx.lineWidth = 1.4;
-          for (let w = 0; w < 4; w++) {
-            const a = proj(-6.2 + Math.sin(t + w) * 0.5, 0.025, 4.6 + w * 0.65);
-            const b = proj(6.0 + Math.cos(t + w) * 0.5, 0.025, 4.6 + w * 0.65);
-            if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-          }
-        }
-
-        // Cross boulevards + road dashes
-        const rCol = nuked ? '#18181b' : dev >= 0.5 ? '#374151' : '#475569';
-        poly([[-slab, 0.012, -0.68], [slab, 0.012, -0.68], [slab, 0.012, 0.68], [-slab, 0.012, 0.68]], rCol);
-        poly([[-0.68, 0.012, -slab], [0.68, 0.012, -slab], [0.68, 0.012, sc.isIsland ? 4.1 : slab], [-0.68, 0.012, sc.isIsland ? 4.1 : slab]], rCol);
-        ctx.strokeStyle = dev > 0.6 ? 'rgba(148,163,184,0.2)' : 'rgba(248,250,252,0.75)';
-        ctx.lineWidth = 1.3;
-        for (let k = -6.4; k <= 6.2; k += 1.2) {
-          if (Math.abs(k) < 1.2) continue;
-          const a = proj(k, 0.02, 0), b = proj(k + 0.55, 0.02, 0);
-          if (a && b) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-          if (!sc.isIsland || k < 3.4) {
-            const c1 = proj(0, 0.02, k), c2 = proj(0, 0.02, k + 0.55);
-            if (c1 && c2) { ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke(); }
-          }
-        }
-
-        // Central plaza or nuclear crater!
-        if (nuked) {
-          const cp = proj(0, 0.025, 0);
-          if (cp) {
-            const crR = cp.k * 2.1;
-            const cg = ctx.createRadialGradient(cp.x, cp.y, crR * 0.08, cp.x, cp.y, crR);
-            cg.addColorStop(0, 'rgba(249,115,22,0.9)'); cg.addColorStop(0.32, 'rgba(24,24,27,0.96)'); cg.addColorStop(0.75, 'rgba(63,63,70,0.68)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(cp.x, cp.y, crR, crR * 0.48, 0, 0, Math.PI * 2); ctx.fill();
-          }
-        } else {
-          poly([[-1.65, 0.016, -1.65], [1.65, 0.016, -1.65], [1.65, 0.016, 1.65], [-1.65, 0.016, 1.65]], dev >= 0.45 ? '#57534e' : '#e2e8f0', '#334155', 0.9);
-        }
-
-        // 3. Depth-sorted 3D objects
-        const items = [];
-        for (let i = 0; i < sc.buildings.length; i++) {
-          const b = sc.buildings[i];
-          const h = Math.max(0.2, b.h * (1 - dev * (1 - b.ruinRatio)));
-          const cp = proj(b.x, h * 0.4, b.z);
-          if (!cp) continue;
-          items.push({ z: cp.z, draw: () => {
-            const hw = b.w/2, hd = b.d/2;
-            const cA = dev > 0.2 ? shadeHex(b.color, -Math.round(dev * 56)) : b.color;
-            const cB = shadeHex(cA, -22);
-            const cT = dev > 0.2 ? shadeHex(b.roof, -Math.round(dev * 56)) : b.roof;
-            const q = [
-              [[b.x-hw,0,b.z+hd],[b.x+hw,0,b.z+hd],[b.x+hw,h,b.z+hd],[b.x-hw,h,b.z+hd], cA],
-              [[b.x+hw,0,b.z-hd],[b.x+hw,0,b.z+hd],[b.x+hw,h,b.z+hd],[b.x+hw,h,b.z-hd], cB],
-              [[b.x-hw,0,b.z-hd],[b.x-hw,0,b.z+hd],[b.x-hw,h,b.z+hd],[b.x-hw,h,b.z-hd], cB],
-              [[b.x-hw,0,b.z-hd],[b.x+hw,0,b.z-hd],[b.x+hw,h,b.z-hd],[b.x-hw,h,b.z-hd], cA]
-            ];
-            q.sort((a, b2) => {
-              const za = proj((a[0][0]+a[2][0])/2, h*0.5, (a[0][2]+a[2][2])/2);
-              const zb = proj((b2[0][0]+b2[2][0])/2, h*0.5, (b2[0][2]+b2[2][2])/2);
-              return (zb ? zb.z : 0) - (za ? za.z : 0);
-            });
-            for (let fi = 2; fi < 4; fi++) {
-              const f = q[fi];
-              poly([f[0], f[1], f[2], f[3]], f[4], '#0f172a', 0.65);
-              if (h > 0.55) {
-                const rows = Math.min(b.winRows, Math.max(1, Math.floor(h * 2.4)));
-                for (let r = 0; r < rows; r++) {
-                  const wy0 = (r + 0.3) * (h / rows), wy1 = wy0 + (h / rows) * 0.45;
-                  const lit = dev < 0.25 ? (b.glassy ? '#38bdf8' : ((r + Math.floor(b.fireSeed * 3)) % 2 === 0 ? '#fef08a' : '#7dd3fc')) : (dev > 0.55 ? '#09090b' : '#334155');
-                  poly([[f[0][0]+(f[1][0]-f[0][0])*0.2,wy0,f[0][2]+(f[1][2]-f[0][2])*0.2],[f[0][0]+(f[1][0]-f[0][0])*0.8,wy0,f[0][2]+(f[1][2]-f[0][2])*0.8],[f[0][0]+(f[1][0]-f[0][0])*0.8,wy1,f[0][2]+(f[1][2]-f[0][2])*0.8],[f[0][0]+(f[1][0]-f[0][0])*0.2,wy1,f[0][2]+(f[1][2]-f[0][2])*0.2]], lit);
-                }
-              }
-            }
-            poly([[b.x-hw,h,b.z-hd],[b.x+hw,h,b.z-hd],[b.x+hw,h,b.z+hd],[b.x-hw,h,b.z+hd]], cT, '#0f172a', 0.7);
-            if (b.pitched && dev < 0.35) {
-              const pk = proj(b.x, h + 0.36, b.z);
-              const e1 = proj(b.x-hw,h,b.z+hd), e2 = proj(b.x+hw,h,b.z+hd);
-              if (pk && e1 && e2) { ctx.fillStyle = cT; ctx.beginPath(); ctx.moveTo(pk.x,pk.y); ctx.lineTo(e1.x,e1.y); ctx.lineTo(e2.x,e2.y); ctx.closePath(); ctx.fill(); }
-            }
-            if (dev > 0.28 && (b.burnsInWar || nuked)) {
-              const fp = proj(b.x, h + 0.08, b.z);
-              if (fp) {
-                const fl = 0.75 + 0.3 * Math.sin(t * 14 + b.fireSeed);
-                const fr = (7 + dev * 9) * (fp.k / 62) * fl;
-                ctx.fillStyle = 'rgba(249,115,22,0.85)'; ctx.beginPath(); ctx.arc(fp.x, fp.y - fr * 0.4, fr, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = 'rgba(253,224,71,0.9)'; ctx.beginPath(); ctx.arc(fp.x, fp.y - fr * 0.25, fr * 0.48, 0, Math.PI * 2); ctx.fill();
-                for (let sp = 0; sp < 3; sp++) {
-                  const rise = ((t * 0.9 + sp * 0.75 + b.fireSeed) % 2.4);
-                  const smP = proj(b.x + Math.sin(t + sp) * 0.16, h + 0.2 + rise * 0.95, b.z);
-                  if (smP) { ctx.fillStyle = `rgba(28,28,32,${(0.5 * (1 - rise / 2.5)).toFixed(2)})`; ctx.beginPath(); ctx.arc(smP.x, smP.y, (6 + rise * 10) * (smP.k / 62), 0, Math.PI * 2); ctx.fill(); }
-                }
-              }
-            }
-          }});
-        }
-
-        // Iconic country landmark at center!
-        const lp = proj(0, 0.9, 0);
-        if (lp) items.push({ z: lp.z, draw: () => drawCountryLandmark3D(ctx, cult.lm, proj, poly, sc, dev, nuked, t) });
-
-        // Waving national flagpole!
-        const f0 = proj(-1.35, 0, 1.35), f1 = proj(-1.35, 2.75 * (1 - dev * 0.28), 1.35);
-        if (f0 && f1) {
-          items.push({ z: f0.z, draw: () => {
-            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.4;
-            ctx.beginPath(); ctx.moveTo(f0.x, f0.y); ctx.lineTo(f1.x, f1.y); ctx.stroke();
-            const fw = 30 * (f1.k / 65), fh = 18 * (f1.k / 65), wv = Math.sin(t * 5) * 3;
-            ctx.fillStyle = sc.accent; ctx.strokeStyle = '#09121a'; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(f1.x, f1.y); ctx.lineTo(f1.x + fw, f1.y + wv); ctx.lineTo(f1.x + fw, f1.y + fh + wv); ctx.lineTo(f1.x, f1.y + fh); ctx.closePath(); ctx.fill(); ctx.stroke();
-          }});
-        }
-
-        // Cultural trees
-        for (let i = 0; i < sc.trees.length; i++) {
-          const tr = sc.trees[i];
-          const p0 = proj(tr.x, 0, tr.z), p1 = proj(tr.x + tr.lean, tr.h * (1 - dev * 0.42), tr.z);
-          if (p0 && p1) items.push({ z: p0.z, draw: () => drawCulturalTree(ctx, cult.tree, p0, p1, p0.k, dev, i) });
-        }
-
-        // Animated cars (only in peaceful/minor damage)
-        if (dev < 0.55) {
-          for (let i = 0; i < sc.cars.length; i++) {
-            const cr = sc.cars[i];
-            const pv = (((cr.pos + t * cr.speed * cr.dir) + 6.8) % 13.6 + 13.6) % 13.6 - 6.8;
-            const cx = cr.onX ? pv : cr.lane, cz = cr.onX ? cr.lane : pv;
-            const cp = proj(cx, 0.12, cz);
-            if (cp) items.push({ z: cp.z, draw: () => {
-              ctx.fillStyle = cr.col; ctx.strokeStyle = '#09121a'; ctx.lineWidth = 0.8;
-              ctx.fillRect(cp.x - cp.k * 0.12, cp.y - cp.k * 0.07, cp.k * 0.24, cp.k * 0.13);
-              ctx.strokeRect(cp.x - cp.k * 0.12, cp.y - cp.k * 0.07, cp.k * 0.24, cp.k * 0.13);
-            }});
-          }
-        }
-
-        // Animated coastal/delta boats!
-        for (let i = 0; i < sc.boats.length; i++) {
-          const bt = sc.boats[i];
-          const bx = (((bt.pos + t * bt.speed * bt.dir) + 6.8) % 13.6 + 13.6) % 13.6 - 6.8;
-          const bp = proj(bx, 0.1, bt.z);
-          if (bp) items.push({ z: bp.z, draw: () => {
-            const sz = bp.k * 0.26;
-            ctx.fillStyle = dev > 0.5 ? '#44403c' : bt.col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.9;
-            ctx.beginPath(); ctx.moveTo(bp.x - sz, bp.y); ctx.lineTo(bp.x + sz, bp.y); ctx.lineTo(bp.x + sz * 0.65, bp.y + sz * 0.42); ctx.lineTo(bp.x - sz * 0.65, bp.y + sz * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
-            if (dev < 0.6) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bp.x, bp.y - sz * 0.9); ctx.lineTo(bp.x + sz * 0.55 * bt.dir, bp.y - sz * 0.1); ctx.lineTo(bp.x, bp.y - sz * 0.1); ctx.closePath(); ctx.fill(); }
-          }});
-        }
-
-        // Refugee shelter tents in war/nuke
-        if (dev >= 0.25) {
-          const cnt = Math.min(sc.tents.length, Math.ceil(dev * sc.tents.length));
-          for (let i = 0; i < cnt; i++) {
-            const te = sc.tents[i];
-            const tp = proj(te.x, 0.18, te.z);
-            if (tp) items.push({ z: tp.z, draw: () => {
-              const s = tp.k * 0.28;
-              ctx.fillStyle = i % 2 === 0 ? '#e0f2fe' : '#fef3c7'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 0.9;
-              ctx.beginPath(); ctx.moveTo(tp.x, tp.y - s); ctx.lineTo(tp.x - s * 1.25, tp.y + s * 0.52); ctx.lineTo(tp.x + s * 1.25, tp.y + s * 0.52); ctx.closePath(); ctx.fill(); ctx.stroke();
-            }});
-          }
-        }
-
-        // Strolling countryball citizens
-        const cCount = Math.max(4, Math.round(sc.citizens.length * (1 - dev * 0.62)));
-        const nm = countryById[st.cid].name;
-        for (let i = 0; i < cCount; i++) {
-          const cz = sc.citizens[i];
-          const pv = (((cz.pos + t * cz.speed * cz.dir * (dev > 0.4 ? 0.42 : 1) + 6.4) % 12.8) + 12.8) % 12.8 - 6.4;
-          const x = cz.onX ? pv : cz.lane, z = cz.onX ? cz.lane : pv;
-          const bounce = Math.abs(Math.sin(t * 5.8 + cz.phase)) * (dev > 0.45 ? 0.04 : 0.14);
-          const cp = proj(x, 0.16 + bounce, z);
-          if (cp) items.push({ z: cp.z, draw: () => {
-            const r = clamp(cp.k * 0.21, 6, 18);
-            ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(cp.x, cp.y + r * 0.9, r * 0.9, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
-            drawCachedCountryball(ctx, nm, cp.x, cp.y, r, { gear: dev > 0.62 ? 'rebel' : 'none' });
-          }});
-        }
-
-        items.sort((a, b) => b.z - a.z);
-        for (let i = 0; i < items.length; i++) items[i].draw();
-
-        // Ambient particles: sakura petals (Japan/Korea), snow (Arctic), glowing ash (War/Nuke)!
-        if (dev >= 0.25 || cult.tree === 'sakura' || cult.biome === 'arctic') {
-          const mCount = dev >= 0.25 ? Math.round(sc.particles.length * dev) : 26;
-          for (let i = 0; i < mCount; i++) {
-            const pt = sc.particles[i];
-            const px = ((pt.x + t * 1.1 + 7.5) % 15) - 7.5;
-            const py = 7 - (((pt.y + t * pt.sp) % 7) + 7) % 7;
-            const sp = proj(px, py, pt.z);
-            if (!sp) continue;
-            ctx.fillStyle = dev >= 0.25
-              ? (nuked && i % 3 === 0 ? 'rgba(190,242,100,0.75)' : 'rgba(226,232,240,0.55)')
-              : (cult.tree === 'sakura' ? 'rgba(249,168,212,0.85)' : 'rgba(255,255,255,0.72)');
-            ctx.beginPath(); ctx.arc(sp.x, sp.y, pt.sz * (sp.k / 65), 0, Math.PI * 2); ctx.fill();
-          }
-        }
-
-        // Soaring birds in peaceful skies!
-        if (dev < 0.25 && !nuked) {
-          ctx.strokeStyle = 'rgba(15,23,42,0.68)'; ctx.lineWidth = 1.6;
-          for (let i = 0; i < sc.birds.length; i++) {
-            const bd = sc.birds[i];
-            const bx = W * (0.5 + Math.cos(t * bd.sp + bd.phase) * bd.r);
-            const by = H * (bd.y + Math.sin(t * bd.sp * 2 + bd.phase) * 0.025);
-            const flap = Math.sin(t * 7 + bd.phase) * 4;
-            ctx.beginPath(); ctx.moveTo(bx - 7, by + flap); ctx.quadraticCurveTo(bx - 3, by - 3, bx, by); ctx.quadraticCurveTo(bx + 3, by - 3, bx + 7, by + flap); ctx.stroke();
-          }
-        }
-      }
-
-      function openCountry3DView(cid, initialMode = 'live') {
+      // Main entry point (keeps openCountry3DView alias so zero callers break!)
+      function openCountryView(cid, initialMode = 'live') {
         const c = countryById[cid];
         if (!c) return;
         stopCountry3DView();
         if (!modalBackdrop.classList.contains('hidden')) closeModal();
 
-        const cult = getCountryCulture(c);
-        const scene = buildCityScene(c, cult);
+        const cult = typeof getCountryCulture === 'function' ? getCountryCulture(c) : { gov: 'Republic', biomeName: c.region, lmName: c.capital, culture: '', env: '', geo: '' };
         const isMine = G && G.owners[cid] === G.playerId;
         const blocs = typeof getCountryAlliances === 'function' ? getCountryAlliances(c.name) : [];
         const sectors = getCountrySectors(c).slice(0, 4);
+        const accent = getCountryColor(c.name);
+        let curMode = initialMode || 'live';
 
         const root = document.createElement('div');
-        root.id = 'country3dOverlay';
-        root.className = 'v3d-fs';
+        root.id = 'countryViewOverlay';
+        root.className = 'pv-fs';
         root.innerHTML = `
-          <canvas id="country3dCanvas"></canvas>
-
-          <div class="v3d-topbar">
-            <div class="v3d-id">
-              <img src="${getBallDataUrl(c.name, 'none', 64)}" alt="${c.name}" />
-              <div>
-                <div class="v3d-name">${c.name} <span id="v3dModeTag" class="v3d-tag">LIVE</span></div>
-                <div class="v3d-sub">📍 ${cult.lmName} · ${cult.biomeName}</div>
+          <div class="pv-topbar" style="border-bottom:3px solid ${accent};">
+            <div class="pv-id">
+              <img src="${getBallDataUrl(c.name, 'none', 72)}" alt="${escapeHtml(c.name)}" />
+              <div class="pv-id-text">
+                <div class="pv-title">${escapeHtml(c.name)}</div>
+                <div class="pv-sub">${escapeHtml(c.capital)} · ${escapeHtml(cult.biomeName || c.subregion)}</div>
               </div>
             </div>
-            <div class="v3d-top-acts">
-              <button id="v3dInfoToggle" class="v3d-icon-btn" type="button">ℹ️ Info</button>
-              <button id="v3dCloseBtn" class="v3d-icon-btn close" type="button" title="Exit 3D View">×</button>
-            </div>
+            <button id="pvCloseBtn" class="pv-close" type="button" aria-label="Close">×</button>
           </div>
 
-          <div id="v3dDrawer" class="v3d-drawer">
-            <div id="v3dStatsBox"></div>
-            <div class="v3d-meta">
-              <div><strong>🏛️ Politics:</strong> ${cult.gov}${blocs.length ? ` · ${blocs.map(b => `${b.icon} ${b.name}`).join(', ')}` : ''}</div>
-              <div><strong>🎭 Culture:</strong> ${cult.culture}</div>
-              <div><strong>🌍 Geography:</strong> ${cult.geo}</div>
-              <div><strong>🌤️ Environment:</strong> ${cult.env}</div>
-              <div><strong>🏭 Industries:</strong> ${sectors.map(s => `${s.icon} ${s.name}`).join(' · ')}</div>
+          <div class="pv-scroll">
+            <div class="pv-hero" style="background:linear-gradient(135deg,${shadeHex(accent, -52)} 0%,#0f172a 78%);">
+              <div class="pv-hero-top">
+                <span id="pvCondPill" class="pv-status-pill">🕊️ Peaceful</span>
+                <span class="pv-gov-pill">🏛️ ${escapeHtml(cult.gov)}</span>
+                ${blocs.map(b => `<span class="pv-gov-pill">${b.icon} ${escapeHtml(b.name)}</span>`).join('')}
+              </div>
+              <div class="pv-section-head" style="margin-top:10px;">
+                <span>🌟 Most Powerful &amp; Popular People of ${escapeHtml(c.name)}</span>
+                <span id="pvLoadStatus" class="pv-load-tag">Loading photos…</span>
+              </div>
+              <div id="pvPeopleGrid" class="pv-grid"></div>
             </div>
-          </div>
 
-          <div class="v3d-bottom">
-            <div class="v3d-tabs">
-              <button class="v3d-tab ${initialMode === 'before' ? 'active' : ''}" data-m="before" type="button">🕊️ Before War</button>
-              <button class="v3d-tab ${initialMode === 'live' ? 'active' : ''}" data-m="live" type="button">📍 Live State</button>
-              <button class="v3d-tab ${initialMode === 'war' ? 'active' : ''}" data-m="war" type="button">⚔️ After War</button>
-              <button class="v3d-tab ${initialMode === 'nuke' ? 'active' : ''}" data-m="nuke" type="button">☢️ After Nuke</button>
+            <div class="pv-panel">
+              <div class="pv-panel-title">📊 War Impact &amp; Population Status</div>
+              <div class="pv-tabs">
+                <button class="pv-tab ${curMode === 'before' ? 'active' : ''}" data-pm="before" type="button">🕊️ Peaceful</button>
+                <button class="pv-tab ${curMode === 'live' ? 'active' : ''}" data-pm="live" type="button">📍 Live</button>
+                <button class="pv-tab ${curMode === 'war' ? 'active' : ''}" data-pm="war" type="button">⚔️ After War</button>
+                <button class="pv-tab ${curMode === 'nuke' ? 'active' : ''}" data-pm="nuke" type="button">☢️ After Nuke</button>
+              </div>
+              <div id="pvStatsBox" class="pv-stats-grid"></div>
+              <div id="pvRadLine" class="pv-rad-line"></div>
+              ${isMine && getDevastation(cid) > 0 ? `<button id="pvRebuildBtn" class="act-btn green full" type="button" style="margin-top:8px;">🛠️ Rebuild ${escapeHtml(c.name)} (-35% Damage · ${fmtInt(Math.max(80, getDevastation(cid) * 12))}g)</button>` : ''}
             </div>
-            <div class="v3d-bctrl">
-              <button id="v3dRotBtn" class="v3d-mini" type="button">🔄 Orbit</button>
-              <button id="v3dZoomIn" class="v3d-mini" type="button">＋</button>
-              <button id="v3dZoomOut" class="v3d-mini" type="button">－</button>
-              ${isMine && getDevastation(cid) > 0 ? `<button id="v3dRebuildBtn" class="v3d-mini rebuild" type="button">🛠️ Rebuild (${fmtInt(Math.max(80, getDevastation(cid) * 12))}g)</button>` : ''}
+
+            <div class="pv-panel">
+              <div class="pv-panel-title">🌍 Culture, Geography &amp; Politics</div>
+              <div class="pv-dossier">
+                <div><strong>🏛️ Landmark:</strong> ${escapeHtml(cult.lmName || c.capital)}</div>
+                <div><strong>🎭 Culture:</strong> ${escapeHtml(cult.culture || `${c.languages} · ${c.currency}`)}</div>
+                <div><strong>🌤️ Environment:</strong> ${escapeHtml(cult.env || cult.biomeName)}</div>
+                <div><strong>🗺️ Geography:</strong> ${escapeHtml(cult.geo || `${c.subregion} · ${fmtInt(c.areaKm2)} km²`)}</div>
+                <div><strong>💱 Currency:</strong> ${escapeHtml(c.currency)} · <strong>🗣️ Languages:</strong> ${escapeHtml(c.languages)}</div>
+                <div class="pv-chips">${sectors.map(s => `<span class="ind-chip">${s.icon} ${escapeHtml(s.name)}</span>`).join('')}</div>
+              </div>
             </div>
           </div>
         `;
         document.body.appendChild(root);
-        _v3dRootEl = root;
 
-        const canvas = root.querySelector('#country3dCanvas');
-        const resize3d = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
-          canvas.width = Math.max(320, Math.round(window.innerWidth * dpr));
-          canvas.height = Math.max(320, Math.round(window.innerHeight * dpr));
-          canvas.style.width = window.innerWidth + 'px';
-          canvas.style.height = window.innerHeight + 'px';
-        };
-        resize3d();
-
-        _v3dState = {
-          cid, mode: initialMode || 'live', scene, canvas,
-          yaw: 0.62, pitch: 0.36, dist: 16.5,
-          dragging: false, lastX: 0, lastY: 0, autoOrbit: true
-        };
-
-        const refreshStats = () => {
-          if (!_v3dState) return;
-          const s = computeSimStats(cid, _v3dState.mode);
-          const tagEl = root.querySelector('#v3dModeTag');
-          if (tagEl) { tagEl.textContent = s.tag; tagEl.style.background = s.tagColor; }
-          const radTxt = s.rad > 0
-            ? `${s.rad}%${(!s.isSim && (G.radTimerSec || 0) > 0) ? ` (⏱ ${fmtTimerMMSS(G.radTimerSec)})` : ' (~30+ yrs)'}`
-            : '0% (Clean)';
-          root.querySelector('#v3dStatsBox').innerHTML = `
-            <div class="cond-pill" style="background:${s.cond.bg};color:${s.cond.color};border-color:${s.cond.color};margin-bottom:6px;">
-              ${s.cond.icon} ${s.cond.label}${s.isSim ? ' (Simulated)' : ''}
-            </div>
-            <div class="v3d-sgrid">
-              <div><span>👥 Living Pop</span><strong>${fmtExactPop(s.pop)}</strong></div>
-              <div><span>🕊️ Civ. Killed</span><strong style="color:${s.deaths > 0 ? '#fca5a5' : '#86efac'};">${fmtExactPop(s.deaths)}</strong></div>
-              <div><span>🏕️ Displaced</span><strong style="color:${s.displaced > 0 ? '#fde047' : '#e2e8f0'};">${fmtExactPop(s.displaced)}</strong></div>
-              <div><span>🏚️ Destroyed</span><strong style="color:${s.dev >= 40 ? '#fca5a5' : '#e2e8f0'};">${s.dev}%</strong></div>
-            </div>
-            <div style="font-size:10.5px;font-weight:800;color:#d9f99d;text-align:center;margin-top:4px;">☢️ Radiation: ${radTxt}</div>
+        const refreshImpact = () => {
+          const s = computeCountryImpact(cid, curMode);
+          const cp = root.querySelector('#pvCondPill');
+          if (cp) { cp.textContent = `${s.cond.icon} ${s.cond.label}${s.isSim ? ' (Simulated)' : ''}`; cp.style.background = s.tagColor; }
+          root.querySelector('#pvStatsBox').innerHTML = `
+            <div><span>👥 Living Pop (2026)</span><strong>${fmtExactPop(s.pop)}</strong></div>
+            <div><span>🕊️ Civ. Casualties</span><strong style="color:${s.deaths > 0 ? '#fca5a5' : '#86efac'};">${fmtExactPop(s.deaths)}</strong></div>
+            <div><span>🏕️ Displaced</span><strong style="color:${s.displaced > 0 ? '#fde047' : '#e2e8f0'};">${fmtExactPop(s.displaced)}</strong></div>
+            <div><span>🏚️ Destroyed</span><strong style="color:${s.dev >= 40 ? '#fca5a5' : '#e2e8f0'};">${s.dev}%</strong></div>
           `;
+          root.querySelector('#pvRadLine').textContent = s.rad > 0
+            ? `☢️ Radiation Exposure: ${s.rad}%${(!s.isSim && (G.radTimerSec || 0) > 0) ? ` · Recovery Timer: ${fmtTimerMMSS(G.radTimerSec)}` : ' (~30+ real yrs)'}`
+            : '🌿 Radiation Exposure: 0% (Clean Air)';
         };
-        refreshStats();
+        refreshImpact();
 
-        const drawer = root.querySelector('#v3dDrawer');
-        // On wide laptop screens keep info drawer nicely visible right away; on mobile collapse cleanly so 3D city shines!
-        if (window.innerWidth < 800) drawer.classList.add('collapsed');
-        root.querySelector('#v3dInfoToggle').addEventListener('click', () => drawer.classList.toggle('collapsed'));
-        root.querySelector('#v3dCloseBtn').addEventListener('click', () => {
-          stopCountry3DView();
-          if (G && G.owners[cid] === G.playerId) openProductionModal(cid);
-          else openCountryModal(cid);
-        });
-
-        root.querySelectorAll('[data-m]').forEach(btn => {
+        root.querySelectorAll('[data-pm]').forEach(btn => {
           btn.addEventListener('click', () => {
-            if (!_v3dState) return;
-            sfx.buy();
-            _v3dState.mode = btn.dataset.m;
-            root.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('active', b.dataset.m === _v3dState.mode));
-            refreshStats();
+            sfx.buy(); curMode = btn.dataset.pm;
+            root.querySelectorAll('[data-pm]').forEach(b => b.classList.toggle('active', b.dataset.pm === curMode));
+            refreshImpact();
           });
         });
 
-        // Orbit drag + wheel zoom!
-        canvas.addEventListener('pointerdown', e => {
-          if (!_v3dState) return;
-          _v3dState.dragging = true; _v3dState.lastX = e.clientX; _v3dState.lastY = e.clientY;
-          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-        });
-        canvas.addEventListener('pointermove', e => {
-          if (!_v3dState || !_v3dState.dragging) return;
-          _v3dState.yaw += (e.clientX - _v3dState.lastX) * 0.008;
-          _v3dState.pitch = clamp(_v3dState.pitch + (e.clientY - _v3dState.lastY) * 0.006, 0.14, 0.85);
-          _v3dState.lastX = e.clientX; _v3dState.lastY = e.clientY;
-        });
-        const stopDrag = () => { if (_v3dState) _v3dState.dragging = false; };
-        canvas.addEventListener('pointerup', stopDrag);
-        canvas.addEventListener('pointercancel', stopDrag);
-        canvas.addEventListener('wheel', e => {
-          if (!_v3dState) return;
-          e.preventDefault();
-          _v3dState.dist = clamp(_v3dState.dist + (e.deltaY > 0 ? 1.2 : -1.2), 9.0, 26.0);
-        }, { passive: false });
-
-        root.querySelector('#v3dRotBtn').addEventListener('click', () => { if (_v3dState) _v3dState.autoOrbit = !_v3dState.autoOrbit; });
-        root.querySelector('#v3dZoomIn').addEventListener('click', () => { if (_v3dState) _v3dState.dist = Math.max(9.0, _v3dState.dist - 2.0); });
-        root.querySelector('#v3dZoomOut').addEventListener('click', () => { if (_v3dState) _v3dState.dist = Math.min(26.0, _v3dState.dist + 2.0); });
-        const rb = root.querySelector('#v3dRebuildBtn');
+        const rb = root.querySelector('#pvRebuildBtn');
         if (rb) rb.addEventListener('click', () => {
           const cost = Math.max(80, getDevastation(cid) * 12);
           if (G.gold < cost) { sfx.error(); showToast(`Need ${fmtInt(cost)}g to rebuild!`, true); return; }
@@ -9869,20 +9697,56 @@
           G.stability[cid] = Math.min(100, (G.stability[cid] ?? 75) + 15);
           sfx.winBattle(); saveGame(true); updateHud(true);
           showToast(`🛠️ Rebuilt ${c.name}! Damage reduced.`);
-          openCountry3DView(cid, 'live');
+          openCountryView(cid, 'live');
         });
 
-        let lastStatTick = 0;
-        const onWinResize = () => { if (_v3dState) resize3d(); };
-        window.addEventListener('resize', onWinResize);
-        const origStop = stopCountry3DView;
-        const loop3d = (now) => {
-          if (!_v3dState || !canvas.isConnected) { window.removeEventListener('resize', onWinResize); return; }
-          renderCountry3DFrame(_v3dState, now * 0.001);
-          if (_v3dState.mode === 'live' && now - lastStatTick > 1000) { lastStatTick = now; refreshStats(); }
-          _v3dRaf = requestAnimationFrame(loop3d);
-        };
-        _v3dRaf = requestAnimationFrame(loop3d);
+        root.querySelector('#pvCloseBtn').addEventListener('click', () => {
+          stopCountry3DView();
+          if (G && G.owners[cid] === G.playerId) openProductionModal(cid);
+          else openCountryModal(cid);
+        });
+
+        // Populate top 5–6 famous/powerful people + fetch clear Wikipedia photos!
+        const gridEl = root.querySelector('#pvPeopleGrid');
+        const statusEl = root.querySelector('#pvLoadStatus');
+        const curated = COUNTRY_PEOPLE[c.name];
+
+        if (curated && curated.length) {
+          const baseList = curated.map(([name, wiki, badge, role]) => {
+            const cached = _peopleCache['s:' + wiki];
+            return {
+              name, wiki, badge, role,
+              img: (cached && cached.img) || '',
+              orig: (cached && cached.orig) || '',
+              extract: (cached && cached.extract) || '',
+              pageUrl: (cached && cached.pageUrl) || `https://en.wikipedia.org/wiki/${wiki}`
+            };
+          });
+          renderPeopleCards(gridEl, baseList, c.name);
+          statusEl.textContent = `${baseList.length} icons · loading HD…`;
+          Promise.all(baseList.map(async (item, idx) => {
+            const d = await fetchWikiSummary(item.wiki);
+            if (d) {
+              baseList[idx] = { ...item, img: d.img || item.img, orig: d.orig || d.img || item.orig, extract: d.extract || item.extract, pageUrl: d.pageUrl || item.pageUrl };
+            }
+          })).then(() => {
+            if (!root.isConnected) return;
+            renderPeopleCards(gridEl, baseList, c.name);
+            statusEl.textContent = `${baseList.length} icons · tap for bio`;
+          });
+        } else {
+          gridEl.innerHTML = `<div class="pv-empty">🔎 Finding top leaders &amp; famous people of ${escapeHtml(c.name)}…</div>`;
+          discoverCountryPeople(c.name).then(list => {
+            if (!root.isConnected) return;
+            renderPeopleCards(gridEl, list, c.name);
+            statusEl.textContent = list.length ? `${list.length} icons · live Wikipedia` : 'Offline';
+          });
+        }
+      }
+
+      // Backward-compatible alias so all existing buttons work seamlessly!
+      function openCountry3DView(cid, initialMode = 'live') {
+        openCountryView(cid, initialMode);
       }
 
 
