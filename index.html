@@ -2469,8 +2469,9 @@
             const victimId = nonBase.length ? nonBase[i % nonBase.length] : G.baseId;
             if (G.alerts.length >= 4) break;
             // Launch visual red-orange coalition strike missile/trail onto player's colony!
+            const sid = typeof gameSessionId === 'number' ? gameSessionId : 0;
             setTimeout(() => {
-              if (!G || !started) return;
+              if (!G || !started || (typeof gameSessionId === 'number' && gameSessionId !== sid)) return;
               const vc = countryById[victimId];
               if (!vc || G.owners[victimId] !== G.playerId) return;
               missions.push({
@@ -3673,8 +3674,9 @@
             const victimId = owned.includes(G.baseId) ? G.baseId : owned[0];
             if (victimId) {
               if (getAiNukes(m.fromId) > 0) G.aiNukes[m.fromId] = Math.max(0, G.aiNukes[m.fromId] - 1);
+              const sid = typeof gameSessionId === 'number' ? gameSessionId : 0;
               setTimeout(() => {
-                if (!G || !started) return;
+                if (!G || !started || (typeof gameSessionId === 'number' && gameSessionId !== sid)) return;
                 launchNuclearWarhead(m.fromId, victimId, true);
               }, 1200);
             }
@@ -3714,7 +3716,8 @@
         saveGame(true);
         if (G.radiation >= 100 && !G.gameOver && typeof triggerFullNuclearWar === 'function') {
           showToast('☠️ CRITICAL: Global Radiation reached 100%! Full Nuclear War triggered!', true);
-          setTimeout(() => { if (G && !G.gameOver) triggerFullNuclearWar(false); }, 1100);
+          const sid = typeof gameSessionId === 'number' ? gameSessionId : 0;
+          setTimeout(() => { if (G && !G.gameOver && (typeof gameSessionId !== 'number' || gameSessionId === sid)) triggerFullNuclearWar(false); }, 1100);
         }
       }
 
@@ -3742,9 +3745,10 @@
         if (!launcherId) return;
 
         G.aiNukes[launcherId] = Math.max(0, (G.aiNukes[launcherId] || 0) - 1);
+        const sid = typeof gameSessionId === 'number' ? gameSessionId : 0;
         if (retaliateTargetId && retaliateTargetId !== launcherId && countryById[retaliateTargetId]) {
           setTimeout(() => {
-            if (!G || !started) return;
+            if (!G || !started || (typeof gameSessionId === 'number' && gameSessionId !== sid)) return;
             launchNuclearWarhead(launcherId, retaliateTargetId, false, { isCounterFrame: true });
           }, 1150);
           return;
@@ -3753,7 +3757,7 @@
         const victimId = owned.includes(G.baseId) ? G.baseId : owned[0];
         if (!victimId) return;
         setTimeout(() => {
-          if (!G || !started) return;
+          if (!G || !started || (typeof gameSessionId === 'number' && gameSessionId !== sid)) return;
           launchNuclearWarhead(launcherId, victimId, true);
         }, fromNuke ? 950 : 650);
       }
@@ -4418,10 +4422,12 @@
         `;
         showModal('indigo', html, { type: 'intel' });
         document.getElementById('intelEscapeBtn').addEventListener('click', () => {
+          if (!G || !G.homelandThreat) { closeModal(); return; }
           const hideId = document.getElementById('intelHideSel').value;
           resolveHomelandAttack(true, hideId);
         });
         document.getElementById('intelDefendBtn').addEventListener('click', () => {
+          if (!G || !G.homelandThreat) { closeModal(); return; }
           const roll = Math.random() * 100;
           if (roll < winPct) {
             // Heroic successful defense!
@@ -4580,6 +4586,7 @@
         document.getElementById('exBroadcastBtn').addEventListener('click', () => {
           if (ex.smuggleCd > 0) return;
           ex.rebelPower = Math.min(100, (ex.rebelPower || 0) + 14);
+          ex.opsDone = (ex.opsDone || 0) + 1;
           ex.smuggleCd = 4;
           G.gold += 25; G.totalGoldEarned += 25;
           sfx.coin();
@@ -4591,6 +4598,7 @@
           G.gold -= 45;
           ex.rebelPower = Math.min(100, (ex.rebelPower || 0) + 22);
           ex.cells += 1;
+          ex.opsDone = (ex.opsDone || 0) + 1;
           sfx.buy();
           showToast(`✊ Rebel cell recruited in ${hc.name}! Strength ${Math.round(ex.rebelPower)}%`);
           updateExileHud(); updateHud(true); openExileHQModal();
@@ -4599,6 +4607,7 @@
           if (G.gold < 35) return;
           G.gold -= 35;
           ex.rebelPower = Math.min(100, (ex.rebelPower || 0) + 12);
+          ex.opsDone = (ex.opsDone || 0) + 1;
           if (G.defs[hc.id]) G.defs[hc.id].army = Math.max(6, G.defs[hc.id].army - 8);
           if (typeof playGunBurst === 'function') playGunBurst();
           showToast(`💣 Sabotaged ${hc.name} defenses! Rebels ${Math.round(ex.rebelPower)}%`);
@@ -4614,7 +4623,7 @@
         });
         document.getElementById('exUpriseBtn').addEventListener('click', () => launchExileUprising());
         const vo = document.getElementById('exViewOldBtn');
-        if (vo && oldC) vo.addEventListener('click', () => { if (typeof openCountry3DView === 'function') openCountry3DView(oldC.id, 'live'); });
+        if (vo && oldC) vo.addEventListener('click', () => { if (typeof openCountry3DView === 'function') openCountry3DView(oldC.id); });
       }
 
       function launchExileUprising() {
@@ -5246,6 +5255,7 @@
       const LEGACY_KEYS = ['nations_no_peace_save_v2', 'nations_no_peace_save_v1'];
       let G = null;
       let started = false;
+      let gameSessionId = 0;
       let paused = false;
       let speedMult = 1;
       let startPickName = countryByName['Bangladesh'] ? 'Bangladesh' : countries[0].name;
@@ -5349,6 +5359,10 @@
 
       function ensureFields() {
         if (!G) return;
+        if (!countryById[G.playerId]) G.playerId = countries[0].id;
+        if (typeof G.gold !== 'number' || !isFinite(G.gold) || G.gold < 0) G.gold = 0;
+        if (typeof G.totalGoldEarned !== 'number' || !isFinite(G.totalGoldEarned) || G.totalGoldEarned < 0) G.totalGoldEarned = G.gold;
+        if (typeof G.timePlayed !== 'number' || !isFinite(G.timePlayed) || G.timePlayed < 0) G.timePlayed = 0;
         if (typeof G.colorIdx !== 'number') G.colorIdx = 0;
         if (!G.explored) G.explored = {};
         G.explored[G.playerId] = true;
@@ -5357,12 +5371,18 @@
         for (const c of countries) {
           G.explored[c.id] = true; // Incognito/explore mode off: all nations revealed by default
           if (typeof G.stability[c.id] !== 'number') G.stability[c.id] = G.owners[c.id] === G.playerId ? 92 : 100;
-          if (!G.prods[c.id]) G.prods[c.id] = { mine: 0, infra: 0, tech: 0, tax: 0, farm: 0, port: 0 };
+          if (!G.prods[c.id]) G.prods[c.id] = { mine: 0, infra: 0, tech: 0, tax: 0, port: 0, farm: 0 };
         }
         if (!Array.isArray(G.worldRebels)) G.worldRebels = [];
         if (!Array.isArray(G.expelledBlocs)) G.expelledBlocs = [];
         if (typeof ensureNukeFields === 'function') ensureNukeFields();
         if (typeof ensureExileFields === 'function') ensureExileFields();
+        if (!(typeof isExiled === 'function' && isExiled())) {
+          const ownedNow = getOwnedIds();
+          if (!G.baseId || !countryById[G.baseId] || G.owners[G.baseId] !== G.playerId) {
+            if (ownedNow.length) G.baseId = ownedNow[0];
+          }
+        }
         if (!Array.isArray(G.alerts)) G.alerts = [];
         if (!Array.isArray(G.messages)) G.messages = [];
         if (!G.units) G.units = makeEmptyUnits();
@@ -5378,7 +5398,7 @@
         if (typeof G.rebelsCrushed !== 'number') G.rebelsCrushed = 0;
         if (typeof G.colonizedCount !== 'number') G.colonizedCount = 0;
         if (typeof G.tradesDone !== 'number') G.tradesDone = 0;
-        if (typeof G.nukes !== 'number') G.nukes = 0;
+        if (typeof G.nukes !== 'number' || !isFinite(G.nukes) || G.nukes < 0) G.nukes = 0;
         if (typeof G.nukesFired !== 'number') G.nukesFired = 0;
         if (typeof G.worldRebelTimer !== 'number') G.worldRebelTimer = 120;
         else G.worldRebelTimer = Math.max(G.worldRebelTimer, 90);
@@ -5489,9 +5509,15 @@
           }]
         };
 
+        gameSessionId += 1;
         started = true;
         paused = false;
         speedMult = 1;
+        const pBtn = document.getElementById('pauseBtn');
+        const sBtn = document.getElementById('speedBtn');
+        if (pBtn) pBtn.textContent = '||';
+        if (sBtn) sBtn.textContent = '1x';
+        if (typeof stopApocalypseOverlay === 'function') stopApocalypseOverlay();
         selectedCountryId = pc.id;
         missions.length = 0;
         activeBattles.length = 0;
@@ -5502,6 +5528,7 @@
         incomingWarnTimer = 0;
         incomingWarnText = '';
         ensureNukeFields();
+        if (typeof updateExileHud === 'function') updateExileHud();
         camGoal = null;
         if (battleHudEl) battleHudEl.classList.add('hidden');
         crashing.length = 0;
@@ -6419,6 +6446,7 @@
         if (atkBtn) atkBtn.addEventListener('click', () => {
           if (!hasBase || !fromSel || !fromSel.value) return;
           const fId = fromSel.value;
+          if (!countryById[fId]) return;
           sfx.horn();
           launchMission('attack', fId, cid);
           closeModal();
@@ -6808,6 +6836,7 @@
             </div>`;
           }).join('');
         } else if (tab === 'info') {
+          const safeBase = (G.baseId && countryById[G.baseId] && G.owners[G.baseId] === G.playerId) ? countryById[G.baseId] : (owned.length ? countryById[owned[0]] : null);
           html += `
             <div class="stat-grid-2">
               <div class="mini-stat"><div class="l">Ruled Nations</div><div class="v">${owned.length}/${countries.length}</div></div>
@@ -6817,7 +6846,11 @@
               <div class="mini-stat"><div class="l">Explored</div><div class="v">${Object.keys(G.explored).length}/${countries.length}</div></div>
               <div class="mini-stat"><div class="l">Rebels Crushed</div><div class="v">${G.rebelsCrushed || 0}</div></div>
             </div>
-            <button id="empProdBtn" class="act-btn green full" type="button">Open ${countryById[G.baseId].name} Production</button>
+            ${typeof isExiled === 'function' && isExiled()
+              ? `<button id="empExileBtn" class="act-btn purple full" type="button">🕵️ Open Underground Rebel HQ</button>`
+              : safeBase
+                ? `<button id="empProdBtn" class="act-btn green full" type="button">Open ${safeBase.name} Production</button>`
+                : ''}
           `;
         } else {
           for (const id of owned) {
@@ -6843,8 +6876,13 @@
         document.getElementById('empTabList').addEventListener('click', () => openEmpireModal('list'));
         document.getElementById('empTabBlocs').addEventListener('click', () => openEmpireModal('blocs'));
         modalContent.querySelectorAll('[data-open-bloc]').forEach(b => b.addEventListener('click', () => openAllianceModal(b.dataset.openBloc)));
+        const exb = document.getElementById('empExileBtn');
+        if (exb) exb.addEventListener('click', () => { if (typeof openExileHQModal === 'function') openExileHQModal(); });
         const pb = document.getElementById('empProdBtn');
-        if (pb) pb.addEventListener('click', () => openProductionModal(G.baseId));
+        if (pb) pb.addEventListener('click', () => {
+          const bid = (G.baseId && G.owners[G.baseId] === G.playerId) ? G.baseId : getOwnedIds()[0];
+          if (bid) openProductionModal(bid);
+        });
         modalContent.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => openProductionModal(b.dataset.p)));
         modalContent.querySelectorAll('[data-j]').forEach(b => b.addEventListener('click', () => { focusCountry(b.dataset.j, 2.8); closeModal(); }));
         modalContent.querySelectorAll('[data-b]').forEach(b => b.addEventListener('click', () => {
@@ -6854,17 +6892,20 @@
 
       // 7. Trade Cargo Ship Modal
       function openTradeModal(preselectDest = null) {
-        const fromId = G.shipLocId || G.baseId;
-        const from = countryById[fromId];
+        const fromId = (G.shipLocId && countryById[G.shipLocId]) ? G.shipLocId
+          : (G.baseId && countryById[G.baseId]) ? G.baseId
+          : (getOwnedIds()[0] || G.playerId);
+        const from = countryById[fromId] || countries[0];
         const tr = G.activeTrade;
         let html = `<div class="modal-title">🚢 Cargo Trade Ship</div>
           <div class="modal-sub">Port: ${from.name} (Exports ${from.exportGood} @ ${from.buyPrice}g)</div>`;
-        if (tr) {
+        if (tr && countryById[tr.toId]) {
           const dest = countryById[tr.toId];
-          const pct = Math.min(100, Math.round((tr.elapsed / tr.duration) * 100));
+          const pct = clamp(Math.round((tr.elapsed / Math.max(0.1, tr.duration)) * 100), 0, 100);
           html += `<div class="list-row"><div><div class="lr-title">Sailing to ${dest.name} (${pct}%)</div><div class="lr-sub">Cargo: ${tr.qty} ${tr.good} · Revenue: ${fmtInt(tr.revenue)}g</div></div></div>`;
         } else {
-          const targets = countries.filter(c => c.id !== fromId).sort((a, b) => (a.id === preselectDest ? -1 : b.id === preselectDest ? 1 : (b.sellPrice - a.sellPrice))).slice(0, 12);
+          if (tr && !countryById[tr.toId]) G.activeTrade = null;
+          const targets = countries.filter(c => c.id !== from.id).sort((a, b) => (a.id === preselectDest ? -1 : b.id === preselectDest ? 1 : (b.sellPrice - a.sellPrice))).slice(0, 12);
           for (const t of targets) {
             const dist = Math.hypot(t.cx - from.cx, t.cy - from.cy);
             const blocMult = getAllianceTradeMult(from.name, t.name);
@@ -6880,12 +6921,13 @@
         modalContent.querySelectorAll('[data-sail]').forEach(btn => {
           btn.addEventListener('click', () => {
             const dest = countryById[btn.dataset.sail];
+            if (!dest) return;
             const wpts = computeOceanRoute(from, dest);
             const oceanDist = wpts ? measureOceanPath(wpts) : Math.hypot(dest.cx - from.cx, dest.cy - from.cy);
             const blocMult = getAllianceTradeMult(from.name, dest.name);
             const rev = Math.max(40, Math.round((55 + oceanDist * 0.32) * blocMult));
             G.activeTrade = {
-              fromId, toId: dest.id, good: from.exportGood, qty: 10, revenue: rev,
+              fromId: from.id, toId: dest.id, good: from.exportGood, qty: 10, revenue: rev,
               elapsed: 0, duration: clamp(oceanDist / 72, 4.5, 22),
               waypoints: wpts || null
             };
@@ -6900,10 +6942,19 @@
       function launchNuke(targetId) {
         const unlim = typeof isUnlimitedNukes === 'function' && isUnlimitedNukes();
         if (!unlim && G.nukes < 1) return;
+        const owned = getOwnedIds();
+        const fromId = (G.baseId && countryById[G.baseId] && G.owners[G.baseId] === G.playerId)
+          ? G.baseId
+          : (owned[0] || ((typeof isExiled === 'function' && isExiled() && G.exile.hideId) ? G.exile.hideId : G.playerId));
+        if (!fromId || !countryById[targetId] || fromId === targetId) {
+          sfx.error();
+          showToast('Pick a valid foreign target to launch ICBM!', true);
+          return;
+        }
         if (!unlim) G.nukes -= 1;
         G.nukesFired += 1;
         G.explored[targetId] = true;
-        launchNuclearWarhead(G.baseId, targetId, false);
+        launchNuclearWarhead(fromId, targetId, false);
         closeModal();
         updateHud(true);
       }
@@ -7053,7 +7104,12 @@
           if (!p || !p.playerId || !p.owners) return false;
           G = p;
           ensureFields();
-          started = true; paused = false;
+          gameSessionId += 1;
+          started = true; paused = false; speedMult = 1;
+          const pBtn = document.getElementById('pauseBtn');
+          const sBtn = document.getElementById('speedBtn');
+          if (pBtn) pBtn.textContent = '||';
+          if (sBtn) sBtn.textContent = '1x';
           missions.length = 0; activeBattles.length = 0; nukeMissiles.length = 0; nukeBlasts.length = 0; ashMotes.length = 0; nukeFlash = 0; incomingWarnTimer = 0; camGoal = null; if (battleHudEl) battleHudEl.classList.add('hidden'); crashing.length = 0; smoke.length = 0; debris.length = 0; craters.length = 0;
           if (typeof stopApocalypseOverlay === 'function') stopApocalypseOverlay();
           if (G.gameOver && G.endReason === 'nuclear_war' && typeof triggerFullNuclearWar === 'function') {
@@ -7450,7 +7506,7 @@
               else if (m.kind === 'attack') resolveAttack(m.fromId, m.targetId);
               else if (m.kind === 'counter') {
                 const vc = countryById[m.targetId];
-                if (vc && G.owners[m.targetId] === G.playerId) {
+                if (vc && G.owners[m.targetId] === G.playerId && G.alerts.length < 4) {
                   G.alerts.push({ id: G.nextAlertId++, kind: 'invasion', countryId: m.targetId, timeLeft: 90, maxTime: 90, blocName: m.blocName, allyName: m.allyName });
                   effects.push({ kind: 'explosion', x: vc.cx, y: vc.cy, t: 0, dur: 0.7 });
                   mapShake = Math.max(mapShake, 5);
@@ -7461,8 +7517,10 @@
               }
               else if (m.kind === 'nuke') {
                 const tc = countryById[m.targetId];
-                effects.push({ kind: 'ring', x: tc.cx, y: tc.cy, color: '#ff8800', t: 0, dur: 1.0 });
-                showToast(`☢️ Nuclear strike hit ${tc.name}!`);
+                if (tc) {
+                  effects.push({ kind: 'ring', x: tc.cx, y: tc.cy, color: '#ff8800', t: 0, dur: 1.0 });
+                  showToast(`☢️ Nuclear strike hit ${tc.name}!`);
+                }
               }
             }
           }
@@ -7478,14 +7536,16 @@
             if (G.activeTrade.elapsed >= G.activeTrade.duration) {
               const tr = G.activeTrade;
               const dest = countryById[tr.toId];
-              G.gold += tr.revenue;
-              G.totalGoldEarned += tr.revenue;
-              G.shipLocId = tr.toId;
-              G.tradesDone += 1;
               G.activeTrade = null;
-              sfx.coin();
-              addPopup(dest.cx, dest.cy, `+${fmtInt(tr.revenue)}`, '#ffdf36', true);
-              showToast(`🚢 Trade sold at ${dest.name} (+${fmtInt(tr.revenue)}g)!`);
+              if (dest) {
+                G.gold += tr.revenue;
+                G.totalGoldEarned += tr.revenue;
+                G.shipLocId = tr.toId;
+                G.tradesDone += 1;
+                sfx.coin();
+                addPopup(dest.cx, dest.cy, `+${fmtInt(tr.revenue)}`, '#ffdf36', true);
+                showToast(`🚢 Trade sold at ${dest.name} (+${fmtInt(tr.revenue)}g)!`);
+              }
             }
           }
 
@@ -9829,6 +9889,11 @@
         if (lb) lb.remove();
       }
 
+      function safeDecodeWiki(s) {
+        try { return decodeURIComponent(s).replace(/_/g, ' '); }
+        catch (_) { return String(s || '').replace(/_/g, ' '); }
+      }
+
       async function fetchWikiSummary(wikiTitle) {
         const key = 's:' + wikiTitle;
         if (_peopleCache[key] && _peopleCache[key].img) return _peopleCache[key];
@@ -9838,7 +9903,7 @@
           if (!res.ok) return _peopleCache[key] || null;
           const d = await res.json();
           const item = {
-            title: d.title || decodeURIComponent(wikiTitle).replace(/_/g, ' '),
+            title: d.title || safeDecodeWiki(wikiTitle),
             desc: d.description || '',
             extract: d.extract || '',
             img: (d.thumbnail && d.thumbnail.source) || '',
@@ -10074,7 +10139,8 @@
 
         root.querySelector('#pvCloseBtn').addEventListener('click', () => {
           stopCountry3DView();
-          if (G && G.owners[cid] === G.playerId) openProductionModal(cid);
+          if (typeof isExiled === 'function' && isExiled() && G.exile.hideId === cid && typeof openExileHQModal === 'function') openExileHQModal();
+          else if (G && G.owners[cid] === G.playerId) openProductionModal(cid);
           else openCountryModal(cid);
         });
 
@@ -10403,9 +10469,10 @@
             updatedAt: fbMod.serverTimestamp()
           };
           await fbMod.setDoc(fbMod.doc(fbDb, 'saves', authUser.uid), payload, { merge: true });
-          cloudSave = { ...payload };
+          const nowDate = new Date();
+          cloudSave = { ...payload, updatedAt: { toDate: () => nowDate } };
           syncState = 'cloud';
-          lastSyncLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          lastSyncLabel = nowDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           refreshSyncIndicators();
           if (showFeedback) showToast('☁️ Progress synced to Cloud!');
         } catch (err) {
